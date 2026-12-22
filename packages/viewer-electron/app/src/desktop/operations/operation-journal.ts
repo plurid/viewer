@@ -50,6 +50,7 @@ const kind = z.enum([
   'mkfile',
   'trash',
   'compress',
+  'archive-add',
   'extract',
   'convert',
   'disk-image',

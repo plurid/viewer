@@ -1,12 +1,14 @@
 import { tr, trMessage } from '@/domain/language/text';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, RefObject } from 'react';
 import type { WrittenSubtitleFormat } from '@/domain/previews/data/subtitles';
+import { speakersOf } from '@/domain/previews/data/timed-lines';
 import { clockTime } from '@/domain/live-input/transcript';
 import { plural } from '@/domain/plural';
 import { SegmentedControl } from '@/renderer/ui/ChoiceMenu';
 import { Button, IconButton } from '@/renderer/ui/primitives';
 import { report } from '@/renderer/state/store';
+import { SubtitleAdjust } from './SubtitleAdjust';
 import type { SubtitleDraft, SubtitleLine } from './subtitle-drafts';
 import type { SubtitleMaking } from './useSubtitleDraft';
 import './subtitle-editor.css';
@@ -15,6 +17,7 @@ const pageSize = 80;
 const formats = [
   { value: 'srt', label: tr('SRT') },
   { value: 'vtt', label: tr('VTT') },
+  { value: 'lrc', label: tr('LRC') },
 ];
 
 /** The place of the line playing at a time, or the last one before it. */
@@ -34,13 +37,22 @@ function Line({
   draft,
   current,
   locked,
+  speaker,
   seek,
+  now,
+  next,
 }: {
   line: SubtitleLine;
   draft: SubtitleDraft;
   current: boolean;
   locked: boolean;
+  /** Who speaks here, by this line or one before it; undefined where speakers are not named. */
+  speaker?: string;
   seek(): void;
+  /** The player's time, in milliseconds. */
+  now(): number;
+  /** Goes on to the line after this one. */
+  next(): void;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
@@ -51,6 +63,13 @@ function Line({
   });
   const keys = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     const { selectionStart, selectionEnd } = event.currentTarget;
+    // with the recording playing: a line starts now, and the next one waits for its turn
+    if (event.key === 'Enter' && event.altKey && !event.metaKey && !event.ctrlKey) {
+      event.preventDefault();
+      draft.startAt(line.id, now());
+      next();
+      return;
+    }
     if (event.nativeEvent.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
@@ -65,21 +84,38 @@ function Line({
       <button className="tabular subtitle-time" title={tr('Play from this line')} onClick={seek}>
         {clockTime(line.start / 1000)}
       </button>
+      {speaker !== undefined && (
+        <input
+          className="subtitle-speaker"
+          aria-label={tr('Speaker at {clockTime}', { clockTime: clockTime(line.start / 1000) })}
+          value={line.speaker ?? ''}
+          placeholder={speaker || tr('Speaker')}
+          readOnly={locked}
+          onChange={(event) => draft.speak(line.id, event.target.value)}
+        />
+      )}
       <textarea
         ref={field}
         rows={1}
         aria-label={tr('Line at {clockTime}', { clockTime: clockTime(line.start / 1000) })}
         value={line.text}
         readOnly={locked}
-        onChange={(event) => draft.edit(line.id, event.target.value)}
+        onChange={(event) => draft.write(line.id, event.target.value)}
         onKeyDown={locked ? undefined : keys}
       />
       {!locked && (
-        <IconButton
-          icon="close"
-          label={tr('Remove this line')}
-          onClick={() => draft.remove(line.id)}
-        />
+        <>
+          <IconButton
+            icon="clock"
+            label={tr('Start this line at the player’s time (⌥Return)')}
+            onClick={() => draft.startAt(line.id, now())}
+          />
+          <IconButton
+            icon="close"
+            label={tr('Remove this line')}
+            onClick={() => draft.remove(line.id)}
+          />
+        </>
       )}
     </li>
   );
@@ -95,7 +131,8 @@ export function SubtitleEditor({
 }) {
   const { draft } = making;
   const lines = draft.state;
-  const [format, setFormat] = useState<WrittenSubtitleFormat>('srt');
+  const [adjusting, setAdjusting] = useState(false);
+  const [naming, setNaming] = useState<boolean>();
   const [time, setTime] = useState(0);
   const [page, setPage] = useState<number>();
   const list = useRef<HTMLOListElement>(null);
@@ -121,6 +158,11 @@ export function SubtitleEditor({
   const last = Math.max(0, Math.floor((lines.length - 1) / pageSize) * pageSize);
   const first = Math.min(last, page ?? Math.max(0, Math.floor(place / pageSize) * pageSize));
   const shown = lines.slice(first, first + pageSize);
+  const named = useMemo(
+    () => (lines.some((line) => line.speaker) ? speakersOf(lines) : []),
+    [lines],
+  );
+  const speakers = naming ?? named.length > 0;
 
   useEffect(() => {
     const scroller = list.current;
@@ -137,6 +179,9 @@ export function SubtitleEditor({
   const seek = (line: SubtitleLine) => {
     if (media.current) media.current.currentTime = (line.start + 1) / 1000;
   };
+  const now = () => Math.round((media.current?.currentTime ?? 0) * 1000);
+  const goTo = (at: number) =>
+    list.current?.querySelectorAll<HTMLTextAreaElement>('textarea')[at - first]?.focus();
   const heard = clockTime(draft.heard);
   const length = clockTime(draft.duration || 0);
   const partial = !busy && !draft.complete && draft.heard > 0;
@@ -213,15 +258,24 @@ export function SubtitleEditor({
               </span>
             )}
             <span className="subtitle-end">
+              {!!lines.length && (
+                <Button
+                  variant="secondary"
+                  aria-pressed={adjusting}
+                  onClick={() => setAdjusting(!adjusting)}
+                >
+                  {tr('Adjust…')}
+                </Button>
+              )}
               {!draft.blank && (
                 <>
                   <SegmentedControl
                     label={tr('Subtitle format')}
-                    value={format}
+                    value={draft.format}
                     choices={formats}
-                    onChoose={(value) => setFormat(value as WrittenSubtitleFormat)}
+                    onChoose={(value) => draft.choose(value as WrittenSubtitleFormat)}
                   />
-                  <Button variant="primary" onClick={() => void draft.save(format).catch(report)}>
+                  <Button variant="primary" onClick={() => void draft.save().catch(report)}>
                     {tr('Save…')}
                   </Button>
                 </>
@@ -233,17 +287,30 @@ export function SubtitleEditor({
           </>
         )}
       </div>
+      {adjusting && !busy && !!lines.length && (
+        <SubtitleAdjust draft={draft} speakers={speakers} setSpeakers={setNaming} />
+      )}
+      {draft.source?.plainer && (
+        <p className="muted subtitle-problem">
+          {tr('Saving keeps the words and times of {name}, not its styling or positions.', {
+            name: draft.source.name,
+          })}
+        </p>
+      )}
       {!!lines.length && problem && <p className="subtitle-problem">{problem}</p>}
       {lines.length ? (
         <ol ref={list} className="subtitle-lines">
-          {shown.map((line) => (
+          {shown.map((line, place) => (
             <Line
               key={line.id}
               line={line}
               draft={draft}
               current={line === current}
               locked={busy}
+              speaker={speakers ? (named[first + place] ?? '') : undefined}
               seek={() => seek(line)}
+              now={now}
+              next={() => goTo(first + place + 1)}
             />
           ))}
         </ol>

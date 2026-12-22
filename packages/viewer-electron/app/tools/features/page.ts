@@ -78,7 +78,7 @@ const copyButton = (attempt: string) =>
 
 function resultText(result: TryResult | undefined, none: string): string {
   if (!result) return `<span class="state">${none}</span>`;
-  const day = result.at.slice(0, 10);
+  const day = result.at.slice(0, 10) + (result.script ? ' by a script' : '');
   const note = result.note ? ': ' + escaped(result.note) : '';
   return result.result === 'pass'
     ? `<span class="state pass">Passed ${day}${note}</span>`

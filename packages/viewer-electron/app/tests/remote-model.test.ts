@@ -518,12 +518,11 @@ describe('server policy', () => {
     expect(remoteConnectionState.safeParse('connected').success).toBe(false);
   });
 
-  it('enables the feature only for an explicitly supplied VIEWER_REMOTE=1', () => {
-    expect(remoteFeatureEnabled()).toBe(false);
-    expect(remoteFeatureEnabled({})).toBe(false);
-    expect(remoteFeatureEnabled({ VIEWER_REMOTE: '1' })).toBe(true);
-    for (const value of [undefined, '', '0', 'true', 'yes', '01', ' 1', '1 '])
-      expect(remoteFeatureEnabled({ VIEWER_REMOTE: value }), String(value)).toBe(false);
+  it('has servers in the direct macOS build alone', () => {
+    expect(remoteFeatureEnabled({ platform: 'darwin' })).toBe(true);
+    expect(remoteFeatureEnabled({ platform: 'darwin', mas: true })).toBe(false);
+    for (const platform of ['linux', 'win32'])
+      expect(remoteFeatureEnabled({ platform }), platform).toBe(false);
   });
 });
 

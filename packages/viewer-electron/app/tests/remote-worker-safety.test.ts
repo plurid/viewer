@@ -31,7 +31,6 @@ async function connected(shared = false) {
   if (shared) await writeFile(log + '.mode', JSON.stringify({ shared: true }));
   // A master the fake ssh treats as running, as one Viewer started would be.
   await writeFile(log + '.masters', JSON.stringify({ [controlPath]: 'running' }));
-  vi.stubEnv('VIEWER_REMOTE', '1');
   const lost = vi.fn();
   const client = new RemoteSessions(fixture.worker, { backend: 'thread', lost });
   sessions.push(client);

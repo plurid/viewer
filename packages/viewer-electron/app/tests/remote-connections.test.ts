@@ -43,7 +43,6 @@ afterEach(async () => {
 });
 
 async function service(extra: Partial<Options> = {}) {
-  vi.stubEnv('VIEWER_REMOTE', '1');
   const root = await temporaryRoot('viewer-connections-');
   const bin = await temporaryRoot('viewer-ssh-bin-');
   const log = path.join(bin, 'ssh.jsonl');
@@ -163,7 +162,7 @@ describe('saved server authority', () => {
     }
     const handlers = createRemoteHandlers({ remote, caller: () => undefined });
     await expect(handlers.remote([{ type: 'list' }], 10)).rejects.toThrow('only to the person');
-    vi.stubEnv('VIEWER_REMOTE', '0');
+    await remote.close();
     await expect(remote.request({ type: 'list' }, caller)).rejects.toMatchObject({
       code: 'VIEWER_REMOTE_DISABLED',
     });

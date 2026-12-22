@@ -1,6 +1,6 @@
 import type { UnsavedWork } from '@/domain/editing/unsaved-work';
 import { describe, expect, it, vi } from 'vitest';
-import { QuitSequence } from '@/desktop/windows/quit-sequence';
+import { QuitSequence, slowQuitStep } from '@/desktop/windows/quit-sequence';
 import type {
   QuitChoice,
   QuitHost,
@@ -53,6 +53,7 @@ function fixture(pending: number) {
     closeHotkey: vi.fn(),
     quit: vi.fn(),
     report: vi.fn(),
+    slow: vi.fn(),
   } satisfies QuitHost;
   const sequence = new QuitSequence(host);
   return { host, sequence, answer, drained, exported, saved, stopped, disposed };
@@ -349,4 +350,22 @@ describe('a PDF filled in and not saved', () => {
     await settle();
     expect(host.exports).toHaveBeenCalledOnce();
   });
+});
+
+it('names a step that takes long, but not one that waits for a person', async () => {
+  vi.useFakeTimers();
+  try {
+    const asked = fixture(1);
+    asked.sequence.beforeQuit(new TestEvent());
+    await vi.advanceTimersByTimeAsync(slowQuitStep * 2);
+    expect(asked.host.slow).not.toHaveBeenCalled();
+
+    const saving = fixture(0);
+    saving.exported.resolve();
+    saving.sequence.beforeQuit(new TestEvent());
+    await vi.advanceTimersByTimeAsync(slowQuitStep);
+    expect(saving.host.slow.mock.calls).toEqual([['saving']]);
+  } finally {
+    vi.useRealTimers();
+  }
 });

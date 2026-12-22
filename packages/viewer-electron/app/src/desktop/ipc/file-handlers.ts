@@ -11,6 +11,7 @@ import type { RemoteFolderSizes } from '@/desktop/remote/folder-sizes';
 import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { remoteRoute } from './remote-handlers';
 import type { RemoteRoutePorts } from './remote-handlers';
+import { itemTagger } from '@/desktop/files/folder-tags';
 import { entry, list } from '@/desktop/files/filesystem';
 import { macFiles } from '@/desktop/native/macos-files';
 import { linkAddress } from '@/domain/previews/data/shortcuts';
@@ -65,12 +66,14 @@ export function createFileHandlers(ports: FilePorts): FileHandlers {
       await ports.fileAccess.require([folder]);
       return list(folder);
     },
-    stat: async ([file], owner) => {
+    stat: async ([file, tagged], owner) => {
       if (hasRemoteLocationScheme(file)) {
         return remoteRoute(ports.remote, owner, (folders) => folders.entry(file));
       }
       await ports.fileAccess.require([file]);
-      return entry(file);
+      const item = await entry(file);
+      if (tagged) await itemTagger()(item);
+      return item;
     },
     inspect: ([file, content, ocr]) => ports.files.inspect(file, content, ocr),
     fileInformation: ([file]) => ports.information.get(file),

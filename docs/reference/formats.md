@@ -107,11 +107,8 @@ size:
 A line above the list counts the encrypted files. A 7-Zip or RAR archive whose list of files is
 encrypted says so in place of a list. **Extract Here…** beside either asks for the password.
 
-Viewer does not join the parts of a split archive. A part says it is one, with its number when its
-name carries one: numbered parts such as `.zip.001` and `.7z.001`, the `.z01` parts and the last
-`.zip` of a split ZIP, and RAR volumes such as `.part1.rar` and `.r00`, which Viewer knows by their
-first bytes. Open a split archive in an archive app, from its first part, with all the parts in one
-folder.
+A part of a split archive is not listed. It says it is one, with its number when its name or its
+first bytes give it, and [Extract Here](file-operations.md#archives) puts the parts together.
 
 The XZ, Bzip2 and Zstandard TAR readers accept up to 64,000,000 compressed bytes and 128 MiB
 expanded. Single-file compression accepts up to 16 MiB compressed and 8,000,000 bytes expanded. The

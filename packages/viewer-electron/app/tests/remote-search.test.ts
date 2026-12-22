@@ -571,7 +571,6 @@ describe('through the servers worker and a stand-in ssh', () => {
     ];
     await writeFile(log + '.mode', JSON.stringify({ tree }));
     await writeFile(log + '.masters', JSON.stringify({ '/private/tmp/c1': 'running' }));
-    vi.stubEnv('VIEWER_REMOTE', '1');
     const client = new RemoteSessions(fake.worker, { backend: 'thread', lost: vi.fn() });
     sessions.push(client);
     await client.configure({

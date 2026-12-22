@@ -316,6 +316,13 @@ const quit = new QuitSequence({
     app.quit();
   },
   report: (context, error) => console.error(context, error),
+  slow: (phase) => {
+    const waits = [...(desktop?.closing ?? [])].join('; ');
+    const windows = BrowserWindow.getAllWindows().length;
+    const detail = `Quit is taking long at ${phase}. Windows: ${windows}. ${waits}`;
+    if (backgroundTest) console.error(detail);
+    void diagnostics.record('main-error', detail);
+  },
 });
 const mainFailures = new MainFailures({
   ask: async (message) => {

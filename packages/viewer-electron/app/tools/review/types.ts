@@ -118,8 +118,6 @@ export interface SceneSetup {
    * reopened workspace shows it: not started, and its server not connected.
    */
   serverTerminal?: boolean;
-  /** The app starts with live transcripts turned on (`VIEWER_LIVE_INPUT=1`). */
-  liveInput?: boolean;
 }
 
 /** What a scene shows, for the coverage list: ids as coverage.ts lists them. */

@@ -68,7 +68,6 @@ let unavailable = '';
 const cleanups: (() => Promise<void>)[] = [];
 
 async function setup() {
-  vi.stubEnv('VIEWER_REMOTE', '1');
   const data = await temporaryRoot('viewer-sshd-data-');
   const sockets = path.join(sshd.root, 's' + Math.random().toString(36).slice(2, 6));
   await mkdir(sockets, { mode: 0o700 });

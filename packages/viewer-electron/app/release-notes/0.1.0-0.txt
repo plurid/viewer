@@ -2,15 +2,13 @@
 # Lines starting with # are guidance and left out of the published feed.
 # Each later release has its own file named by its manifest version.
 # Write a few short lines below for Check for Updates. Empty notes stop the release.
-# The five lines below are a draft: edit or replace them before the release.
+# The lines below are a draft: edit or replace them before the release.
 The first public alpha of Viewer.
 Look inside more than 300 kinds of file without leaving the folder.
 Keep folders, files, terminals and browsers side by side as planes in one workspace.
+Open folders on SSH servers with the Mac's own ssh: browse, preview, search and start terminals there.
+Copy and move files between this Mac and a server, or between two servers, with progress and Undo.
+Rename, duplicate and move items to a server's Trash, with Undo. Viewer deletes nothing there and keeps no passwords.
+Mount an https:// WebDAV folder through macOS with Connect to Server.
 In English and Romanian.
 Free for 30 days. One payment covers every later version.
-# Not released: servers stay off until the VIEWER_REMOTE=1 gate is removed. In the release that
-# removes it, take "# " off the four draft lines below and keep them with that release's notes.
-# Open folders on SSH servers with the Mac's own ssh: browse, preview, search and start terminals there.
-# Copy and move files between this Mac and a server, or between two servers, with progress and Undo.
-# Rename, duplicate and move items to a server's Trash, with Undo. Viewer deletes nothing there and keeps no passwords.
-# Mount an https:// WebDAV folder through macOS with Connect to Server.

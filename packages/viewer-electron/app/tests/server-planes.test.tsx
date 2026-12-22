@@ -1113,6 +1113,50 @@ describe('the sidebar’s Servers group', () => {
     expect(remote).toHaveBeenCalledWith({ type: 'disconnect', id: 'server01' });
   });
 
+  /** Two saved servers, whose connections answer when the test says so. */
+  function connectingServers(paneID: string) {
+    const archive = { connection: record({ id: 'server02', name: 'Archive' }) };
+    const answers: (() => void)[] = [];
+    remote.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answers.push(() =>
+            resolve({ connections: [snapshot('ready'), snapshot('ready', archive)] }),
+          );
+        }),
+    );
+    group();
+    servers([snapshot('saved'), snapshot('saved', archive)]);
+    return {
+      click: (name: string) =>
+        fireEvent.click(screen.getByRole('button', { name: `${name}, Not connected` })),
+      answer: (index: number) => act(async () => answers[index]!()),
+      shown: () => {
+        const pane = activeWorkspace().panes.find((entry) => entry.id === paneID);
+        return pane?.type === 'folder' ? pane.path : undefined;
+      },
+    };
+  }
+
+  it('opens the server clicked last, though the one before it connects later', async () => {
+    const { click, answer, shown } = connectingServers(start('/Users/al/Projects'));
+    click('Build box');
+    click('Archive');
+    await answer(1);
+    await waitFor(() => expect(shown()).toContain('viewer-sftp://server02/'));
+    await answer(0);
+    expect(shown()).toContain('viewer-sftp://server02/');
+  });
+
+  it('leaves a plane where the person took it while a server was connecting', async () => {
+    const id = start('/Users/al/Projects');
+    const { click, answer, shown } = connectingServers(id);
+    click('Build box');
+    act(() => navigate(id, '/Users/al/Desktop'));
+    await answer(0);
+    expect(shown()).toBe('/Users/al/Desktop');
+  });
+
   it('opens a connected server at the folder it starts in', async () => {
     const id = start('/Users/al/Projects');
     group();

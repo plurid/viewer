@@ -38,7 +38,6 @@ const kindOf = (args: string[]): Kind =>
  * stand-in that keeps what a terminal would run, so a test ends it when it chooses.
  */
 async function service() {
-  vi.stubEnv('VIEWER_REMOTE', '1');
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const codes: Partial<Record<Kind, number>> = {};
   const runner = vi.fn<SSHRunner>(async (command) => ({

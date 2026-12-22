@@ -13,7 +13,6 @@ import type {
   RemoteRequest,
 } from '@/domain/remote/contracts';
 import { remoteRequest } from '@/domain/remote/contracts';
-import { remoteFeatureEnabled } from '@/domain/remote/feature';
 import { connectionID, remoteScheme } from '@/domain/remote/location';
 import { remoteLimits } from '@/domain/remote/limits';
 import type { RemoteConnectionState } from '@/domain/remote/status';
@@ -186,7 +185,7 @@ export class RemoteConnections {
   }
 
   private requireEnabled(): void {
-    if (!remoteFeatureEnabled(process.env) || process.mas || this.closed) {
+    if (process.mas || this.closed) {
       throw Object.assign(new Error('Server connections are not available in this build.'), {
         code: 'VIEWER_REMOTE_DISABLED',
       });

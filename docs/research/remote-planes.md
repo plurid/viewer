@@ -5,21 +5,21 @@ for `smb`, `afp`, `nfs`, `ftp` and `cifs`). This page records the remote planes 
 [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md): native SSH/SFTP browsing, file
 operations, previews, remote terminals, bounded search and WebDAV mounts.
 
-Remote planes stay off in shipped builds (`VIEWER_REMOTE=1` required, direct macOS build only) until
-every package and its qualification finish.
+Remote planes are on in the direct macOS build (since 2026-12-22). The checks only a person can make
+at the screen are listed in [Server checks](../development/server-checks.md).
 
 ## What is built (packages 1 to 13)
 
-Thirteen packages are in the codebase behind `VIEWER_REMOTE=1` in the direct build. A person can
-save a server, connect to it, browse its folders as a list or as tiles with their pictures'
-thumbnails, open a file of up to 64 MB in a preview plane, a larger video, sound or PDF read in
-ranges, and a file whose reader needs one on this Mac from a private copy, rename an item (onto a
-taken name too, where Replace puts the item that had it in the server's Trash), duplicate a file, a
-link or a folder, move an item to the Trash of their account on the server, undo each of these and
-put an item of that Trash back, search a server folder and its subfolders for names, open a terminal
-on the server in a folder, and copy or move items between this Mac and a server, between two
-servers, and between the folders of one. Nothing else on a server can be changed by Viewer itself. A
-person can also mount an `https://` WebDAV folder through macOS and open it as a volume of this Mac.
+Thirteen packages are in the direct build. A person can save a server, connect to it, browse its
+folders as a list or as tiles with their pictures' thumbnails, open a file of up to 64 MB in a
+preview plane, a larger video, sound or PDF read in ranges, and a file whose reader needs one on
+this Mac from a private copy, rename an item (onto a taken name too, where Replace puts the item
+that had it in the server's Trash), duplicate a file, a link or a folder, move an item to the Trash
+of their account on the server, undo each of these and put an item of that Trash back, search a
+server folder and its subfolders for names, open a terminal on the server in a folder, and copy or
+move items between this Mac and a server, between two servers, and between the folders of one.
+Nothing else on a server can be changed by Viewer itself. A person can also mount an `https://`
+WebDAV folder through macOS and open it as a volume of this Mac.
 
 1. **Location model and fail-closed hardening (package 1).** Defines the internal
    `viewer-sftp://<connectionID><absolute-path>` location scheme, typed address parsing, saved
@@ -468,11 +468,10 @@ person can also mount an `https://` WebDAV folder through macOS and open it as a
       seconds and the listing's time after it opened, until something else changes in the folder.
       Closing it needs the first look to report to that plane; a preview beside its folder's plane
       has no such gap, since the plane's listing is what the looks compare with.
-12. **WebDAV mounts (package 13).** With `VIEWER_REMOTE=1`, an `https://` address in **Connect to
-    Server…** is mounted by macOS through NetFS, and Viewer opens the volume in the files plane the
-    person is in, as a volume chosen in **Volumes** opens. `WebDAVMounts` in
-    `src/desktop/remote/webdav.ts` runs the mount; what it accepts and says is in
-    `src/domain/remote/webdav.ts`.
+12. **WebDAV mounts (package 13).** An `https://` address in **Connect to Server…** is mounted by
+    macOS through NetFS, and Viewer opens the volume in the files plane the person is in, as a
+    volume chosen in **Volumes** opens. `WebDAVMounts` in `src/desktop/remote/webdav.ts` runs the
+    mount; what it accepts and says is in `src/domain/remote/webdav.ts`.
     - **The address.** Read in the window before anything is sent: `https://` (or its alias
       `davs://`), a host, an optional port from 1 to 65535 and a path, at most 2,048 characters
       (`webdavAddressCharacters`). No user name or password, no `?` or `#`, no control or invisible
@@ -730,8 +729,8 @@ person can also mount an `https://` WebDAV folder through macOS and open it as a
       drop gives, as a plane of this Mac reads them (`fileDropPaths`).
     - **Who.** `remoteClipboard` and `remoteDrag` answer only a file window of the person's, as
       `remoteOperate` does, and refuse a request made at an agent's request. An agent cannot read
-      what was copied on a server, paste to or from one, or drop a drag. Without `VIEWER_REMOTE=1` a
-      window asks nothing about servers when it reads the clipboard, and a plane of this Mac takes
+      what was copied on a server, paste to or from one, or drop a drag. In a build without servers
+      a window asks nothing about servers when it reads the clipboard, and a plane of this Mac takes
       no server drag. `tests/remote-clipboard.test.ts` covers the main process against the fake
       server and folders of this Mac, and `tests/server-clipboard-ui.test.tsx` the window. The
       **Servers** review area pastes each way (`server-paste-downloaded`, `server-paste-uploaded`,
@@ -860,26 +859,22 @@ All four passed on 2026-12-21 with OpenSSH 9.8 on macOS 15.1. Before package 14 
 
 ## Remaining packages and order (14)
 
-| Package | Scope                                                                                                                                                                                                                                                                                                                                                                                                                             | Order and milestone                                                                                                                                                                     |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 6       | **Previews, the rest.** SFTP range reads, so a picture, video, sound or PDF over 64 MB shows without being read whole; the private session-only cache (256 MiB per file, 1 GiB total) for readers that need a file on this Mac; image thumbnails up to 16 MB; a preview that follows its file. The cache unlinks its own copies under a standing exception to the repository's removal policy (`AGENTS.md`, approved 2026-12-21). | Built. **First usable browse slice**                                                                                                                                                    |
-| 7       | **Server Trash and Undo.** Freedesktop `~/.local/share/Trash` (or `~/.viewer-trash`) verified on the same filesystem via `statvfs` `fsid`, exclusive `.trashinfo`, restore list and guarded Undo (up to 10,000 entries).                                                                                                                                                                                                          | Built, ahead of the rest of 6                                                                                                                                                           |
-| 8       | **Same-server operations, the rest.** Rename, the server Trash's moves as jobs, a file's, a link's or a folder's copy beside it (server-side copy-data or streaming), Replace through the server's Trash, the `.rjsonl` records, and server jobs running beside the jobs of this Mac in lanes per source (concurrency tests, [ADR 0007](../adr/0007-spatial-workbench-resources.md) amended) are built.                           | Built                                                                                                                                                                                   |
-| 9       | **Mac and server transfers.** Mac-to-server, server-to-Mac and server-to-server copies and moves (cross-source moves copy, verify and trash originals on their own side), quarantine on downloads, and transfers beside the jobs of this Mac by footprint are built (item 13).                                                                                                                                                    | After 8                                                                                                                                                                                 |
-| 10      | **Clipboard and drag.** ⌘C, ⌘V and ⌥⌘V on a server plane, a server item pasted in a folder of this Mac, and drag and drop between planes of this Mac and of servers, across windows through a token the main process holds (item 14).                                                                                                                                                                                             | Built                                                                                                                                                                                   |
-| 11      | **Remote terminals.** `ssh -t` over the shared master opening the account's login shell in the plane's folder (quoted for bash, zsh, dash, ksh, fish and csh); restored remote terminals return to a Start panel.                                                                                                                                                                                                                 | Built, ahead of 9                                                                                                                                                                       |
-| 12      | **Remote search.** Bounded filename search by walking over SFTP.                                                                                                                                                                                                                                                                                                                                                                  | Built                                                                                                                                                                                   |
-| 13      | **WebDAV.** `https://` WebDAV mounts through macOS NetFS, using local-volume rules once mounted.                                                                                                                                                                                                                                                                                                                                  | Built in the direct build. Spike S4's direct half passed                                                                                                                                |
-| 14      | **Qualification and release.** Real loopback `sshd` tests, packaged-build interactive checks, user documentation, release notes and removal of the `VIEWER_REMOTE=1` gate.                                                                                                                                                                                                                                                        | Under way: real-server tests, the guide, the checks for a person and draft release notes written; the checks at the screen, clipboard and drag in them, and the gate's removal are left |
+| Package | Scope                                                                                                                                                                                                                                                                                                                                                                                                                             | Order and milestone                                                                                                |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 6       | **Previews, the rest.** SFTP range reads, so a picture, video, sound or PDF over 64 MB shows without being read whole; the private session-only cache (256 MiB per file, 1 GiB total) for readers that need a file on this Mac; image thumbnails up to 16 MB; a preview that follows its file. The cache unlinks its own copies under a standing exception to the repository's removal policy (`AGENTS.md`, approved 2026-12-21). | Built. **First usable browse slice**                                                                               |
+| 7       | **Server Trash and Undo.** Freedesktop `~/.local/share/Trash` (or `~/.viewer-trash`) verified on the same filesystem via `statvfs` `fsid`, exclusive `.trashinfo`, restore list and guarded Undo (up to 10,000 entries).                                                                                                                                                                                                          | Built, ahead of the rest of 6                                                                                      |
+| 8       | **Same-server operations, the rest.** Rename, the server Trash's moves as jobs, a file's, a link's or a folder's copy beside it (server-side copy-data or streaming), Replace through the server's Trash, the `.rjsonl` records, and server jobs running beside the jobs of this Mac in lanes per source (concurrency tests, [ADR 0007](../adr/0007-spatial-workbench-resources.md) amended) are built.                           | Built                                                                                                              |
+| 9       | **Mac and server transfers.** Mac-to-server, server-to-Mac and server-to-server copies and moves (cross-source moves copy, verify and trash originals on their own side), quarantine on downloads, and transfers beside the jobs of this Mac by footprint are built (item 13).                                                                                                                                                    | After 8                                                                                                            |
+| 10      | **Clipboard and drag.** ⌘C, ⌘V and ⌥⌘V on a server plane, a server item pasted in a folder of this Mac, and drag and drop between planes of this Mac and of servers, across windows through a token the main process holds (item 14).                                                                                                                                                                                             | Built                                                                                                              |
+| 11      | **Remote terminals.** `ssh -t` over the shared master opening the account's login shell in the plane's folder (quoted for bash, zsh, dash, ksh, fish and csh); restored remote terminals return to a Start panel.                                                                                                                                                                                                                 | Built, ahead of 9                                                                                                  |
+| 12      | **Remote search.** Bounded filename search by walking over SFTP.                                                                                                                                                                                                                                                                                                                                                                  | Built                                                                                                              |
+| 13      | **WebDAV.** `https://` WebDAV mounts through macOS NetFS, using local-volume rules once mounted.                                                                                                                                                                                                                                                                                                                                  | Built in the direct build. Spike S4's direct half passed                                                           |
+| 14      | **Qualification and release.** Real loopback `sshd` tests, packaged-build interactive checks, user documentation, release notes and removal of the switch.                                                                                                                                                                                                                                                                        | Built. The switch is gone; the checks that need a person go on in [Server checks](../development/server-checks.md) |
 
 ## What stays off until finished, and out of v1
 
-- **Feature gate.** Everything stays behind `VIEWER_REMOTE=1` in the direct build until package 14
-  qualifies the full flow. Without it no Servers group, Settings page or server plane shows, Connect
-  to Server refuses `https://` addresses as before, and no copy or move with a server is offered.
-  The guide, [Work with folders on servers](../guides/servers.md), is written and held out of Help
-  (`src/renderer/help/pages.ts`) and of the guides' index until the gate goes;
-  [Server checks](../development/server-checks.md) lists what a person checks at the screen first.
+- **Mac App Store build.** No Servers group, Settings page or server plane shows there, Connect to
+  Server refuses `https://` addresses, and no copy or move with a server is offered.
 - **No launch connections.** Saved servers never connect on startup. The plan lets a person enable
   **Connect when a plane needs it** for a server; until that is built, every connection starts from
   a click.

@@ -22,6 +22,7 @@ import type { SplitArchivePart } from '@/domain/files/archive-limits';
 import { previewProblem } from './preview-problem';
 import { menuCase } from '@/domain/title-case';
 import { ErrorBoundary } from '@/renderer/ui/primitives';
+import { ExtractHere } from './ExtractHere';
 import { getState, report, useViewer } from '@/renderer/state/store';
 import { choosePreview, previewModules } from './registry';
 import { loadedPreviewModule, preloadPreviewModule } from './module-loading';
@@ -257,6 +258,7 @@ export function UnknownFile(context: PreviewContext) {
           </dl>
         )}
         <div className="empty-actions">
+          {part && <ExtractHere context={context} />}
           {identity && own && (
             <button onClick={() => show(own)}>
               {menuCase(tr('Show as {label}', { label: identity.label }))}

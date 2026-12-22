@@ -77,7 +77,6 @@ afterEach(async () => {
 });
 
 async function setup() {
-  vi.stubEnv('VIEWER_REMOTE', '1');
   vi.stubEnv('DISPLAY', ':99');
   vi.stubEnv('VIEWER_TEST_LEAK', 'from Viewer');
   const root = await temporaryRoot('viewer-server-terminals-');

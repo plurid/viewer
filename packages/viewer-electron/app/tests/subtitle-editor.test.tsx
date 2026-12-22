@@ -4,7 +4,7 @@
  * with undo, saved beside the recording, and asked about while it is not saved.
  */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DesktopEvent, FileEntry, Pane, Resource } from '@/domain/contracts';
 import { parseSubtitles, writeSubtitles } from '@/domain/previews/data/subtitles';
 import type { SpeechRecordingEvent } from '@/domain/speech/recordings';
@@ -13,6 +13,7 @@ import { unsavedWorkQuestion } from '@/domain/editing/unsaved-work';
 import { editingPlane } from '@/renderer/editing/planes';
 import { prepareClose } from '@/renderer/editing/unsaved';
 import type { PreviewContext } from '@/renderer/previews/contracts';
+import { PreviewCommandList } from '@/renderer/previews/controls';
 import { discardSubtitleDraft, heldSubtitleDraft } from '@/renderer/previews/media/subtitle-drafts';
 import MediaPreview from '@/renderer/previews/modules/MediaPreview';
 import { PreviewFrameFixture } from './support/preview-frame';
@@ -81,11 +82,15 @@ afterEach(() => {
   refuse = undefined;
 });
 
-function open(paneID: string | null = pane.id) {
+function open(paneID: string | null = pane.id, beside?: { file: FileEntry; text: string }) {
   const services = {
-    list: vi.fn(async () => ({ path: '/Talks', parent: '/', entries: [talk] })),
-    resource: vi.fn(),
-    read: vi.fn(),
+    list: vi.fn(async () => ({
+      path: '/Talks',
+      parent: '/',
+      entries: beside ? [talk, beside.file] : [talk],
+    })),
+    resource: vi.fn(async () => ({ id: 'beside', url: '', entry: beside?.file })),
+    read: vi.fn(async () => ({ text: beside?.text ?? '', truncated: false })),
     release: vi.fn(async () => {}),
   };
   const context = {
@@ -96,15 +101,16 @@ function open(paneID: string | null = pane.id) {
     services,
     ...(paneID ? { editing: { paneID } } : {}),
   } as unknown as PreviewContext;
+  const list = new PreviewCommandList();
   const view = render(
-    <PreviewFrameFixture>
+    <PreviewFrameFixture list={list}>
       <div data-pane={pane.id}>
         <MediaPreview {...context} />
       </div>
     </PreviewFrameFixture>,
   );
   fireEvent.loadedData(view.container.querySelector('audio')!);
-  return { ...view, services };
+  return { ...view, services, list };
 }
 const tell = (event: Partial<SpeechRecordingEvent>) =>
   act(async () => {
@@ -274,4 +280,91 @@ it('says what Quit would lose', () => {
   );
   expect(unsavedWorkQuestion([subtitles, subtitles]).message).toContain('2 recordings');
   expect(unsavedWorkQuestion([form, subtitles]).message).toContain('PDFs and subtitles');
+});
+
+describe('subtitles and lyrics already beside the recording', () => {
+  const beside = (extension: string, text: string) => ({
+    file: {
+      ...talk,
+      path: `/Talks/Bridges.${extension}`,
+      name: `Bridges.${extension}`,
+      extension,
+      identity: extension,
+      size: text.length,
+    },
+    text,
+  });
+  const song = '[ti:Bridges]\n[00:01.00][00:09.00]Over the river\n[00:05.00]\n';
+  /** Opens the file's lines, as the command does. */
+  async function edit(extension: string, text: string) {
+    URL.createObjectURL = vi.fn(() => 'blob:track');
+    URL.revokeObjectURL = vi.fn();
+    const view = open(pane.id, beside(extension, text));
+    await waitFor(() => expect(view.services.read).toHaveBeenCalled());
+    const command = await waitFor(() => {
+      const found = view.list.snapshot().find((item) => item.id === 'media-edit-subtitles')!;
+      expect(found.available).toBe(true);
+      return found;
+    });
+    await act(async () => void (await command.run()));
+    return typeof command.label === 'function' ? command.label() : command.label;
+  }
+  const type = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const shownTimes = () =>
+    [...document.querySelectorAll('.subtitle-time')].map((item) => item.textContent);
+
+  it('edits lyrics and saves them under their own name, tags and all', async () => {
+    expect(await edit('lrc', song)).toBe('Edit Lyrics');
+    expect(texts()).toEqual(['Over the river', 'Over the river']);
+    expect(heldSubtitleDraft(pane.id, talk.path)!.dirty).toBe(false);
+    fireEvent.click(button('Adjust…')!);
+    type('Seconds, below zero for earlier', '-0,5');
+    fireEvent.click(button('Move')!);
+    expect(screen.getByText('Every line now starts 0.5 s earlier.')).toBeTruthy();
+    await act(async () => fireEvent.click(button('Save…')!));
+    expect(viewer.textSaveAs).toHaveBeenLastCalledWith(
+      '[ti:Bridges]\n[00:00.50]Over the river\n[00:04.50]\n[00:08.50]Over the river\n[00:13.50]\n',
+      '/Talks/Bridges.lrc',
+      expect.any(String),
+    );
+  });
+
+  it('starts lines at the player’s time from the keyboard, one after the other', async () => {
+    await edit('lrc', song);
+    const player = document.querySelector('audio')!;
+    player.currentTime = 2;
+    fields()[0]!.focus();
+    fireEvent.keyDown(fields()[0]!, { key: 'Enter', altKey: true });
+    expect(document.activeElement).toBe(fields()[1]);
+    player.currentTime = 12;
+    fireEvent.keyDown(fields()[1]!, { key: 'Enter', altKey: true });
+    expect(shownTimes()).toEqual(['0:02', '0:12']);
+    act(() => void editingPlane(pane.id)!.editor!.undo());
+    expect(shownTimes()).toEqual(['0:02', '0:09']);
+  });
+
+  it('replaces a word everywhere as one change, and names who speaks', async () => {
+    const srt =
+      '1\n00:00:01,000 --> 00:00:02,000\n<i>Anna met Ana.</i>\n\n2\n00:00:02,000 --> 00:00:03,000\nAna left.\n';
+    await edit('srt', srt);
+    expect(screen.getByText(/keeps the words and times of Bridges\.srt/)).toBeTruthy();
+    fireEvent.click(button('Adjust…')!);
+    type('Words to replace', 'ana');
+    type('Words to put there', 'Ioana');
+    fireEvent.click(button('Replace All')!);
+    expect(texts()).toContain('Anna met Ioana.');
+    expect(texts()).toContain('Ioana left.');
+    expect(screen.getByText('Replaced in 2 places.')).toBeTruthy();
+    act(() => void editingPlane(pane.id)!.editor!.undo());
+    expect(texts()).toContain('Ana left.');
+    fireEvent.click(screen.getByLabelText('Name the speakers'));
+    fireEvent.change(screen.getByLabelText('Speaker at 0:01'), { target: { value: 'Host' } });
+    // the next line goes on with the same speaker
+    expect(screen.getByLabelText<HTMLInputElement>('Speaker at 0:02').placeholder).toBe('Host');
+    fireEvent.click(screen.getByRole('radio', { name: 'VTT' }));
+    await act(async () => fireEvent.click(button('Save…')!));
+    expect(viewer.textSaveAs.mock.calls.at(-1)![0]).toContain('<v Host>Ana left.');
+    expect(viewer.textSaveAs.mock.calls.at(-1)![1]).toBe('/Talks/Bridges.vtt');
+  });
 });

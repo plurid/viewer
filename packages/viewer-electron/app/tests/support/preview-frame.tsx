@@ -8,9 +8,16 @@ import { PreviewCommandList, PreviewFrameContext } from '@/renderer/previews/con
  * its toolbar moved there, each fact its own element, as an image's dimensions or a
  * compatibility copy's label.
  */
-export function PreviewFrameFixture({ children }: { children: ReactNode }) {
+export function PreviewFrameFixture({
+  children,
+  list,
+}: {
+  children: ReactNode;
+  /** The commands the module offers, for a test that runs one. */
+  list?: PreviewCommandList;
+}) {
   const [facts, setFacts] = useState<Record<string, readonly string[]>>({});
-  const [commands] = useState(() => new PreviewCommandList());
+  const [commands] = useState(() => list ?? new PreviewCommandList());
   const frame = useMemo<PreviewFrame>(
     () => ({
       details: (id, values) => {

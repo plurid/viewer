@@ -19,6 +19,7 @@ five minutes.
 | [Make repeated work a command](automate.md)       | Save actions, type commands, use the CLI, add a model               |
 | [Dictate into Viewer](speech.md)                  | Set up local or hosted speech and dictate requests and notes        |
 | [Build a canvas with a conversation](canvases.md) | Build interactive apps, branch from quotes and reconstruct objects  |
+| [Work with folders on servers](servers.md)        | Browse, preview, copy and search on an SSH server                   |
 | [Get back to your work](troubleshooting.md)       | Fix common problems and report one                                  |
 
 To find one feature fast, use [Features and where to find them](../reference/capabilities.md): every

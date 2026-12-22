@@ -328,7 +328,6 @@ describe('server pictures and large files over the worker', () => {
   });
 
   it('reads a thumbnail’s picture and a large file’s ranges through ssh and the worker', async () => {
-    vi.stubEnv('VIEWER_REMOTE', '1');
     const bin = await temporaryRoot('viewer-ssh-bin-');
     const log = path.join(bin, 'ssh.jsonl');
     const png = Buffer.from([

@@ -958,6 +958,7 @@ const GalleryItem = memo(function GalleryItem({
         <Thumbnail entry={entry} />
         <FileName name={entry.name} />
         <NotDownloadedMark entry={entry} />
+        <TagDots tags={entry.tags} />
       </button>
       {section && (
         <span className="gallery-section" title={section}>

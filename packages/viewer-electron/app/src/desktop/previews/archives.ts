@@ -105,20 +105,19 @@ async function refuseClosedArchive(handle: ArchiveHandle, file: string, size: nu
   if (list && sevenZipHeaderEncrypted(await readAt(handle, list.at, Math.min(list.length, 4096))))
     throw new Error(encryptedArchiveMessage);
 }
-/** Refuses a part of a split archive, for a reader that would only find it damaged. */
-export async function refuseSplitArchive(file: string): Promise<void> {
+/** Whether a file is one part of a split archive, by its name and its first and last bytes. */
+export async function isSplitArchive(file: string): Promise<boolean> {
   const handle = await openArchive(file);
   try {
     const { size } = await fileStat(handle);
     const head = await readAt(handle, 0, Math.min(64, size));
-    if (archiveHeadState(head) === 'split' || splitArchivePart(baseName(file), head))
-      throw new Error(splitArchiveMessage);
-    if (!/\.zip$/i.test(file)) return;
+    if (archiveHeadState(head) === 'split' || splitArchivePart(baseName(file), head)) return true;
+    if (!/\.zip$/i.test(file)) return false;
     const tail = await zipTail(handle, size);
     const end = zipEndRecord(tail);
     // 0xffff leaves the number to the ZIP64 record of a large archive
     const disks = end < 0 ? [] : [tail.readUInt16LE(end + 4), tail.readUInt16LE(end + 6)];
-    if (disks.some((disk) => disk && disk !== 0xffff)) throw new Error(splitArchiveMessage);
+    return disks.some((disk) => disk && disk !== 0xffff);
   } finally {
     await handle.close();
   }

@@ -3,7 +3,7 @@ import type { TransformPlan } from '@/domain/operations/transforms';
 import { realpath } from 'node:fs/promises';
 import { lstat } from '@/desktop/files/stats';
 import path from 'node:path';
-import { extractedFolderName } from '@/domain/operations/extract';
+import { extractedName } from '@/domain/operations/extract';
 import { savedAttachmentName } from '@/domain/previews/mail/attachments';
 import { combinedTransform, transformExtension } from '@/domain/operations/transforms';
 import { validName } from '@/desktop/files/filesystem';
@@ -14,7 +14,7 @@ import { conversionOutput } from './image-convert';
  * PDF of images or a combined transform. Every other request makes one output per source. */
 export function singleOutput(request: OperationRequest): boolean {
   return (
-    ['mkdir', 'mkfile', 'compress'].includes(request.kind) ||
+    ['mkdir', 'mkfile', 'compress', 'archive-add'].includes(request.kind) ||
     (request.kind === 'convert' &&
       (request.conversion === 'pdf' || combinedTransform(request.transform)))
   );
@@ -39,7 +39,7 @@ function namedOutput(request: OperationRequest, source: string): string {
       ? transformedName(request, request.transform, source)
       : conversionOutput(source, request.conversion!);
   if (request.kind === 'extract')
-    return path.join(request.destination!, validName(extractedFolderName(path.basename(source))));
+    return path.join(request.destination!, validName(extractedName(path.basename(source)).name));
   if (request.kind === 'rename') return path.join(path.dirname(source), validName(request.name!));
   return path.join(request.destination!, request.name ?? path.basename(source));
 }
@@ -73,10 +73,14 @@ export async function guardDestination(
   if (source && destination.startsWith(source + path.sep) && request.kind !== 'disk-image')
     throw new Error('A folder cannot be placed inside itself.');
   if (
-    request.kind === 'compress' &&
+    ['compress', 'archive-add'].includes(request.kind) &&
     request.sources.some((file) => destination === file || destination.startsWith(file + path.sep))
   )
-    throw new Error('Save the archive outside the selected folders.');
+    throw new Error(
+      request.kind === 'compress'
+        ? 'Save the archive outside the selected folders.'
+        : 'An archive can’t be added to itself.',
+    );
   if (request.kind === 'disk-image' && source && destination.startsWith(source + path.sep))
     throw new Error('Save the disk image outside the folder it is made from.');
   if (!source || !(await lstat(source)).isDirectory()) return;

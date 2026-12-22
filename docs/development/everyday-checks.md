@@ -243,3 +243,19 @@ Trash.
      - Must see: menus, buttons, dialogs and messages in Romanian that reads naturally; file names
        and dates as they were; the palette finds a command by its Romanian and its English name.
      - About: `setting.settings.language`
+135. **Time the lyrics of a song.**
+     - Setup: a song, and beside it a text file with a few of its lines, one under the other, each
+       starting with `[00:00.00]`, named as the song with `.lrc` at the end.
+     - Steps: open the song as a plane; choose **Edit Lyrics** in **⌘K**; select the first line,
+       play, and press **⌥Return** as each line begins; choose **Adjust…**, type `-0.2` and choose
+       **Move**; press **⌘Z** once; choose **Save…** and replace the file; play the song again.
+     - Must see: each press times one line and goes to the next; one **⌘Z** takes back the whole
+       move; the lines follow the song after saving; the old file is in the Trash.
+     - About: `preview.media-edit-subtitles`
+136. **Add a file to an archive and take it back.**
+     - Steps: choose **Compress to ZIP** for a folder; select the archive and another file; choose
+       **Add to Selected Archive** in **⌘K**; open the archive as a plane; press **⌘Z** in the
+       folder; open the archive again.
+     - Must see: the archive lists the added file beside what it had; after **⌘Z** it is as before,
+       and the added file is still in the folder.
+     - About: `add-to-archive`

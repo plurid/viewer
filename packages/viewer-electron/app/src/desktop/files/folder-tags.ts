@@ -1,3 +1,4 @@
+import type { FileEntry } from '@/domain/contracts';
 import { finderTags } from '@/domain/files/information';
 import type { FileTag } from '@/domain/files/information';
 import { macFiles } from '@/desktop/native/macos-files';
@@ -32,3 +33,26 @@ export function createFolderTags(binding: () => Pick<MacFiles, 'folderTags'>): F
   };
 }
 export const folderTags = createFolderTags(macFiles);
+
+/** Folders whose tags one tagger keeps: a walk goes folder by folder, so a few are enough. */
+const keptFolders = 64;
+
+/**
+ * Gives items from many folders their Finder tags, as a folder's own listing has them: search
+ * results, a collection's files. Each folder is read once and then remembered.
+ */
+export function itemTagger(
+  tags: FolderTags = folderTags,
+): (item: Pick<FileEntry, 'name' | 'parent' | 'tags'>) => Promise<void> {
+  const folders = new Map<string, ReturnType<FolderTags['read']>>();
+  return async (item) => {
+    let read = folders.get(item.parent);
+    if (!read) {
+      read = tags.read(item.parent);
+      folders.set(item.parent, read);
+      if (folders.size > keptFolders) folders.delete(folders.keys().next().value!);
+    }
+    const found = (await read).get(item.name);
+    if (found) item.tags = found;
+  };
+}

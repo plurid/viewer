@@ -9,7 +9,7 @@ import { coverageVariants } from '@tools/review/variants';
 import { sampleFolders } from '@tools/review/samples';
 import type { ReviewArea, Scene, SceneSetup } from '@tools/review/types';
 
-const setup: SceneSetup = { folder: sampleFolders.samples, view: 'list', liveInput: true };
+const setup: SceneSetup = { folder: sampleFolders.samples, view: 'list' };
 
 const idle: Scene = {
   id: 'live-transcript-idle',

@@ -39,7 +39,7 @@ import {
   writeFileClipboard,
 } from '@/renderer/state/store';
 import type { CommandContext, CommandDefinition } from './registry';
-import { extractableArchive } from '@/domain/operations/extract';
+import { addableArchive, extractableArchive } from '@/domain/operations/extract';
 import { archiveLockedMessage } from '@/domain/operations/archives';
 import type { LockedArchive } from './archives';
 import { extractArchives } from './archives';
@@ -75,6 +75,11 @@ export interface FolderActions {
   refresh(context: CommandContext): void;
   selectAll(): void;
   invertSelection(): void;
+}
+/** The one archive of a selection with other items beside it: they can be added to it. */
+function archiveToFill(selection: readonly FileEntry[]): FileEntry | undefined {
+  const archives = selection.filter((entry) => !entry.directory && addableArchive(entry.name));
+  return archives.length === 1 && selection.length > 1 ? archives[0] : undefined;
 }
 /** The most items one color changes at a time: each is read and saved on its own. */
 const colorTagLimit = 500;
@@ -259,6 +264,29 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
         getState().bootstrap.platform === 'darwin' &&
         !getState().settings.appStore,
       run: (context) => actions.compressAs?.(context),
+    },
+    {
+      id: 'add-to-archive',
+      label: 'Add to Selected Archive',
+      group: 'Files',
+      icon: 'archive',
+      aliases: ['add files to zip', 'put in archive', 'update archive', 'zip', '7z'],
+      // the archive as it was goes to the Trash, which only a person decides
+      humanOnly: true,
+      when: (context) =>
+        selected(context) &&
+        !!archiveToFill(context.selection) &&
+        getState().bootstrap.platform === 'darwin' &&
+        !getState().settings.appStore,
+      run: async (context) => {
+        const archive = archiveToFill(context.selection)!;
+        await window.viewer.operate({
+          kind: 'archive-add',
+          sources: paths(context).filter((file) => file !== archive.path),
+          destination: archive.parent,
+          name: archive.name,
+        });
+      },
     },
     {
       id: 'new-disk-image',

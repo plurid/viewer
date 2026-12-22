@@ -1,12 +1,11 @@
 # Qualify server planes at the screen
 
-These checks are for a person at a packaged direct build, against real servers, before the
-`VIEWER_REMOTE=1` gate of [remote planes](../research/remote-planes.md) comes off (package 14). The
-tests cover the services: the fake-server tests in every run, and the loopback `sshd` tests
-(`VIEWER_TEST_SSHD=1`, see [testing](testing.md)) against a real OpenSSH server. What they cannot
-show is what a person sees and does: sheets and native questions, the Keychain, a network that goes
-away, a real link's speed, and how each screen reads. The [user guide](../guides/servers.md) is what
-the screens should match.
+These checks are for a person at a packaged direct build, against real servers, for
+[remote planes](../research/remote-planes.md). The tests cover the services: the fake-server tests
+in every run, and the loopback `sshd` tests (`VIEWER_TEST_SSHD=1`, see [testing](testing.md))
+against a real OpenSSH server. What they cannot show is what a person sees and does: sheets and
+native questions, the Keychain, a network that goes away, a real link's speed, and how each screen
+reads. The [user guide](../guides/servers.md) is what the screens should match.
 
 Work as [usability qualification](usability.md) asks: keep generated fixtures, and leave removal on
 this Mac to the person's explicit approval. On a server, use a folder made for these checks; Viewer
@@ -20,12 +19,7 @@ OpenSSH container on this Mac; see [Try a feature](features.md#try-one). The res
 for the checks it does not prepare, and for a run against servers of your own: a container on this
 Mac says nothing about a slow or distant link.
 
-- Build with `pnpm package`. While the gate exists, start the build from the repository root with it
-  on:
-
-  ```sh
-  VIEWER_REMOTE=1 packages/viewer-electron/app/out/Viewer-darwin-arm64/Viewer.app/Contents/MacOS/Viewer
-  ```
+- Build with `pnpm package`, and open the packaged app.
 
 - **Server A**: an SSH server whose host key this Mac does not know yet, that takes a key with a
   passphrase and a password, with a test account. A server you run or this Mac with **Remote Login**

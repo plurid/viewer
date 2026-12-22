@@ -907,7 +907,7 @@ export const schemas = {
   folderHistory: z.tuple([]),
   folderCheck: z.tuple([localPath]),
   list: z.tuple([desktopPlanePath]),
-  stat: z.tuple([desktopPlanePath]),
+  stat: z.tuple([desktopPlanePath, z.boolean().optional()]),
   fileInformation: z.tuple([localPath]),
   networkSharing: z.tuple([
     z.discriminatedUnion('kind', [

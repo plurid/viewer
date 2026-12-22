@@ -767,7 +767,6 @@ describe('server folders over the worker', () => {
   });
 
   it('lists the server through ssh and the worker, and sees what Viewer wrote', async () => {
-    vi.stubEnv('VIEWER_REMOTE', '1');
     const bin = await temporaryRoot('viewer-ssh-bin-');
     const events: DesktopEvent[] = [];
     // the two services name each other, as in the desktop

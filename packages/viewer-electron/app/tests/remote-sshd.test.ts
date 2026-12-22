@@ -131,7 +131,6 @@ async function session(
   answer: (prompt: RemotePrompt) => string | null = (prompt) =>
     prompt.kind === 'host-key' ? 'yes' : prompt.kind === 'secret' ? passphrase : null,
 ): Promise<Session> {
-  vi.stubEnv('VIEWER_REMOTE', '1');
   const data = await temporaryRoot('viewer-sshd-data-');
   const sockets = path.join(scratch.root, 's' + Math.random().toString(36).slice(2, 6));
   await mkdir(sockets, { mode: 0o700 });

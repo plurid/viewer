@@ -1,6 +1,6 @@
 # A live transcript holds the microphone while it recognizes
 
-Status: accepted for the trial behind `VIEWER_LIVE_INPUT=1`. Date: 2026-12-20.
+Status: accepted. Date: 2026-12-20. On in Viewer for macOS since 2026-12-22.
 
 ## Context
 
@@ -62,9 +62,8 @@ Recognition is local. A hosted speech provider is not used for a live transcript
 - `tests/live-transcript-session.test.ts` holds the service to the rules above, with
   `tests/speech-recognizer-session.test.ts` for the helper's protocol and
   `tests/live-transcript-plane.test.tsx` for the window.
-- The trial stays behind `VIEWER_LIVE_INPUT=1` until it has been run with a person's voice through a
-  microphone: the thresholds of the segmenter are first choices and no qualification case has
-  passed.
+- The thresholds of the segmenter are first choices: it has run with spoken recordings, not yet with
+  a person's voice through a microphone.
 
 ## Alternatives considered
 

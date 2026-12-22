@@ -10,6 +10,8 @@ import { assetPath } from '@/desktop/native/assets';
 import { fileCoordination } from '@/desktop/files/file-coordination';
 import type { ArchiveFormat } from '@/domain/operations/archives';
 import { archiveLockedMessage, archiveWrongPasswordMessage } from '@/domain/operations/archives';
+import type { StreamCompression } from '@/domain/files/containers';
+import { wholeArchiveName } from '@/domain/files/split-archives';
 import { compressedTar, lockableArchive } from '@/domain/operations/extract';
 
 /** One item of an archive, in the order 7-Zip gives their contents. */
@@ -23,6 +25,13 @@ export interface PackedItem {
   executable: boolean;
   crc?: number;
   modified?: Date;
+}
+
+/** An archive as 7-Zip opens it: one file, or the first of its parts. */
+export interface ArchiveFiles {
+  first: string;
+  /** Every part of a split archive, `first` among them. */
+  parts?: readonly string[];
 }
 
 /** The archive needs a password (`wrong` false), or was given one that does not open it. */
@@ -39,7 +48,8 @@ const errorBytes = 16 * 1024;
 
 /**
  * 7-Zip runs apart from Viewer and without the network. To read, it is given the archive as an
- * open file and no path, and it writes nothing: Viewer names and writes each file itself.
+ * open file and no path, and it writes nothing: Viewer names and writes each file itself. The parts
+ * of a split archive are the exception: it finds them by their names, and may read only those.
  */
 const base = [
   '(version 1)(deny default)(import "dyld-support.sb")',
@@ -57,6 +67,8 @@ interface Run {
   args: string[];
   /** The archive, as descriptor 3. */
   file?: number;
+  /** A split archive's parts: the files it may read by their paths. */
+  parts?: readonly string[];
   password?: string;
   input?: Readable;
   /** Folders it may read, and the one it may write, to make an archive. */
@@ -66,6 +78,19 @@ interface Run {
   strict?: boolean;
   signal: AbortSignal;
   output(stream: Readable): Promise<void>;
+}
+
+/** An archive ready to be read: what 7-Zip is told to open, and what it may read for that. */
+interface Input {
+  /** The archive's own name, without a part's number. */
+  name: string;
+  path: string;
+  reads: Pick<Run, 'file' | 'parts'>;
+}
+function archiveOf(archive: string | ArchiveFiles): ArchiveFiles & { name: string } {
+  const files = typeof archive === 'string' ? { first: archive } : archive;
+  const name = path.basename(files.first);
+  return { ...files, name: files.parts ? wholeArchiveName(name) : name };
 }
 
 const helperName = () => assetPath(`viewer-7zip-v1-darwin-${process.arch}`, 'viewer-7zip');
@@ -78,7 +103,7 @@ export class SevenZip {
   }
 
   /** The archive's items. Throws `ArchiveLockedError` when their names need a password. */
-  async list(file: string, password: string | undefined, signal: AbortSignal) {
+  async list(archive: string | ArchiveFiles, password: string | undefined, signal: AbortSignal) {
     let text = '';
     const collect = async (stream: Readable) => {
       stream.setEncoding('utf8');
@@ -88,13 +113,13 @@ export class SevenZip {
       }
     };
     const list = ['l', '-slt', '-ba', '-sccUTF-8', '-bsp0', '-spd'];
-    await this.opened(file, signal, async (fd) => {
-      if (compressedTar(path.basename(file)))
-        await this.throughTar(fd, signal, [...list, '-ttar', '-si'], collect);
+    await this.opened(archive, signal, async (input) => {
+      if (compressedTar(input.name))
+        await this.throughTar(input, signal, [...list, '-ttar', '-si'], collect);
       else
         await this.run({
-          args: [...list, '/dev/fd/3'],
-          file: fd,
+          args: [...list, input.path],
+          ...input.reads,
           password,
           signal,
           output: collect,
@@ -105,24 +130,50 @@ export class SevenZip {
 
   /** The contents of every file, one after the other, in the order of `list`. */
   async contents(
-    file: string,
+    archive: string | ArchiveFiles,
     password: string | undefined,
     signal: AbortSignal,
     output: (stream: Readable) => Promise<void>,
   ): Promise<void> {
     const extract = ['x', '-so', '-bso0', '-bsp0', '-spd'];
-    await this.opened(file, signal, async (fd) => {
-      if (compressedTar(path.basename(file)))
-        await this.throughTar(fd, signal, [...extract, '-ttar', '-si'], output);
-      else await this.run({ args: [...extract, '/dev/fd/3'], file: fd, password, signal, output });
+    await this.opened(archive, signal, async (input) => {
+      if (compressedTar(input.name))
+        await this.throughTar(input, signal, [...extract, '-ttar', '-si'], output);
+      else
+        await this.run({
+          args: [...extract, input.path],
+          ...input.reads,
+          password,
+          signal,
+          output,
+        });
     });
   }
 
+  /** What a single compressed file holds. Its format is fixed, so an archive that only has such a
+   * name is refused. */
+  async single(
+    file: string,
+    format: StreamCompression,
+    signal: AbortSignal,
+    output: (stream: Readable) => Promise<void>,
+  ): Promise<void> {
+    const type = { gz: 'gzip', xz: 'xz', bz2: 'bzip2', zst: 'zstd' }[format];
+    await this.opened(file, signal, (input) =>
+      this.run({
+        args: ['x', '-so', '-bso0', '-bsp0', '-t' + type, input.path],
+        ...input.reads,
+        signal,
+        output,
+      }),
+    );
+  }
+
   /** Whether the archive, or any file in it, needs a password. */
-  async locked(file: string, signal: AbortSignal): Promise<boolean> {
-    if (!lockableArchive(path.basename(file))) return false;
+  async locked(archive: string | ArchiveFiles, signal: AbortSignal): Promise<boolean> {
+    if (!lockableArchive(archiveOf(archive).name)) return false;
     try {
-      return (await this.list(file, undefined, signal)).some((item) => item.encrypted);
+      return (await this.list(archive, undefined, signal)).some((item) => item.encrypted);
     } catch (error) {
       if (error instanceof ArchiveLockedError) return true;
       throw error;
@@ -130,18 +181,22 @@ export class SevenZip {
   }
 
   /** Tries a password on the archive's names, then on its smallest protected file. */
-  async opens(file: string, password: string, signal: AbortSignal): Promise<boolean> {
+  async opens(
+    archive: string | ArchiveFiles,
+    password: string,
+    signal: AbortSignal,
+  ): Promise<boolean> {
     try {
-      const items = await this.list(file, password, signal);
+      const items = await this.list(archive, password, signal);
       const smallest = items
         .filter((item) => item.encrypted && !item.directory && item.size > 0)
         .sort((a, b) => a.size - b.size)[0];
       if (!smallest) return true;
-      await this.opened(file, signal, (fd) =>
+      await this.opened(archive, signal, (input) =>
         this.run({
           // as a switch's value, so a name that starts with - or @ is only a name
-          args: ['t', '-bso0', '-bsp0', '-spd', '-i!' + smallest.name, '/dev/fd/3'],
-          file: fd,
+          args: ['t', '-bso0', '-bsp0', '-spd', '-i!' + smallest.name, input.path],
+          ...input.reads,
           password,
           signal,
           output: drained,
@@ -154,7 +209,8 @@ export class SevenZip {
     }
   }
 
-  /** Makes `target`, in a folder of its own that 7-Zip may write to. */
+  /** Makes `target`, in a folder of its own that 7-Zip may write to. A ZIP or a 7-Zip archive that
+   * is there already gets the sources added, in place of its items of the same names. */
   async create(
     sources: readonly string[],
     target: string,
@@ -235,20 +291,28 @@ export class SevenZip {
     });
   }
 
+  /** Gives `work` the archive open, or, for a split one, the paths of its parts. */
   private opened(
-    file: string,
+    archive: string | ArchiveFiles,
     signal: AbortSignal,
-    work: (fd: number) => Promise<void>,
+    work: (input: Input) => Promise<void>,
   ): Promise<void> {
-    return fileCoordination.run(
-      [{ path: file, mode: 'read' }],
+    const { first, parts, name } = archiveOf(archive);
+    return fileCoordination.readAll(
+      parts ?? [first],
       async () => {
+        if (parts) {
+          const reads = {
+            parts: await Promise.all(parts.map((part) => realpath(fileCoordination.path(part)))),
+          };
+          return work({ name, path: await realpath(fileCoordination.path(first)), reads });
+        }
         const handle = await open(
-          fileCoordination.path(file),
+          fileCoordination.path(first),
           constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
         );
         try {
-          await work(handle.fd);
+          await work({ name, path: '/dev/fd/3', reads: { file: handle.fd } });
         } finally {
           await handle.close();
         }
@@ -259,14 +323,14 @@ export class SevenZip {
 
   /** Unpacks the stream around a TAR and gives the TAR to a second 7-Zip. */
   private async throughTar(
-    fd: number,
+    input: Input,
     signal: AbortSignal,
     args: string[],
     output: (stream: Readable) => Promise<void>,
   ): Promise<void> {
     await this.run({
-      args: ['x', '-so', '-bso0', '-bsp0', '/dev/fd/3'],
-      file: fd,
+      args: ['x', '-so', '-bso0', '-bsp0', input.path],
+      ...input.reads,
       signal,
       output: (tar) => this.run({ args, input: tar, signal, output }),
     });
@@ -320,14 +384,16 @@ export class SevenZip {
     }
   }
 
-  private start({ args, file, read = [], write }: Run): ChildProcess {
+  private start({ args, file, parts = [], read = [], write }: Run): ChildProcess {
     const parameters = [
       ['HELPER', this.helper],
+      ...parts.map((part, index) => ['PART' + index, part]),
       ...read.map((folder, index) => ['READ' + index, folder]),
       ...(write ? [['WRITE', write]] : []),
     ].flatMap(([name, value]) => ['-D', `${name}=${value}`]);
     const profile =
       base +
+      parts.map((_part, index) => `(allow file-read* (literal (param "PART${index}")))`).join('') +
       read.map((_folder, index) => `(allow file-read* (subpath (param "READ${index}")))`).join('') +
       (write ? '(allow file-read* file-write* (subpath (param "WRITE")))' : '');
     // the App Store build's helpers inherit its own sandbox

@@ -9,7 +9,7 @@
 import { execFile } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, readdir, readFile, realpath, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, realpath, stat, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
@@ -21,6 +21,7 @@ import type { SceneSetup } from '@tools/review/types';
 import { variant } from '@tools/review/variants';
 import { temporaryRoot } from '@tools/temporary';
 import { finishTestRun, startTestRun } from '@tools/test-cleanup';
+import { recordResult } from '@tools/try/results';
 import { dockerProblem, startTryServer } from '@tools/try/server';
 import type { TryServer } from '@tools/try/server';
 import { pageCall } from './runtime/page-function';
@@ -63,7 +64,13 @@ async function openSite(page: ReviewPage): Promise<void> {
   await page.clickFirst(serverRow);
   await page.waitFor('.server-folder .file-row', 5, 30_000);
 }
-const undo = (page: ReviewPage) => page.palette('Undo File Operation');
+/** Undoes the last file operation, and waits until none of its steps are left: a server takes a while. */
+async function undo(page: ReviewPage): Promise<void> {
+  const left = async () => (await jobs(page)).filter(({ undoable }) => undoable).length;
+  const before = await left();
+  await page.palette('Undo File Operation');
+  await page.until(left, (now) => now < before, 'The operation is undone', 60_000);
+}
 async function rename(page: ReviewPage, from: string, to: string): Promise<void> {
   await page.click(item(from));
   await page.palette('Rename…');
@@ -651,10 +658,26 @@ const pairs: Group = async ({ page, server, mac, check }) => {
     const large = path.join(mac, 'large.bin');
     await randomFile(large, 208);
     await page.waitFor(page.row(large), 1, 30_000);
+    const beside = path.join(path.dirname(mac), 'Beside');
+    await mkdir(beside);
+    await writeFile(path.join(beside, 'note.txt'), 'beside\n');
     await up(large);
-    await page.select(notes);
-    await page.palette('Duplicate');
-    await page.waitFor(page.row(path.join(mac, 'memo copy.txt')));
+    await page.evaluate(
+      pageCall(
+        (source: string) => window.viewer.operate({ kind: 'duplicate', sources: [source] }),
+        path.join(beside, 'note.txt'),
+      ),
+    );
+    await page.until(
+      async () => (await readdir(beside)).filter((name) => !name.startsWith('.')).length,
+      (count) => count === 2,
+      'The duplicate is made',
+      30_000,
+    );
+    const sending = (await jobs(page)).find(
+      ({ kind, status }) => kind === 'copy' && status === 'running',
+    );
+    if (!sending) throw new Error('The upload had ended before the duplicate was made.');
     await idle(page);
     await onServer(server, `sha256sum < ${site}/large.bin | cut -d' ' -f1`, await sha256(large));
   });
@@ -719,6 +742,18 @@ const connection: Group = async ({ page, server, check }) => {
   await check('10', async () => {
     await page.click(rowOf('Staging'));
     await page.waitFor('.sidebar-servers button[aria-label="Disconnect from Staging"]', 1, 30_000);
+    // the plane still shows the server before until this one's folder is there
+    await page.until(
+      () =>
+        page.evaluate(
+          pageCall(
+            () => document.querySelector('.sidebar-servers .location.selected')?.textContent ?? '',
+          ),
+        ),
+      (name) => name.includes('Staging'),
+      'The plane shows Staging',
+      30_000,
+    );
     // one session is the jump host's, the other the server's behind it
     await page.waitFor('.server-folder .file-row');
   });
@@ -770,6 +805,21 @@ const groups = {
 };
 type Name = keyof typeof groups;
 
+/** Keeps the result of each check named in `numbers`, such as “59, from the server”, for the feature page. */
+async function record(numbers: string, result: 'pass' | 'fail', message?: string): Promise<void> {
+  const note = message ?? numbers.replace(/^[\d, ]+/, '');
+  const { mtime } = await stat(binary);
+  for (const number of numbers.match(/\d+/g) ?? [])
+    await recordResult(appRoot, {
+      item: 'check:' + number,
+      result,
+      ...(note ? { note } : {}),
+      build: mtime.toISOString(),
+      at: new Date().toISOString(),
+      script: true,
+    });
+}
+
 /** One group, in an app and a server of its own; its failed checks in words. */
 async function runGroup(name: Name): Promise<string[]> {
   const root = await realpath(await temporaryRoot(`viewer-server-checks-${name}-`, '/tmp'));
@@ -790,7 +840,6 @@ async function runGroup(name: Name): Promise<string[]> {
     const start = async () => {
       const app = await launchHidden(binary, profile, home, {
         VIEWER_TEST_NO_REMOVAL: '1',
-        VIEWER_REMOTE: '1',
         VIEWER_TEST_SSH: server.ssh,
       });
       const main = await app.connect();
@@ -805,11 +854,13 @@ async function runGroup(name: Name): Promise<string[]> {
         const started = Date.now();
         try {
           await steps();
+          await record(numbers, 'pass');
           console.log(`pass  ${numbers} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
         } catch (error) {
           const picture = path.join(root, `failed-${numbers.replace(/\W+/g, '-')}.png`);
           await screenshot(running.page.connection, picture).catch(() => undefined);
           failed.push(numbers);
+          await record(numbers, 'fail', (error as Error).message);
           console.log(`FAIL  ${numbers}: ${(error as Error).message}\n      ${picture}`);
           await running.page.key('Escape', 'Escape').catch(() => undefined);
         }

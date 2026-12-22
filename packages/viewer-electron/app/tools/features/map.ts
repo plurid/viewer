@@ -9,7 +9,7 @@ import { behindSwitches } from './behind';
 import { commandsIn, readChecks, readFeatures, readGaps } from './catalog';
 import type { Feature, ManualCheck } from './catalog';
 import { readEvidence, scenesOf } from './evidence';
-import { linkedScenes } from './linked-scenes';
+import { linkedChecks, linkedScenes } from './linked-scenes';
 import type { ReviewArea } from '@tools/review/types';
 import type { FeaturePage, PageArea, PageCheck, PageRow, PageScene } from './page';
 
@@ -99,9 +99,11 @@ export async function featureMap(appRoot: string, documents: string): Promise<Fe
     rows.push({
       ...row,
       scenes: ids.map(pageScene),
-      checks: [...(numbers ?? []), ...(checksOf.get(feature) ?? [])].flatMap(
-        (number) => checks.get(number) ?? [],
-      ),
+      checks: [
+        ...(numbers ?? []),
+        ...(linkedChecks[feature.name] ?? []),
+        ...(checksOf.get(feature) ?? []),
+      ].flatMap((number) => checks.get(number) ?? []),
       attempt: ids[0] ?? feature.commands.find((command) => !command.id.includes('<'))?.id,
     });
   }

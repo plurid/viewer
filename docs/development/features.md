@@ -22,7 +22,7 @@ to your own Trash. The terminal says so first. What you give decides where it op
   scene in `tools/review/scenes` works.
 - **A command** opens in the first scene that shows it. A command no scene shows is found for you in
   **⌘K**, over the sample files.
-- **A check** of [everyday work](everyday-checks.md), 101 to 134, or of
+- **A check** of [everyday work](everyday-checks.md), 101 to 136, or of
   [server planes](server-checks.md), 1 to 83, opens where the check starts. The terminal prints its
   steps and what you must see.
 

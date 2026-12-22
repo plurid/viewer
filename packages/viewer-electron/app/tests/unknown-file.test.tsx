@@ -218,7 +218,7 @@ describe('a file no preview reads', () => {
     expect(await view.findByText('Part 1 of a split 7-Zip archive')).toBeTruthy();
     expect(
       view.getByText(
-        'Viewer can’t open a split archive. An archive app opens it from its first part, with all the parts in one folder.',
+        'Extract Here puts the parts together. All of them must be in the same folder.',
       ),
     ).toBeTruthy();
     expect(view.queryByRole('button', { name: /^Show as/ })).toBeNull();

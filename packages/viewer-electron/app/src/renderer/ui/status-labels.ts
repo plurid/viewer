@@ -86,6 +86,7 @@ const operationLabels: Readonly<Record<OperationKind, string>> = {
   mkfile: tr('New File'),
   trash: tr('Move to Trash'),
   compress: tr('Compress'),
+  'archive-add': tr('Add to Archive'),
   extract: tr('Extract'),
   convert: tr('Quick Action'),
   'disk-image': tr('New Disk Image'),

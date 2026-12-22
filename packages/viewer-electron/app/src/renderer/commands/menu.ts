@@ -26,6 +26,8 @@ const direct = [
     // shown only for an item that is not on this Mac yet
     'download-now',
     'extract',
+    // shown only for one archive selected with other items
+    'add-to-archive',
   ],
   // an item on a server has commands of its own for some of these (remote/folder-commands.ts)
   [

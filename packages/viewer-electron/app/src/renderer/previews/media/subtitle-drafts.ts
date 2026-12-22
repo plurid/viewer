@@ -3,12 +3,21 @@ import { errorText } from '@/renderer/ui/error-text';
 import { writeSubtitles } from '@/domain/previews/data/subtitles';
 import type { WrittenSubtitleFormat } from '@/domain/previews/data/subtitles';
 import { joinLines, splitLine } from '@/domain/speech/recordings';
-import type { RecordingLine, SpeechRecordingEvent } from '@/domain/speech/recordings';
+import type { SpeechRecordingEvent } from '@/domain/speech/recordings';
+import type { EditableFormat, EditableSubtitles } from '@/domain/previews/data/subtitle-edits';
+import {
+  nameSpeakers,
+  replaceInLines,
+  shiftLines,
+  speakersOnce,
+  startLineAt,
+} from '@/domain/previews/data/timed-lines';
+import type { TimedLine } from '@/domain/previews/data/timed-lines';
 import { baseName, parentPath } from '@/domain/workspaces/planes';
 import { holdsUnsaved, MemoryDraft, tellUnsaved } from '@/renderer/editing/memory-draft';
 import { announce } from '@/renderer/state/store';
 
-export interface SubtitleLine extends RecordingLine {
+export interface SubtitleLine extends TimedLine {
   id: number;
 }
 /** Where the caret goes after a line was cut or joined. */
@@ -37,6 +46,12 @@ export class SubtitleDraft extends MemoryDraft<readonly SubtitleLine[]> {
   /** The file they were just saved as, until the player shows it. */
   file: string | undefined;
   caret: LineCaret | undefined;
+  /** What Save… writes. */
+  format: WrittenSubtitleFormat = 'srt';
+  /** The subtitle or lyric file these lines were opened from. */
+  source: { name: string; plainer: boolean } | undefined;
+  /** A lyric file's title, artist and other tags. */
+  private tags: readonly string[] = [];
   private work: string | undefined;
 
   constructor(path: string) {
@@ -54,8 +69,28 @@ export class SubtitleDraft extends MemoryDraft<readonly SubtitleLine[]> {
     this.duration = 0;
     this.complete = false;
     this.error = '';
+    this.format = 'srt';
+    this.source = undefined;
+    this.tags = [];
     this.saved = none;
     this.restart(none);
+  }
+
+  /** Opens the lines of a file that is beside the recording. The file changes only by Save…. */
+  edit(name: string, format: EditableFormat, file: EditableSubtitles): void {
+    if (this.open) return;
+    this.open = true;
+    this.complete = true;
+    this.format = format;
+    this.source = { name, plainer: file.plainer };
+    this.tags = file.tags;
+    const lines = file.lines.map((line) => ({ ...line, id: ++count }));
+    this.saved = lines;
+    this.restart(lines);
+  }
+  choose(format: WrittenSubtitleFormat): void {
+    this.format = format;
+    this.publish();
   }
 
   /** Begins to transcribe, or goes on from where it stopped. */
@@ -121,14 +156,47 @@ export class SubtitleDraft extends MemoryDraft<readonly SubtitleLine[]> {
     this.restart([...this.state, ...event.lines.map((line) => ({ ...line, id: ++count }))]);
   }
 
-  edit(id: number, text: string): void {
+  write(id: number, text: string): void {
     this.change(
       this.state.map((line) => (line.id === id ? { ...line, text } : line)),
       String(id),
     );
   }
+  /** Lines that go away or join take no one else's words to their speaker. */
+  private rearrange(work: (lines: SubtitleLine[]) => SubtitleLine[]): void {
+    this.change(speakersOnce(work(nameSpeakers(this.state))));
+  }
   remove(id: number): void {
-    this.change(this.state.filter((line) => line.id !== id));
+    this.rearrange((lines) => lines.filter((line) => line.id !== id));
+  }
+  /** Names who speaks from a line on. An empty name goes on with the speaker before it. */
+  speak(id: number, speaker: string): void {
+    this.change(
+      this.state.map((line) =>
+        line.id === id ? { ...line, speaker: speaker || undefined } : line,
+      ),
+      `speaker ${id}`,
+    );
+  }
+  /** Starts a line at a time of the recording. */
+  startAt(id: number, time: number): void {
+    this.rearrange((lines) =>
+      startLineAt(
+        lines,
+        lines.findIndex((line) => line.id === id),
+        time,
+      ),
+    );
+  }
+  /** Moves every line by the same time, in milliseconds. */
+  shift(by: number): void {
+    if (by) this.change(shiftLines(this.state, by));
+  }
+  /** Replaces words in every line, and says in how many places. */
+  replace(find: string, replacement: string, wholeWords: boolean): number {
+    const { lines, count: places } = replaceInLines(this.state, find, replacement, { wholeWords });
+    if (places) this.change(lines);
+    return places;
   }
   /** Cuts a line in two at the caret. */
   split(id: number, at: number): void {
@@ -137,16 +205,20 @@ export class SubtitleDraft extends MemoryDraft<readonly SubtitleLine[]> {
     const [first, second] = splitLine(line, at);
     const next = { ...second, id: ++count };
     this.caret = { id: next.id, at: 0 };
-    this.change(this.state.flatMap((item) => (item === line ? [{ ...first, id }, next] : [item])));
+    this.change(
+      this.state.flatMap((item) => (item === line ? [{ ...line, ...first }, next] : [item])),
+    );
   }
   /** Joins a line to the one before it. */
   join(id: number): void {
     const index = this.state.findIndex((line) => line.id === id);
     if (index < 1) return;
     const before = this.state[index - 1]!;
-    const joined = { ...joinLines(before, this.state[index]!), id: before.id };
     this.caret = { id: before.id, at: before.text ? before.text.length + 1 : 0 };
-    this.change(this.state.toSpliced(index - 1, 2, joined));
+    this.rearrange((lines) => {
+      const [first, second] = [lines[index - 1]!, lines[index]!];
+      return lines.toSpliced(index - 1, 2, { ...first, ...joinLines(first, second) });
+    });
   }
 
   shown(): void {
@@ -154,11 +226,16 @@ export class SubtitleDraft extends MemoryDraft<readonly SubtitleLine[]> {
   }
 
   /** Asks where the subtitles go, beside the recording to begin with. */
-  async save(format: WrittenSubtitleFormat = 'srt'): Promise<boolean> {
+  async save(): Promise<boolean> {
+    const { format, source } = this;
     const state = this.state;
     const session = crypto.randomUUID();
-    const text = writeSubtitles(state, format);
-    const target = await freeName(this.path, format);
+    const text = writeSubtitles(state, format, this.tags);
+    // an edited file is offered its own name: the save panel asks before it replaces one
+    const own = source?.name.toLowerCase().endsWith('.' + format) ? source.name : undefined;
+    const target = own
+      ? `${parentPath(this.path).replace(/\/$/, '')}/${own}`
+      : await freeName(this.path, format);
     try {
       const saved = await window.viewer.textSaveAs(text, target, session);
       if (!saved) return false;

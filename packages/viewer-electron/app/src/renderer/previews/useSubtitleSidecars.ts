@@ -11,7 +11,8 @@ import {
   subtitleSidecars,
   type SubtitleSidecar,
 } from '@/domain/previews/data/subtitle-sidecars';
-import { subtitleFormat, timedTrack, type SubtitleCue } from '@/domain/previews/data/subtitles';
+import { subtitleFormat, timedTrack } from '@/domain/previews/data/subtitles';
+import type { SubtitleCue, SubtitleFormat } from '@/domain/previews/data/subtitles';
 
 export interface SubtitleTrackSource {
   name: string;
@@ -20,6 +21,9 @@ export interface SubtitleTrackSource {
   language?: string;
   cues: number;
   transcript: SubtitleCue[];
+  format: SubtitleFormat;
+  /** The file's own text, to edit its lines. */
+  text: string;
   truncated: boolean;
 }
 
@@ -138,6 +142,8 @@ export function useSubtitleSidecars(context: PreviewContext): VideoSubtitles {
             cues: track.cues,
             truncated: track.truncated,
             transcript: track.transcript,
+            format,
+            text: text.text,
           },
         });
       } finally {

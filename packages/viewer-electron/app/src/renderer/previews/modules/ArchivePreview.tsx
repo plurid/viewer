@@ -9,19 +9,16 @@ import {
   closedEntryMessage,
   closedSummary,
   encryptedArchiveMessage,
+  splitArchiveMessage,
 } from '@/domain/files/archive-limits';
-import { hasRemoteLocationScheme } from '@/domain/remote/location';
-import type { LockedArchive } from '@/renderer/commands/archives';
-import { extractArchives } from '@/renderer/commands/archives';
-import { ArchivePasswordDialog } from '@/renderer/explorer/ArchivePasswordDialog';
 import { formatBytes } from '@/domain/files/entries';
 import type { PreviewContext } from '@/renderer/previews/contracts';
+import { ExtractHere } from '@/renderer/previews/ExtractHere';
 import { PreviewHost } from '@/renderer/previews/PreviewHost';
 import { PreviewToolbar } from '@/renderer/previews/controls';
 import { headerItem } from '@/renderer/workspace/header-overflow';
 import { IconButton, Loading } from '@/renderer/ui/primitives';
 import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
-import { report } from '@/renderer/state/store';
 import { plural } from '@/domain/plural';
 import { Icon } from '@/renderer/ui/Icon';
 import { FileName } from '@/renderer/ui/FileName';
@@ -49,7 +46,6 @@ export default function ArchivePreview(context: PreviewContext) {
   const [query, setQuery] = useState('');
   const [child, setChild] = useState<Resource | null>(null);
   const [opening, setOpening] = useState(false);
-  const [locked, setLocked] = useState<LockedArchive[]>();
   const ref = useRef<HTMLDivElement>(null);
   const selected = useRef<Resource | null>(null);
   // where the list was when an entry opened, so Back returns there, not to the top
@@ -77,20 +73,6 @@ export default function ArchivePreview(context: PreviewContext) {
   useLayoutEffect(() => {
     if (!child && ref.current && listScroll.current) ref.current.scrollTop = listScroll.current;
   }, [child]);
-  // a file of this Mac: not an entry of another archive, an attachment or a server's file
-  const own = !!context.openInApp && !hasRemoteLocationScheme(resource.entry.path);
-  const extract = async () => {
-    const waiting = await extractArchives([resource.entry]);
-    if (!signal.aborted && waiting.length) setLocked(waiting);
-  };
-  const extractButton = own && (
-    <button type="button" onClick={() => void extract().catch(report)}>
-      {tr('Extract Here…')}
-    </button>
-  );
-  const passwords = locked && (
-    <ArchivePasswordDialog archives={locked} onClose={() => setLocked(undefined)} />
-  );
   const virtual = useVirtualizer({
     count: entries.length,
     getScrollElement: () => ref.current,
@@ -98,16 +80,22 @@ export default function ArchivePreview(context: PreviewContext) {
     overscan: 10,
   });
   const sealed = error === tr(encryptedArchiveMessage);
+  const split = error === tr(splitArchiveMessage);
   if (error)
     return (
       <PreviewFailure
         context={context}
         icon="archive"
-        title={sealed ? tr('This archive needs a password') : tr("Can't read this archive")}
+        title={
+          sealed
+            ? tr('This archive needs a password')
+            : split
+              ? tr('A part of a split archive')
+              : tr("Can't read this archive")
+        }
         detail={error}
       >
-        {sealed && extractButton}
-        {passwords}
+        {(sealed || split) && <ExtractHere context={context} />}
       </PreviewFailure>
     );
   if (!listing) return <Loading label={tr('Reading archive index…')} />;
@@ -151,10 +139,11 @@ export default function ArchivePreview(context: PreviewContext) {
       {closed && (
         <p className="inline-warning archive-closed">
           <span>{closed}</span>
-          {listing.entries.some((entry) => entry.closed === 'encrypted') && extractButton}
+          {listing.entries.some((entry) => entry.closed === 'encrypted') && (
+            <ExtractHere context={context} />
+          )}
         </p>
       )}
-      {passwords}
       {/* over the list, so the rows stay under the pointer while an entry opens */}
       {opening && (
         <div className="archive-opening">

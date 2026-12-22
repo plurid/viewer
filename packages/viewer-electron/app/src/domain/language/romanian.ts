@@ -747,7 +747,7 @@ export const romanian: Catalog = {
     'Warn before quitting with ⌘Q': 'Avertizează înainte de închiderea cu ⌘Q',
     'The first ⌘Q shows a reminder; press it again to quit. Viewer > Quit Viewer and the Dock quit at once.':
       'Primul ⌘Q arată un memento; apasă din nou ca să închizi. Viewer > Închide Viewer și Dockul închid imediat.',
-    Privacy: 'Intimitate',
+    Privacy: 'Confidențialitate',
     'Check for updates when Viewer opens': 'Caută actualizări la deschiderea aplicației Viewer',
     'Once a day at most. Sends nothing about your files.':
       'Cel mult o dată pe zi. Nu trimite nimic despre fișierele tale.',
@@ -6946,10 +6946,6 @@ export const romanian: Catalog = {
     'Save Transcript as {label}…': 'Salvează transcrierea ca {label}…',
     'Transcript copied.': 'Transcriere copiată.',
     'Live Transcript': 'Transcriere în direct',
-    'Live transcripts are off in this copy of Viewer':
-      'Transcrierile în direct sunt dezactivate în această copie a aplicației Viewer',
-    'They are being tried out and are not turned on yet.':
-      'Sunt încă în probă și nu sunt activate.',
     'Clear the transcript?': 'Ștergi transcrierea?',
     'Clear…': 'Șterge…',
     'Recognition is behind live audio. A smaller model in Settings → Speech keeps up better.':
@@ -8555,10 +8551,6 @@ export const romanian: Catalog = {
       'Arhiva conține linkuri sau fișiere speciale. Nu s-a extras nimic.',
     'Its list of files is encrypted too. Extract Here asks for the password.':
       'Și lista ei de fișiere este criptată. Extrage aici îți cere parola.',
-    'This file is one part of an archive split into several files. Viewer can’t open a split archive.':
-      'Acest fișier este o parte dintr-o arhivă împărțită în mai multe fișiere. Viewer nu poate deschide o arhivă împărțită.',
-    'Viewer can’t open a split archive. An archive app opens it from its first part, with all the parts in one folder.':
-      'Viewer nu poate deschide o arhivă împărțită. O aplicație de arhivare o deschide de la prima parte, cu toate părțile în același dosar.',
     'Markdown document': 'Document Markdown',
     'Rich text document': 'Document RTF',
     'CSS style sheet': 'Foaie de stil CSS',
@@ -10775,6 +10767,64 @@ export const romanian: Catalog = {
       'Compară din {job} {compared} cu {partsText}',
     'Compare {job}’s {compared} with its {partsText} in {folder}':
       'Compară din {job} {compared} cu {partsText} din {folder}',
+    'This copy of Viewer has no live transcripts':
+      'Această versiune de Viewer nu are transcriere în direct',
+    'They are in Viewer for macOS.': 'O găsești în Viewer pentru macOS.',
+    'Add to Archive': 'Adaugă în arhivă',
+    'Add to archive': 'Adaugă în arhivă',
+    'Add to Selected Archive': 'Adaugă în arhiva selectată',
+    'A part of a split archive': 'O parte dintr-o arhivă împărțită',
+    'Edit Lyrics': 'Editează versurile',
+    'Edit Subtitles': 'Editează subtitrarea',
+    'Adjust every line': 'Ajustează toate rândurile',
+    'Every line now starts {seconds} s later.':
+      'Toate rândurile încep acum cu {seconds} s mai târziu.',
+    'Every line now starts {seconds} s earlier.':
+      'Toate rândurile încep acum cu {seconds} s mai devreme.',
+    'Move every line by': 'Mută toate rândurile cu',
+    'Seconds, below zero for earlier': 'Secunde, sub zero pentru mai devreme',
+    'Replaced in {places}.': 'Înlocuit în {places}.',
+    '“{words}” is in no line.': '„{words}” nu apare în niciun rând.',
+    'Words to replace': 'Cuvintele de înlocuit',
+    with: 'cu',
+    'Words to put there': 'Cuvintele noi',
+    'Whole words': 'Cuvinte întregi',
+    'Name the speakers': 'Arată cine vorbește',
+    LRC: 'LRC',
+    'Speaker at {clockTime}': 'Cine vorbește la {clockTime}',
+    Speaker: 'Vorbitor',
+    'Start this line at the player’s time (⌥Return)': 'Începe rândul la momentul redării (⌥Return)',
+    'Adjust…': 'Ajustează…',
+    'Saving keeps the words and times of {name}, not its styling or positions.':
+      'La salvare se păstrează cuvintele și timpii din {name}, nu și stilurile sau pozițiile.',
+    'This file is one part of an archive split into several files. Extract Here opens it when all its parts are in the same folder.':
+      'Acest fișier este o parte dintr-o arhivă împărțită în mai multe fișiere. Extrage aici o deschide când toate părțile sunt în același dosar.',
+    'Extract Here puts the parts together. All of them must be in the same folder.':
+      'Extrage aici pune părțile la un loc. Toate trebuie să fie în același dosar.',
+    'This build of Viewer can’t add files to an archive.':
+      'Această versiune de Viewer nu poate adăuga fișiere într-o arhivă.',
+    'Files can be added to a ZIP or a 7-Zip archive.':
+      'Poți adăuga fișiere într-o arhivă ZIP sau 7-Zip.',
+    'Files can’t be added to a split archive. Nothing was changed.':
+      'Nu se pot adăuga fișiere într-o arhivă împărțită. Nu s-a schimbat nimic.',
+    'Files can’t be added to an archive protected by a password. Nothing was changed.':
+      'Nu se pot adăuga fișiere într-o arhivă protejată cu parolă. Nu s-a schimbat nimic.',
+    'The archive already has “{basename}”, written with other capitals or accents. Nothing was changed.':
+      'Arhiva conține deja „{basename}”, scris cu alte majuscule sau diacritice. Nu s-a schimbat nimic.',
+    'The archive already has one of these names, written with other capitals or accents. Nothing was changed.':
+      'Arhiva conține deja unul dintre aceste nume, scris cu alte majuscule sau diacritice. Nu s-a schimbat nimic.',
+    'The archive changed meanwhile. Nothing was added to it. Try again.':
+      'Arhiva s-a schimbat între timp. Nu s-a adăugat nimic. Încearcă din nou.',
+    'This is not one compressed file. Nothing was extracted.':
+      'Acesta nu este un singur fișier comprimat. Nu s-a extras nimic.',
+    'The disk is almost full. Nothing was extracted.':
+      'Discul este aproape plin. Nu s-a extras nimic.',
+    'An archive can’t be added to itself.': 'O arhivă nu poate fi adăugată în ea însăși.',
+    'The archive is no longer there.': 'Arhiva nu mai există.',
+    '“{missing}” is missing. A split archive opens when all its parts are in one folder. Nothing was extracted.':
+      '„{missing}” lipsește. O arhivă împărțită se deschide când toate părțile sunt în același dosar. Nu s-a extras nimic.',
+    '“{basename}” is a link or a special file, not a part of the archive. Nothing was extracted.':
+      '„{basename}” este un link sau un fișier special, nu o parte a arhivei. Nu s-a extras nimic.',
     'The action was not confirmed. Nothing was run.':
       'Acțiunea nu a fost confirmată. Nu s-a rulat nimic.',
     'Viewer couldn’t ask you to confirm, so nothing ran.':
@@ -13588,5 +13638,6 @@ export const romanian: Catalog = {
       few: '{count} legături simbolice',
       other: '{count} de legături simbolice',
     },
+    '{count} place': { one: '{count} loc', few: '{count} locuri', other: '{count} de locuri' },
   },
 };

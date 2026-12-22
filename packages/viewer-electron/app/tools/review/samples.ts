@@ -5,7 +5,7 @@
  */
 import { closedArchives } from '@tests/support/closed-archives';
 import { createHash } from 'node:crypto';
-import { crc32, deflateSync } from 'node:zlib';
+import { crc32, deflateSync, gzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { strToU8, zipSync } from 'fflate';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -252,6 +252,15 @@ export const archiveSample = {
   papers: 'Papers',
   /** The second part of an archive cut by size. */
   part: 'Site backup.7z.002',
+} as const;
+/** A folder with a ZIP cut into three parts and a lone compressed file, for the scene that extracts. */
+export const splitSample = {
+  folder: path.join(sampleFolders.projects, 'Split sample'),
+  archive: 'Coast trip.zip',
+  made: 'Coast trip',
+  parts: 3,
+  compressed: 'Tide table.csv.gz',
+  expanded: 'Tide table.csv',
 } as const;
 /**
  * The ZIP of `archiveSample.closed`. Its directory marks two files encrypted, gives one a size
@@ -866,6 +875,24 @@ export async function createSamples(home: string, appRoot: string): Promise<void
   await writeFile(
     path.join(home, archiveSample.folder, archiveSample.sealed),
     closedArchives.sevenZipHeaders,
+    { flag: 'wx' },
+  );
+  const split = path.join(home, splitSample.folder);
+  await mkdir(split);
+  const trip = zipSync({
+    'Coast trip/Notes.txt': strToU8(sources.text),
+    'Coast trip/Route.csv': strToU8('stop,km\nHarbor,0\nLighthouse,14\n'),
+  });
+  const share = Math.ceil(trip.length / splitSample.parts);
+  for (let part = 0; part < splitSample.parts; part++)
+    await writeFile(
+      path.join(split, `${splitSample.archive}.00${part + 1}`),
+      trip.subarray(part * share, (part + 1) * share),
+      { flag: 'wx' },
+    );
+  await writeFile(
+    path.join(split, splitSample.compressed),
+    gzipSync('day,high,low\nMonday,06:12,12:31\nTuesday,07:03,13:20\n'),
     { flag: 'wx' },
   );
   const papers = path.join(home, archiveSample.folder, archiveSample.papers);

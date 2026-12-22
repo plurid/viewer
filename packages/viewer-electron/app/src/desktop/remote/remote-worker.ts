@@ -5,7 +5,6 @@ import { Duplex } from 'node:stream';
 import { ZodError } from 'zod';
 import { remoteConnection } from '@/domain/remote/connections';
 import { remoteLimits } from '@/domain/remote/limits';
-import { remoteFeatureEnabled } from '@/domain/remote/feature';
 import { sshArguments } from '@/domain/remote/ssh-arguments';
 import { classifySSHFailure, SSHConnectionError } from '@/domain/remote/ssh-errors';
 import { callProgressEvent } from '@/desktop/workers/call-progress';
@@ -301,15 +300,6 @@ function failure(error: unknown): { error: string; code: string } {
   };
 }
 
-function requireEnabled(): void {
-  if (!remoteFeatureEnabled(process.env)) {
-    throw new RemoteRequestError(
-      'VIEWER_REMOTE_DISABLED',
-      'Server connections are not available in this build.',
-    );
-  }
-}
-
 workerPort?.on('message', (event) => {
   const message = event.data as WorkerRequest<RemoteMethods & ClientMethods>;
   void (async (): Promise<unknown> => {
@@ -336,11 +326,9 @@ workerPort?.on('message', (event) => {
         disconnect(message.args[0]);
         return;
       case 'configure':
-        requireEnabled();
         configure(message.args[0]);
         return;
       case 'request':
-        requireEnabled();
         return request(message.id, message.args);
     }
   })().then(

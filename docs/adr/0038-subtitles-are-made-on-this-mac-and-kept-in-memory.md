@@ -29,7 +29,10 @@ keeps sound and words out of the desktop's storage.
    [a filled PDF](0037-a-filled-pdf-is-kept-in-memory-until-its-copy.md).
 6. **One recording at a time in the whole app, for a person.** An agent, a custom action and the
    `viewer` command have no way to start one or read what it heard.
-7. **The recording never changes.** The subtitles are a file of their own, saved where the person
+7. **A file beside the recording opens in the same editor**, as lines with a time, words and an
+   optional speaker. What the lines cannot hold, such as styling, is named before saving, never
+   dropped in silence.
+8. **The recording never changes.** The subtitles are a file of their own, saved where the person
    chooses.
 
 ## Consequences
@@ -39,7 +42,7 @@ keeps sound and words out of the desktop's storage.
 - Lines are corrected after the recording is heard, or after **Stop**: a new line while one is being
   typed would move it.
 - Undo does not go back past the moment new lines arrived.
-- Who is speaking is not told apart.
+- Who is speaking is not told apart: a person types the names.
 
 ## Alternatives considered
 

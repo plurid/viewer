@@ -1,15 +1,13 @@
 # 0023: Remote planes over the system's OpenSSH
 
-Status: Proposed.
+Status: Accepted. Servers are on in the direct build since 2026-12-22.
 
 ## Context
 
 Viewer currently browses other machines through local mounts. SSH planes need a distinct location
 and authority boundary so a server path can never reach the Mac's filesystem. Remote transfers also
 need to preserve local operations, receipts and guarded Undo without introducing another mutation
-owner. This proposal covers the direct build and stays behind `VIEWER_REMOTE=1` until qualification.
-The location and transport foundations implement this boundary. Browsing and other user flows remain
-proposed until their work packages and qualification.
+owner. This decision covers the direct build.
 
 ## Decision
 

@@ -62,7 +62,8 @@ export function packedArchive(name: string) {
     packedFormats.includes(name.slice(name.lastIndexOf('.') + 1).toLowerCase())
   );
 }
-export function streamCompression(name: string) {
+export type StreamCompression = 'gz' | 'xz' | 'bz2' | 'zst';
+export function streamCompression(name: string): StreamCompression | undefined {
   const suffix = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase();
   switch (suffix) {
     case 'gz':

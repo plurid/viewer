@@ -158,7 +158,7 @@ describe('a part of a split archive, by its name', () => {
   it('labels a part whose name gives no number, and says what opens it', () => {
     expect(splitArchivePartLabel({ format: 'RAR' })).toBe('Part of a split RAR archive');
     expect(splitArchivePartLabel({ format: 'archive' })).toBe('Part of a split archive');
-    expect(splitArchiveAdvice).toContain('from its first part');
+    expect(splitArchiveAdvice).toContain('Extract Here puts the parts together');
   });
 });
 

@@ -13,7 +13,7 @@ import type { ReviewArea, Scene, SceneSetup } from '@tools/review/types';
 
 const setup: SceneSetup = { folder: sampleFolders.kinds, view: 'list' };
 
-async function make(page: ReviewPage, name: string, player: 'audio' | 'video'): Promise<void> {
+async function recording(page: ReviewPage, name: string, player: 'audio' | 'video'): Promise<void> {
   await page.waitFor('.folder-explorer .file-scroll [data-file-path]');
   if (!(await page.evaluate(selectRow(page.path(sampleFolders.kinds, name)))))
     throw new Error('Missing media sample.');
@@ -33,6 +33,10 @@ async function make(page: ReviewPage, name: string, player: 'audio' | 'video'): 
     'The recording is ready to play.',
     20_000,
   );
+}
+
+async function make(page: ReviewPage, name: string, player: 'audio' | 'video'): Promise<void> {
+  await recording(page, name, player);
   await page.palette('Make Subtitles');
   await page.waitFor('.subtitle-bar [role="alert"]');
 }
@@ -53,6 +57,54 @@ const noModel: Scene = {
     await make(page, 'Soft tone.wav', 'audio');
     await page.expectText('Settings → Speech', 'It says where a model is chosen.');
     await page.expectFullyVisible('.subtitle-bar', 'The panel’s controls');
+  },
+};
+
+const lyrics: Scene = {
+  id: 'lyrics-edit',
+  title: 'The lyrics beside a recording, open to change',
+  mustBeTrue: [
+    'Under the player, each line of the file has its time and its words.',
+    'LRC is the chosen format, beside SRT and VTT, and Save… is the one prominent button.',
+    'The line being changed has two small buttons at its end: start it now, and remove it.',
+  ],
+  setup,
+  variants: coverageVariants,
+  covers: { commands: ['preview.media-edit-subtitles'], previews: ['media'] },
+  focus: [planeInView],
+  async steps(page) {
+    await recording(page, 'Soft tone.wav', 'audio');
+    await page.palette('Edit Lyrics');
+    await page.waitFor('.subtitle-lines li');
+    await page.evaluate(
+      pageCall(() => document.querySelector<HTMLElement>('.subtitle-lines li textarea')!.focus()),
+    );
+    await page.expectNone('.subtitle-editor [role="alert"]', 'The file opened without a problem.');
+    await page.expectFullyVisible('.subtitle-bar', 'The panel’s controls');
+  },
+};
+
+const adjust: Scene = {
+  id: 'subtitles-adjust',
+  title: 'Every line moved, and speakers named',
+  mustBeTrue: [
+    'Under the panel’s row, one row moves every line by some seconds and one replaces words in every line.',
+    'Name the speakers is on, and each line has a speaker field between its time and its words.',
+    'A line without a name of its own shows the speaker who goes on, in gray.',
+    'Fields, labels and buttons stand on common lines; nothing overlaps.',
+  ],
+  setup,
+  variants: coverageVariants,
+  covers: { commands: ['preview.media-edit-subtitles'], previews: ['media'] },
+  focus: [planeInView],
+  async steps(page) {
+    await recording(page, 'Motion study.mov', 'video');
+    await page.palette('Edit Subtitles');
+    await page.waitFor('.subtitle-lines li');
+    await page.button('Adjust…', '.subtitle-bar');
+    await page.waitFor('.subtitle-adjust');
+    await page.clickFirst('.subtitle-adjust > label input');
+    await page.expectFullyVisible('.subtitle-adjust', 'The row that changes every line');
   },
 };
 
@@ -132,5 +184,5 @@ const correct: Scene = {
 export const subtitles: ReviewArea = {
   id: 'subtitles',
   title: 'Subtitles from a recording',
-  scenes: [noModel, correct],
+  scenes: [noModel, correct, lyrics, adjust],
 };

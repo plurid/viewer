@@ -553,7 +553,6 @@ describe('a server file over the worker', () => {
   });
 
   it('reads the file through ssh and the worker into a preview resource', async () => {
-    vi.stubEnv('VIEWER_REMOTE', '1');
     const bin = await temporaryRoot('viewer-ssh-bin-');
     const remote = new RemoteConnections({
       dataPath: await temporaryRoot('viewer-connections-'),

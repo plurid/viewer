@@ -1,7 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { vi } from 'vitest';
 import { RemoteConnections } from '@/desktop/remote/connections';
 import type { RemoteCaller } from '@/desktop/remote/connections';
 import { remoteScheme } from '@/domain/remote/location';
@@ -25,14 +24,12 @@ export interface LoopbackConnection {
 /**
  * Viewer's connections with one server saved for a loopback sshd and connected to it, as a person
  * connects from a file window. The key has no passphrase and the host key is known, so nothing is
- * asked. It turns servers on (`VIEWER_REMOTE=1`) for the test, which unstubs it afterwards; the
- * caller closes the connections when it is done.
+ * asked. The caller closes the connections when it is done.
  */
 export async function connectLoopback(
   sshd: LoopbackSSHD,
   worker: string,
 ): Promise<LoopbackConnection> {
-  vi.stubEnv('VIEWER_REMOTE', '1');
   const data = await temporaryRoot('viewer-sshd-data-');
   // control sockets need a short parent: macOS allows 104 bytes for a socket path
   const sockets = path.join(sshd.root, 's' + Math.random().toString(36).slice(2, 6));

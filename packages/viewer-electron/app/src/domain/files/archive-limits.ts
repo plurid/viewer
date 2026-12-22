@@ -107,7 +107,7 @@ export const encryptedArchiveMessage =
 
 /** One file of an archive that was split into several. */
 export const splitArchiveMessage =
-  'This file is one part of an archive split into several files. Viewer can’t open a split archive.';
+  'This file is one part of an archive split into several files. Extract Here opens it when all its parts are in the same folder.';
 
 export interface SplitArchivePart {
   /** The kind of archive the name belongs to, as a person says it. */
@@ -122,6 +122,9 @@ const splitFormats: Record<string, SplitArchivePart['format']> = {
   rar: 'RAR',
 };
 
+/** A part of an archive cut by size: `photos.7z.001`. */
+export const numberedPart = /\.(zip|7z|rar|tar|tgz|tar\.(?:gz|xz|bz2|zst))\.(\d{3,4})$/i;
+
 /**
  * A part of a split archive: `photos.zip.001`, `photos.7z.002` and `photos.z01` by their names.
  * A RAR volume (`photos.part2.rar`, `photos.r00`) is known by its first bytes, since a whole
@@ -129,7 +132,7 @@ const splitFormats: Record<string, SplitArchivePart['format']> = {
  * named `.zip` like a whole one: its reader knows it by its end record.
  */
 export function splitArchivePart(name: string, head?: Uint8Array): SplitArchivePart | undefined {
-  const numbered = /\.(zip|7z|rar|tar|tgz|tar\.(?:gz|xz|bz2|zst))\.(\d{3,4})$/i.exec(name);
+  const numbered = numberedPart.exec(name);
   if (numbered)
     return {
       format: splitFormats[numbered[1]!.toLowerCase()] ?? 'archive',
@@ -157,4 +160,4 @@ export function splitArchivePartLabel(part: SplitArchivePart): string {
 
 /** What to do with a part, under its label. */
 export const splitArchiveAdvice =
-  'Viewer can’t open a split archive. An archive app opens it from its first part, with all the parts in one folder.';
+  'Extract Here puts the parts together. All of them must be in the same folder.';

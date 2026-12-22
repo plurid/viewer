@@ -13,7 +13,7 @@ import {
 } from '@tools/features/catalog';
 import { scenesOf } from '@tools/features/evidence';
 import type { Evidence } from '@tools/features/evidence';
-import { linkedScenes } from '@tools/features/linked-scenes';
+import { linkedChecks, linkedScenes } from '@tools/features/linked-scenes';
 import { allChecks, unnamedCommands } from '@tools/features/map';
 import { featurePage, inline } from '@tools/features/page';
 import type { PageRow } from '@tools/features/page';
@@ -49,12 +49,13 @@ describe('the feature map', () => {
   it('gives each server scene and each numbered check to one feature', async () => {
     const checks = readChecks(await page('development/server-checks.md'));
     expect(checks.map((check) => check.number)).toEqual(checks.map((_, index) => index + 1));
-    const numbers = behindSwitches.flatMap((item) => item.checks ?? []);
+    const numbers = Object.values(linkedChecks).flat();
     expect(numbers.toSorted((a, b) => a - b)).toEqual(checks.map((check) => check.number));
     const servers = reviewAreas.find((area) => area.id === 'servers')!;
-    const shown = behindSwitches
+    const names = readFeatures(await page('reference/capabilities.md'))
       .filter((item) => item.area === 'Servers')
-      .flatMap((item) => item.scenes ?? []);
+      .map((item) => item.name);
+    const shown = names.flatMap((name) => linkedScenes[name] ?? []);
     expect(shown.toSorted()).toEqual(servers.scenes.map((scene) => scene.id).toSorted());
   });
 
@@ -69,21 +70,12 @@ describe('the feature map', () => {
     expect(shown.filter((id) => !named.has(id))).toEqual([]);
   });
 
-  it('links each switched-off feature to a heading its guide has', async () => {
-    const headings = (await page('guides/servers.md'))
-      .split('\n')
-      .filter((line) => /^##+ /.test(line))
-      .map((line) =>
-        line
-          .replace(/^#+ /, '')
-          .toLowerCase()
-          .replace(/[^\w\s-]/g, '')
-          .replaceAll(' ', '-'),
-      );
-    for (const { learn } of behindSwitches) {
-      const section = /servers\.md#([\w-]+)/.exec(learn)?.[1];
-      if (section) expect(headings, learn).toContain(section);
-    }
+  it('names only features the page has for the scenes and checks it links', async () => {
+    const names = new Set(
+      readFeatures(await page('reference/capabilities.md')).map((item) => item.name),
+    );
+    const linked = [...Object.keys(linkedScenes), ...Object.keys(linkedChecks)];
+    expect(linked.filter((name) => !names.has(name))).toEqual([]);
   });
 
   it('reads every table row of the page: none has run into a paragraph', async () => {
@@ -302,7 +294,7 @@ describe('the feature page', () => {
           {
             title: 'Servers',
             rows: [
-              row({ behind: 'VIEWER_REMOTE=1', checks: [{ ...check, prepared: true }] }),
+              row({ behind: 'VIEWER_TRIAL=1', checks: [{ ...check, prepared: true }] }),
               row({
                 checks: [
                   {
@@ -324,7 +316,7 @@ describe('the feature page', () => {
       },
       '',
     );
-    expect(html).toContain('Off · <code>VIEWER_REMOTE=1</code>');
+    expect(html).toContain('Off · <code>VIEWER_TRIAL=1</code>');
     expect(html).toContain('data-copy="pnpm try 74"');
     expect(html).toContain('Failed 2026-12-21: &lt;lost&gt;');
     expect(html).toContain('Set up by hand');

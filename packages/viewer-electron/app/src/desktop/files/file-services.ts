@@ -9,6 +9,7 @@ import type { IndexMethods } from '@/desktop/workers/index-protocol';
 import type { FolderSizeMethods } from './folder-size-worker';
 import type { ArchiveEntryText, PreviewMethods } from '@/desktop/workers/preview-worker';
 import { entry } from './filesystem';
+import { itemTagger } from './folder-tags';
 import { fileCoordination } from './file-coordination';
 import { assertLocalPath } from './local-path';
 import { spotlightTagged } from '@/desktop/search/spotlight';
@@ -227,6 +228,8 @@ export class FileServices {
     if (revision !== this.revision) throw new Error('Search configuration changed. Search again.');
     if (value.root) await this.requireLocal([value.root]);
     await this.requireLocal(result.entries.map((entry) => entry.path));
+    const addTags = itemTagger();
+    await Promise.all(result.entries.map(addTags));
     return { ...result, status: this.withUnavailable(result.status) };
   }
   async snapshot(value: IndexedQuery) {

@@ -10,6 +10,7 @@ import {
   sampleFiles,
   sampleFolders,
   cloudSample,
+  splitSample,
   tagSample,
 } from '@tools/review/samples';
 import type { ViewMode } from '@/domain/contracts';
@@ -160,6 +161,44 @@ const archiveExtracted: Scene = {
   },
 };
 
+const splitJoined: Scene = {
+  id: 'archive-split-extracted',
+  title: 'A split archive and a compressed file, extracted',
+  mustBeTrue: [
+    'The three parts gave one folder, named after the archive without a part’s number.',
+    'The compressed file gave the one file it holds, beside it, not a folder.',
+    'The parts and the compressed file are still listed, and no temporary item shows.',
+  ],
+  // The scene adds items to its folder, so it runs once.
+  setup: { folder: splitSample.folder, view: 'list' },
+  variants: coverageVariants.slice(0, 1),
+  covers: { commands: ['extract'] },
+  async steps(page) {
+    const at = (name: string) => page.path(splitSample.folder, name);
+    await page.select(at(splitSample.archive + '.002'));
+    await page.palette('Extract Here');
+    await page.waitFor(page.row(at(splitSample.made)), 1, 30000);
+    await page.select(at(splitSample.compressed));
+    await page.palette('Extract Here');
+    await page.waitFor(page.row(at(splitSample.expanded)), 1, 30000);
+    await page.until(
+      () => page.evaluate(pageCall(() => window.viewer.jobs())),
+      (jobs) =>
+        jobs.filter(({ kind, status }) => kind === 'extract' && status === 'completed').length ===
+        2,
+      'Both extractions completed',
+      30000,
+    );
+    for (let part = 1; part <= splitSample.parts; part++)
+      await page.expectPresent(
+        page.row(at(`${splitSample.archive}.00${part}`)),
+        'The part stays where it was.',
+      );
+    await page.expectNone('[data-file-path*=".viewer-archive-"]', 'No stage folder is listed.');
+    await page.settle(800);
+  },
+};
+
 const codeMade: Scene = {
   id: 'qr-code-created',
   title: 'A QR code file made in a folder',
@@ -244,6 +283,30 @@ const tagDots = (view: Extract<ViewMode, 'list' | 'grid' | 'columns'>): Scene =>
     await page.settle(600);
   },
 });
+
+const tagsFound: Scene = {
+  id: 'folder-tags-search',
+  title: 'Finder tags in search results',
+  mustBeTrue: [
+    'Each result shows its tags as dots at the end of its name, as its folder does.',
+    'A result without tags shows none.',
+  ],
+  setup: { folder: tagSample.folder, view: 'list' },
+  variants: coverageVariants,
+  async steps(page) {
+    await page.waitFor('.folder-explorer .file-tags', 5);
+    await page.palette('Find File…');
+    await page.type('input[aria-label="Find file by name"]', 'is:file');
+    await page.button('Open Results');
+    await page.waitFor('.search-explorer [data-file-path$="Final report.md"] .tag-dot', 3);
+    await page.waitFor('.search-explorer [data-file-path$="Survey plan.txt"] .tag-dot', 1);
+    await page.expectNone(
+      '.search-explorer [data-file-path$="Untagged draft.txt"] .tag-dot',
+      'A result without tags has no dot.',
+    );
+    await page.settle(600);
+  },
+};
 
 const notDownloaded = (view: 'list' | 'grid'): Scene => ({
   id: 'not-downloaded-' + view,
@@ -353,10 +416,12 @@ export const files: ReviewArea = {
     shortInfo,
     diskImage,
     archiveExtracted,
+    splitJoined,
     codeMade,
     tagDots('list'),
     tagDots('grid'),
     tagDots('columns'),
+    tagsFound,
     notDownloaded('list'),
     notDownloaded('grid'),
     notDownloadedPreview,

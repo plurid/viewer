@@ -464,13 +464,12 @@ async function open(
   const scene = trial.kind === 'scene' ? trial.scene : undefined;
   const blocked = scene?.blocked;
   if (blocked) throw new Error('This scene cannot run yet: ' + blocked);
-  const behind = trial.kind === 'command' ? trial.feature.behind : undefined;
+  const area = trial.kind === 'command' ? trial.feature.area : undefined;
   const setup: SceneSetup = scene?.setup ?? {
     folder: situation?.open === 'pair' ? transferSamples.uploaded : sampleFolders.samples,
     view: 'list',
     sidebar: true,
-    ...(situation?.server || behind === 'VIEWER_REMOTE=1' ? { servers: true } : {}),
-    ...(behind === 'VIEWER_LIVE_INPUT=1' ? { liveInput: true } : {}),
+    ...(situation?.server || area === 'Servers' ? { servers: true } : {}),
   };
   if (setup.servers) {
     const problem = await dockerProblem();
@@ -554,10 +553,8 @@ async function open(
           situation?.macTrash && !options.hidden && process.env.VIEWER_TEST_NO_REMOVAL !== '1'
             ? '0'
             : '1',
-        ...(setup.liveInput ? { VIEWER_LIVE_INPUT: '1' } : {}),
         ...(server
           ? {
-              VIEWER_REMOTE: '1',
               VIEWER_TEST_SSH: server.ssh,
               VIEWER_TEST_WEBDAV_MOUNT: await fakeWebDAVHelper(
                 webdav,

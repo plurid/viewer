@@ -167,6 +167,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type { ApiMethod, ApiResult, Bootstrap, DesktopEvent, SavedState } from '@/domain/contracts';
 import { absolute } from './files/filesystem';
+import { folderTags } from './files/folder-tags';
 import { nativeImageConverter } from './native/native-image-convert';
 import { rotatedCopyPlan } from './operations/image-convert';
 import { imageDecoder } from './native/quick-look-render';
@@ -416,6 +417,8 @@ export class Desktop {
   private readonly flushes = new WindowFlushRequests();
   private flushing?: Promise<void>;
   private disposal?: Promise<void>;
+  /** What closing still waits for, by its code: a Quit that takes long names it in the log. */
+  readonly closing = new Set<string>();
   /** Saved state read early for the window's settings, handed to the first bootstrap unread again:
    * reading it moves a damaged file aside, and a second read would lose that notice. */
   private storedEarly?: ReturnType<Storage['load']>;
@@ -1089,7 +1092,7 @@ export class Desktop {
       // unchecked (docs/research/disks.md).
       process.platform === 'darwin' && !process.mas ? hdiutilDiskImages() : unavailableDiskImages,
     );
-    if (remoteFeatureEnabled(process.env) && !process.mas) {
+    if (remoteFeatureEnabled(process)) {
       const remote = new RemoteConnections({
         dataPath,
         worker: path.join(path.dirname(options.worker), 'remote-worker.cjs'),
@@ -1835,6 +1838,7 @@ export class Desktop {
       (file) => this.fileAccess.require([file]),
       () => [...this.settings.snapshot().settings.search.exclusions, dataPath],
       () => this.settings.snapshot().settings.search.includeIgnored ?? false,
+      folderTags,
     );
     this.storage = new Storage(path.join(dataPath, 'viewer-state-v1.json'));
     this.backups = new PersonalBackups(dataPath, {
@@ -2568,9 +2572,18 @@ export class Desktop {
   }
   private async disposeServices(): Promise<void> {
     const errors: unknown[] = [];
-    const settle = async (work: () => unknown): Promise<void> => {
+    const named = async (work: () => unknown): Promise<void> => {
+      const name = String(work).slice(0, 200);
+      this.closing.add(name);
       try {
         await work();
+      } finally {
+        this.closing.delete(name);
+      }
+    };
+    const settle = async (work: () => unknown): Promise<void> => {
+      try {
+        await named(work);
       } catch (error) {
         errors.push(error);
       }
@@ -2616,7 +2629,7 @@ export class Desktop {
       await settle(() => this.folderHistoryPrepared?.clear());
       // Cancel the read-only worker before waiting for planners that may be
       // awaiting extraction. File mutations still drain through their journal.
-      const run = (work: () => unknown) => Promise.resolve().then(work);
+      const run = (work: () => unknown) => Promise.resolve().then(() => named(work));
       const results = await Promise.allSettled([
         run(() => this.terminals.close()),
         run(() => this.externalTerminals.close()),

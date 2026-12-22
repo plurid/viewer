@@ -268,9 +268,8 @@ budgets in the desktop session owner:
 
 ## What exists
 
-Live captions from the microphone are built as a trial, off unless Viewer starts with
-`VIEWER_LIVE_INPUT=1`. Recognition is local. Translation, app and system audio, cameras and hosted
-providers are not built.
+Live captions from the microphone are built and on in Viewer for macOS. Recognition is local.
+Translation, app and system audio, cameras and hosted providers are not built.
 
 **In the window.** **Transcribe Live Audio…** opens a Live Transcript plane, one per workspace.
 **Start** loads the model chosen in **Settings → Speech** and opens the microphone; the plane then

@@ -249,17 +249,14 @@ describe('the pages that ship with Viewer', () => {
     }),
   );
 
-  it('are every guide and reference page of the documentation, but for the guide to servers', () => {
-    // written, and held back until servers are on in every direct build (ADR 0023)
-    const heldBack = 'guides/servers.md';
+  it('are every guide and reference page of the documentation', () => {
     const files = ['guides', 'reference'].flatMap((folder) =>
       readdirSync(path.join(repository, 'docs', folder))
         .filter((name) => name.endsWith('.md'))
         .map((name) => `${folder}/${name}`),
     );
-    expect(files).toContain(heldBack);
-    expect(pages).toEqual(files.filter((page) => page !== heldBack).sort());
-    expect(helpText(heldBack)).toBeUndefined();
+    expect(files).toContain('guides/servers.md');
+    expect(pages).toEqual(files.sort());
     expect(pages.length).toBeGreaterThan(40);
     for (const page of Object.values(helpPages)) expect(pages, page).toContain(page);
     expect(helpText('guides/missing.md')).toBeUndefined();

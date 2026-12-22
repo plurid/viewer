@@ -64,9 +64,9 @@ network (another Mac with Remote Login on, or a Linux machine) that your key sig
 2. Open **System Settings → Privacy & Security → Local Network** and note whether Viewer is listed.
    macOS asks an app once; if Viewer is listed, use a user account in which it never ran.
 3. Start the app with
-   `open --env VIEWER_REMOTE=1 packages/viewer-electron/app/out/Viewer-darwin-<architecture>/Viewer.app`.
-   Start it with `open`, not by running its binary in Terminal, so that the question is about Viewer
-   and not about Terminal.
+   `open packages/viewer-electron/app/out/Viewer-darwin-<architecture>/Viewer.app`. Start it with
+   `open`, not by running its binary in Terminal, so that the question is about Viewer and not about
+   Terminal.
 4. In **Settings → Servers**, add the server by its local address (such as `192.168.1.20` or
    `build.local`), your user name and your key.
 5. Open the server from the sidebar's **Servers** group and click **Connect**.

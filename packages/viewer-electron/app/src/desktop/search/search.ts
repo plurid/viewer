@@ -10,6 +10,8 @@ import {
   type QueryEntry,
 } from '@/domain/search/query';
 import { absolute, entryForScan as entry } from '@/desktop/files/filesystem';
+import { itemTagger } from '@/desktop/files/folder-tags';
+import type { FolderTags } from '@/desktop/files/folder-tags';
 import { HiddenPaths } from '@/desktop/files/hidden-paths';
 import { searchExclusions } from './exclusions';
 import { commonSearchExclusions } from '@/domain/search/exclusions';
@@ -35,6 +37,8 @@ export class Search {
     private exclusions: () => readonly string[] = () => commonSearchExclusions,
     /** Whether to find what a repository's `.gitignore` leaves out too. */
     private includeIgnored: () => boolean = () => false,
+    /** Finder tags to show on what is found; an agent's search reads none. */
+    private tags: FolderTags | null = null,
   ) {}
   cancel(id: string): void {
     this.requests.get(id)?.abort();
@@ -127,6 +131,7 @@ export class Search {
     // still completes the list, because Spotlight cannot tell an unindexed folder from one
     // without matches.
     const shown = new Set<string>();
+    const addTags = this.tags ? itemTagger(this.tags) : async () => {};
     const word = query.words.toSorted((a, b) => b.length - a.length)[0];
     if (this.spotlight && word)
       try {
@@ -144,6 +149,7 @@ export class Search {
             if (!request.showHidden && item.hidden) continue;
             if (await ignored(file, item.kind === 'directory')) continue;
             if (!matchesQuery(query, item, facts)) continue;
+            await addTags(item);
             entries.push(item);
             shown.add(file);
             found++;
@@ -203,6 +209,7 @@ export class Search {
                   const item = await entry(file);
                   item.hidden ||= childHidden;
                   if (matchesQuery(query, item, facts)) {
+                    await addTags(item);
                     entries.push(item);
                     found++;
                   }

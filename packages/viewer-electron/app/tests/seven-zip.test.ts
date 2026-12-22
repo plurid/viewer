@@ -235,13 +235,12 @@ describe.runIf(process.platform === 'darwin')('the bundled 7-Zip', () => {
 
   it('says a part of a split archive is one', async () => {
     const zip = Buffer.concat([Buffer.from('the end of an entry'), zipEndOnDisk(4)]);
-    for (const file of [
-      await saved('Survey.zip', zip),
-      await saved('Survey.rar', closedArchives.rarFirstVolume),
-    ])
-      await expect(extractArchive(file, path.join(root, 'out'), work())).rejects.toThrow(
-        splitArchiveMessage,
-      );
+    for (const [file, problem] of [
+      [await saved('Survey.zip', zip), '“Survey.z01” is missing'],
+      // a volume under a name no volume has
+      [await saved('Survey.cbr.7z', closedArchives.rarFirstVolume), splitArchiveMessage],
+    ] as const)
+      await expect(extractArchive(file, path.join(root, 'out'), work())).rejects.toThrow(problem);
   });
 
   it('ends at once when it is cancelled', async () => {

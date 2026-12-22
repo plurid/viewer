@@ -234,14 +234,13 @@ runtime only:
 - `VIEWER_TEST_NOT_DOWNLOADED` names a folder whose files read as not downloaded
   (`src/desktop/files/visibility.ts`). Only a file provider can make a real one.
 - `VIEWER_TEST_SSH`, an absolute path, names a stand-in for `/usr/bin/ssh` (`src/main.ts`,
-  `remoteSSH` in `src/desktop/bridge.ts`). A scene whose setup has `servers` starts the app with it
-  and with `VIEWER_REMOTE=1`: the stand-in is the tests' fake ssh, built once per run into the run's
-  folder, serving the sample tree in `tools/review/samples.ts`. No server is contacted and no
-  network is used. A normal launch ignores the variable.
+  `remoteSSH` in `src/desktop/bridge.ts`). A scene whose setup has `servers` starts the app with it:
+  the stand-in is the tests' fake ssh, built once per run into the run's folder, serving the sample
+  tree in `tools/review/samples.ts`. No server is contacted and no network is used. A normal launch
+  ignores the variable.
 
-A scene whose setup has `liveInput` starts the app with `VIEWER_LIVE_INPUT=1`, the switch a person
-sets too. A capture has no microphone and no speech model: the scenes show the Live Transcript plane
-before it listens and what it says without a model.
+A capture has no microphone and no speech model: the scenes show the Live Transcript plane before it
+listens and what it says without a model.
 
 The same runtime never shows a window or a native question (`backgroundTest` in `src/main.ts`): a
 failed save or Quit step answers Keep Open, a main-process failure quits, error boxes go to the log

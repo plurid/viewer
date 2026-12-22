@@ -90,13 +90,29 @@ Speech**; a hosted provider is never used.
 | Recording      | Its first sound track, up to 6 hours; a longer one is read to that point       |
 | At a time      | One recording in the whole app                                                 |
 | Lines          | 20,000, each up to 84 characters; a longer phrase is cut at a sentence or word |
-| Saved formats  | SubRip (`.srt`) and WebVTT (`.vtt`)                                            |
+| Saved formats  | SubRip (`.srt`), WebVTT (`.vtt`) and lyrics (`.lrc`)                           |
 | Kept on disk   | Nothing until **Save…**                                                        |
 | Not told apart | Who is speaking                                                                |
 
 The suggested name is the recording's own, such as `Interview.srt`, or `Interview.transcript.srt`
 when that file exists. Times come from the recognizer; a line cut in two shares its time by the
 length of each part.
+
+## Subtitle and lyric editing
+
+**Edit Subtitles** or **Edit Lyrics** (`preview.media-edit-subtitles`) is a person's command in the
+plane of a recording with an SRT, WebVTT or LRC file beside it. It opens the file chosen in
+**Subtitles** in the same editor. Speakers are named by hand: Viewer does not recognize voices.
+
+| Format | Speaker                                            | Not kept                                                                                     |
+| ------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| SRT    | `Name:` before the first line of each turn         | Styling and positions                                                                        |
+| WebVTT | `<v Name>` on every line, and read back from there | Styling, positions, notes and regions                                                        |
+| LRC    | `Name:` before the first line of each turn         | Times of single words. Title, artist and other tags stay; `offset` is counted into the times |
+
+A line with several times in an LRC file opens as one line for each. An empty time is written where
+a line ends before the next begins. LRC keeps hundredths of a second, SRT and WebVTT thousandths.
+The panel says so when a file has something saving would lose.
 
 ## Hosted adapters
 

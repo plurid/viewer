@@ -277,6 +277,21 @@ export class FileCoordination {
     for (const claim of pending) claim.abort.abort();
     await Promise.all(pending.map((claim) => claim.done));
   }
+  /**
+   * Runs `work` once every file is here to be read. One file is claimed until the work ends. Several
+   * are claimed one after another, which brings those that are only in iCloud, and are then read
+   * without a claim: the work checks itself that none of them changed.
+   */
+  async readAll<T>(
+    files: readonly string[],
+    work: (signal?: AbortSignal) => Promise<T>,
+    signal?: AbortSignal,
+  ): Promise<T> {
+    if (files.length === 1) return this.run([{ path: files[0]!, mode: 'read' }], work, signal);
+    for (const file of files)
+      await this.run([{ path: file, mode: 'read' }], async () => {}, signal);
+    return work(signal);
+  }
   async close(): Promise<void> {
     this.closed = true;
     await this.quiesce();

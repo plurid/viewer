@@ -12,7 +12,7 @@ export async function readCollectionFiles(paths: readonly string[]) {
         const file = paths[index];
         if (file === undefined) break;
         try {
-          items[index] = await window.viewer.stat(file);
+          items[index] = await window.viewer.stat(file, true);
         } catch (error) {
           errors.push(file + ': ' + errorText(error));
         }

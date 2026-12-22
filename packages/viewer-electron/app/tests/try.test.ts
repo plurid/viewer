@@ -158,3 +158,18 @@ it('keeps the last result of each item, and passes over a line cut short', async
   await appendFile(root + '/out/try/results.jsonl', '{"item":"check:7');
   expect([...(await lastResults(root)).values()]).toEqual([{ ...result, result: 'pass' }]);
 });
+
+it('keeps what a person found over a later script, and a script’s until a person looks', async () => {
+  const root = await temporaryRoot('viewer-try-results-');
+  const at = { build: 'b', at: '2026-12-22T09:00:00Z' };
+  const script = { ...at, result: 'pass', script: true } as const;
+  await recordResult(root, { ...at, item: 'check:7', result: 'fail' });
+  await recordResult(root, { ...script, item: 'check:7' });
+  await recordResult(root, { ...script, item: 'check:8' });
+  await recordResult(root, { ...at, item: 'check:8', result: 'fail' });
+  await recordResult(root, { ...script, item: 'check:9' });
+  const last = await lastResults(root);
+  expect(last.get('check:7')).toMatchObject({ result: 'fail' });
+  expect(last.get('check:8')).toMatchObject({ result: 'fail' });
+  expect(last.get('check:9')).toMatchObject({ result: 'pass', script: true });
+});

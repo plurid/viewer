@@ -525,7 +525,7 @@ describe('a Live Transcript plane', () => {
   it('is off, with no commands, where live transcripts are not turned on', async () => {
     start({ liveInputAvailable: undefined });
     const { id, registry } = open();
-    expect(screen.getByText('Live transcripts are off in this copy of Viewer')).toBeTruthy();
+    expect(screen.getByText('This copy of Viewer has no live transcripts')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
     expect(registry.list({ paneID: id, global: false })).toEqual([]);
   });
@@ -627,10 +627,10 @@ describe('opening a live transcript', () => {
     expect(command.when(context)).toBe(false);
   });
 
-  it('is turned on by VIEWER_LIVE_INPUT=1 and nothing else', () => {
-    expect(liveInputEnabled({ VIEWER_LIVE_INPUT: '1' })).toBe(true);
-    for (const value of ['0', 'true', '', undefined])
-      expect(liveInputEnabled({ VIEWER_LIVE_INPUT: value }), String(value)).toBe(false);
+  it('is in Viewer for macOS alone', () => {
+    expect(liveInputEnabled('darwin')).toBe(true);
+    for (const platform of ['linux', 'win32'] as const)
+      expect(liveInputEnabled(platform), platform).toBe(false);
   });
 });
 

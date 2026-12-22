@@ -3,6 +3,7 @@ import type { Operations } from '@/desktop/operations/operations';
 import type { OperationPlans } from '@/desktop/operations/operation-plans';
 import type { ArchivePasswords } from '@/desktop/operations/archive-passwords';
 import type { SevenZip } from '@/desktop/operations/seven-zip';
+import { archiveFiles } from '@/desktop/operations/split-parts';
 import type { Checkpoints } from '@/desktop/operations/checkpoints';
 import type { PDFDrafts } from '@/desktop/transforms/pdf-drafts';
 import type { OperationRequest } from '@/domain/contracts';
@@ -66,13 +67,17 @@ export function createOperationHandlers(ports: OperationPorts): OperationHandler
       return id;
     },
     archiveLock: async ([file, password], owner) => {
-      if (!ports.archives.available()) return 'open';
+      if (password !== undefined && ports.isAgent(owner))
+        throw new Error('Only the person can give an archive’s password.');
+      if (!ports.archives.available()) return { state: 'open', first: file };
       await ports.access([file]);
       const signal = AbortSignal.timeout(lockTimeout);
+      const archive = await archiveFiles(file, ports.access);
+      const { first } = archive;
       if (password === undefined)
-        return (await ports.archives.locked(file, signal)) ? 'locked' : 'open';
-      if (ports.isAgent(owner)) throw new Error('Only the person can give an archive’s password.');
-      return (await ports.archives.opens(file, password, signal)) ? 'open' : 'locked';
+        return { state: (await ports.archives.locked(archive, signal)) ? 'locked' : 'open', first };
+      const opens = await ports.archives.opens(archive, password, signal);
+      return { state: opens ? 'open' : 'locked', first };
     },
     pdfFill: async ([{ path, version, fill }], owner) => {
       if (ports.isAgent(owner)) throw new Error('Only the person can fill in and mark a PDF.');

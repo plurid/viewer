@@ -36,14 +36,14 @@ export const situations: readonly Situation[] = [
     title: 'Copy, rename, select and find files',
     checks: [
       101, 102, 103, 104, 107, 108, 109, 110, 111, 112, 113, 121, 122, 123, 124, 125, 126, 127, 128,
-      129, 130, 131, 132, 133, 134,
+      129, 130, 131, 132, 133, 134, 135,
     ],
     open: 'files',
   },
   {
     id: 'everyday-trash',
     title: 'Move to the Trash and put back',
-    checks: [105, 106],
+    checks: [105, 106, 136],
     open: 'files',
     macTrash: true,
   },

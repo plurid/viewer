@@ -39,9 +39,10 @@ const context = (selection: FileEntry[], more: Partial<CommandContext> = {}): Co
 const operate = vi.fn(async (_request: unknown) => 'job');
 /** The password that opens each archive. */
 let passwords: Record<string, string>;
-const archiveLock = vi.fn(async (path: string, password?: string) =>
-  passwords[path] === undefined || passwords[path] === password ? 'open' : 'locked',
-);
+const archiveLock = vi.fn(async (path: string, password?: string) => ({
+  state: passwords[path] === undefined || passwords[path] === password ? 'open' : 'locked',
+  first: path.replace(/\.\d{3}$/, '.001'),
+}));
 
 beforeEach(() => {
   passwords = {};
@@ -68,12 +69,45 @@ describe('Extract Here', () => {
     const offered = (...names: string[]) => when!(context(names.map((name) => item(name))));
     for (const name of ['a.zip', 'a.TGZ', 'a.7z', 'a.rar', 'a.tar.xz', 'a.tbz2', 'a.iso'])
       expect(offered(name), name).toBe(true);
-    for (const name of ['a.txt', 'a.gz', 'zip', 'a.zip.001'])
-      expect(offered(name), name).toBe(false);
+    // a lone compressed file, and the parts of a split archive
+    for (const name of ['a.gz', 'a.txt.zst', 'a.zip.001', 'a.z01', 'a.part2.rar'])
+      expect(offered(name), name).toBe(true);
+    for (const name of ['a.txt', 'zip', 'a.001', '.gz']) expect(offered(name), name).toBe(false);
     const state = getState();
     update({ ...state, bootstrap: { ...state.bootstrap, platform: 'linux' } });
     expect(offered('a.zip', 'a.tar.gz')).toBe(true);
     expect(offered('a.7z')).toBe(false);
+  });
+
+  it('extracts a split archive once, from its first part', async () => {
+    const parts = ['a.7z.002', 'a.7z.003', 'b.zip'].map((name) => item(name));
+    await command('extract').run(context(parts));
+    expect(operate.mock.calls).toEqual([
+      [
+        {
+          kind: 'extract',
+          sources: ['/Users/a/Trips/a.7z.001', '/Users/a/Trips/b.zip'],
+          destination: '/Users/a/Trips',
+        },
+      ],
+    ]);
+  });
+
+  it('adds the other selected items to the one archive among them', async () => {
+    const add = command('add-to-archive');
+    const offered = (...names: string[]) => add.when!(context(names.map((name) => item(name))));
+    expect(offered('a.zip', 'b.txt')).toBe(true);
+    expect(offered('a.zip')).toBe(false);
+    expect(offered('a.zip', 'b.7z')).toBe(false);
+    expect(offered('a.rar', 'b.txt')).toBe(false);
+    expect(add.humanOnly).toBe(true);
+    await add.run(context(['b.txt', 'a.zip', 'c.txt'].map((name) => item(name))));
+    expect(operate).toHaveBeenCalledWith({
+      kind: 'archive-add',
+      sources: ['/Users/a/Trips/b.txt', '/Users/a/Trips/c.txt'],
+      destination: '/Users/a/Trips',
+      name: 'a.zip',
+    });
   });
 
   it('starts the open archives and asks for the passwords of the others', async () => {

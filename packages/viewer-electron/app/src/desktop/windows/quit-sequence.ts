@@ -50,7 +50,12 @@ export interface QuitHost {
   /** Asks Electron to quit, which emits before-quit again. */
   quit(): void;
   report(context: string, error: unknown): void;
+  /** A step that asks nothing takes long: the log says which one, and on what it waits. */
+  slow(phase: QuitPhase): void;
 }
+
+/** How long a step may take before the log names it, in milliseconds. */
+export const slowQuitStep = 4000;
 
 /**
  * Quit keeps the bridge and services alive until every renderer has saved and Electron has closed
@@ -58,6 +63,7 @@ export interface QuitHost {
  */
 export class QuitSequence {
   private current: QuitPhase = 'running';
+  private watch: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private host: QuitHost) {}
 
@@ -206,5 +212,10 @@ export class QuitSequence {
     if (!from.includes(this.current))
       throw new Error(`Quit cannot move from ${this.current} to ${to}.`);
     this.current = to;
+    clearTimeout(this.watch);
+    // waiting for a person, or for their file operations, is not slow
+    if (['running', 'confirming', 'draining', 'disposed'].includes(to)) return;
+    this.watch = setTimeout(() => this.host.slow(to), slowQuitStep);
+    this.watch.unref();
   }
 }

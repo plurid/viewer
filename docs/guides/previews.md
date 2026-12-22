@@ -198,13 +198,31 @@ It needs a local speech model: choose one in **Settings → Speech** ([how](spee
 3. Correct the lines. Select a time to hear its line. **Return** cuts a line in two at the cursor,
    **Delete** at the start of a line joins it to the one before, and the cross at its end removes
    it. **⌘Z** takes back each change.
-4. Choose **SRT** or **VTT**, then **Save…**. Saved beside the recording, the file is chosen in
-   **Subtitles** at once.
+4. For a mistake in many lines, choose **Adjust…** ([below](#correct-subtitles-and-lyrics)).
+5. Choose **SRT**, **VTT** or **LRC**, then **Save…**. Saved beside the recording, the file is
+   chosen in **Subtitles** at once.
 
-Most players and editors read SRT; VTT is for video on a web page. Names, numbers and quiet or
-overlapping voices are where to look for mistakes. The lines are kept in memory until you save them,
-and Viewer asks before you close them unsaved. To replace a word in many lines, save the file and
-use find and replace in its text.
+Most players and editors read SRT; VTT is for video on a web page; LRC is for lyrics in music
+players. Names, numbers and quiet or overlapping voices are where to look for mistakes. The lines
+are kept in memory until you save them, and Viewer asks before you close them unsaved.
+
+## Correct subtitles and lyrics
+
+Open the recording that has the subtitle or lyric file beside it, choose the file in **Subtitles**,
+then choose **Edit Subtitles** or **Edit Lyrics** in **…** or **⌘K**. SRT, WebVTT and LRC files open
+this way. Correct the lines as above.
+
+- **A line starts too early or too late.** Play the recording, and press **⌥Return** as the line
+  begins. The line starts there and the next one is ready, so a whole song can be timed in one
+  listening. The clock at the end of a line does the same for that line.
+- **Every line is off by the same time.** Choose **Adjust…**, type the seconds, below zero for
+  earlier, and choose **Move**.
+- **A name is wrong in many lines.** In **Adjust…**, type both spellings and choose **Replace All**.
+- **Say who speaks.** In **Adjust…**, turn on **Name the speakers** and type a name where the
+  speaker changes. The lines after it follow until the next name.
+
+**⌘Z** takes back each of these as one step. **Save…** suggests the file's own name and asks before
+it replaces the file, whose old version goes to the Trash.
 
 ## Listen to a score
 

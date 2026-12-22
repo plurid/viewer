@@ -249,7 +249,6 @@ async function serverEnvironment(
     ),
   );
   return {
-    VIEWER_REMOTE: '1',
     VIEWER_TEST_SSH: await fakeSSHExecutable(await context.ssh, folder, log),
     VIEWER_TEST_WEBDAV_MOUNT: helper,
   };
@@ -297,7 +296,6 @@ async function captureVariant(
     ...(scene.setup.servers
       ? await serverEnvironment(context, profile, scene.setup.serverLatency)
       : {}),
-    ...(scene.setup.liveInput ? { VIEWER_LIVE_INPUT: '1' } : {}),
     VIEWER_TEST_NOT_DOWNLOADED: path.join(context.home, cloudSample),
   });
   let page: ReviewPage | undefined;

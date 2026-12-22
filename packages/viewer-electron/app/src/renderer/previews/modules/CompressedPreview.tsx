@@ -5,6 +5,7 @@ import type { ComponentType } from 'react';
 import type { ArchiveEntry, FileEntry, Resource } from '@/domain/contracts';
 import type { PreviewContext } from '@/renderer/previews/contracts';
 import { PreviewFrameContext } from '@/renderer/previews/controls';
+import { ExtractHere } from '@/renderer/previews/ExtractHere';
 import { choosePreview } from '@/renderer/previews/registry';
 import { preloadPreviewModule } from '@/renderer/previews/module-loading';
 import { Empty, Failure, Loading } from '@/renderer/ui/primitives';
@@ -112,6 +113,7 @@ export default function CompressedPreview(context: PreviewContext) {
   if (expansion.state === 'failed')
     return (
       <Failure icon="archive" title={member} detail={expansion.error} onRetry={context.retry}>
+        <ExtractHere context={context} />
         <NativeOpenActions path={resource.entry.path} />
       </Failure>
     );
@@ -130,6 +132,7 @@ export default function CompressedPreview(context: PreviewContext) {
         );
     return (
       <Empty icon="archive" title={expansion.member.name} detail={detail}>
+        <ExtractHere context={context} />
         <NativeOpenActions path={resource.entry.path} />
       </Empty>
     );

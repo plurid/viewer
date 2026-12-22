@@ -1,5 +1,7 @@
 import { timedText } from './timed-text';
-import { lyricCues } from './lyrics';
+import { lyricCues, writeLyrics } from './lyrics';
+import { speakersOf } from './timed-lines';
+import type { TimedLine } from './timed-lines';
 
 export type SubtitleFormat = 'srt' | 'vtt' | 'ass' | 'lrc' | 'ttml';
 
@@ -182,7 +184,9 @@ function vttCues(text: string, limit: number): WrittenSubtitles {
       ...times,
       markup,
       settings: match[3]!.trim() || undefined,
-      speaker: /<v(?:\.[^\s>]+)*[ \t]+([^>]+)>/.exec(markup)?.[1]?.trim(),
+      speaker:
+        decodeEntities(/<v(?:\.[^\s>]+)*[ \t]+([^>]+)>/.exec(markup)?.[1]?.trim() ?? '') ||
+        undefined,
     });
   }
   return { title: titled?.[1]?.trim(), cues, skipped, truncated: false };
@@ -441,30 +445,49 @@ function cuePayload(text: string): string {
     .replace(/-->/g, '--&gt;');
 }
 
-/** The formats Viewer writes. */
-export type WrittenSubtitleFormat = 'srt' | 'vtt';
+/** WebVTT's tag for who speaks. A name cannot hold what would end the tag. */
+const voice = (speaker: string | undefined) =>
+  speaker ? `<v ${escapeCueText(speaker.replace(/[\n>]/g, ' ').trim())}>` : '';
 
-/** A subtitle file with these lines. A line without words is left out. */
+/** The formats Viewer writes. */
+export type WrittenSubtitleFormat = 'srt' | 'vtt' | 'lrc';
+
+/**
+ * A subtitle or lyric file with these lines. A line without words is left out. WebVTT names the
+ * speaker of every line; the others write a name where it changes, as in “Ana: Good morning.”
+ */
 export function writeSubtitles(
-  cues: readonly Pick<SubtitleCue, 'start' | 'end' | 'text'>[],
+  lines: readonly TimedLine[],
   format: WrittenSubtitleFormat,
+  tags: readonly string[] = [],
 ): string {
+  const speakers = speakersOf(lines);
+  let before: string | undefined;
+  const cues = lines.flatMap((line, index) => {
+    const text = line.text
+      .split('\n')
+      .map((row) => row.trim())
+      .filter(Boolean)
+      .join('\n');
+    if (!text) return [];
+    const speaker = speakers[index];
+    const named = speaker && speaker !== before && format !== 'vtt';
+    before = speaker;
+    return [{ ...line, speaker, text: named ? `${speaker}: ${text}` : text }];
+  });
+  if (format === 'lrc') return writeLyrics(cues, tags);
   const vtt = format === 'vtt';
   const blocks = vtt ? ['WEBVTT'] : [];
   let number = 0;
-  for (const cue of cues) {
-    const text = cue.text
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .join('\n');
-    if (!text) continue;
+  for (const { text, speaker, ...cue } of cues) {
     const separator = vtt ? '.' : ',';
     // a cue without a length is not shown by players
     const end = Math.max(cue.end, cue.start + 1);
     const times = [cue.start, end].map((time) => formatSubtitleTime(time, separator)).join(' --> ');
     blocks.push(
-      vtt ? `${times}\n${cuePayload(escapeCueText(text))}` : `${++number}\n${times}\n${text}`,
+      vtt
+        ? `${times}\n${voice(speaker)}${cuePayload(escapeCueText(text))}`
+        : `${++number}\n${times}\n${text}`,
     );
   }
   return blocks.join('\n\n') + '\n';

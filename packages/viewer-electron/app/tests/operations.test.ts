@@ -2077,12 +2077,48 @@ describe('an item from start to finish', () => {
         { source: dottedFile, destination: path.join(destination, 'Dr. Jones letter copy') },
       ]);
     });
+    it('extracts a lone compressed file beside others of its name', async () => {
+      const source = path.join(root, 'notes.txt.gz');
+      await writeFile(source, gzipSync('new'));
+      await writeFile(path.join(destination, 'notes.txt'), 'old');
+      const id = operations.start({ kind: 'extract', sources: [source], destination });
+      await waitFor(id, (job) => job.status === 'collision');
+      answerConflict(operations, id, 'keep-both', false);
+      const job = await waitFor(id);
+      expect(job.status, JSON.stringify(job.errors)).toBe('completed');
+      expect(await readFile(path.join(destination, 'notes copy.txt'), 'utf8')).toBe('new');
+      expect(await readFile(path.join(destination, 'notes.txt'), 'utf8')).toBe('old');
+    });
+    it('adds files to an archive, which goes to the Trash as it was', async () => {
+      const archive = path.join(destination, 'notes.zip');
+      const before = notesZip();
+      await writeFile(archive, before);
+      const added = path.join(destination, 'added.txt');
+      await writeFile(added, 'added');
+      const request = {
+        kind: 'archive-add',
+        sources: [added],
+        destination,
+        name: 'notes.zip',
+      } as const satisfies OperationRequest;
+      const job = await run(request);
+      expect(job.status, JSON.stringify(job.errors)).toBe('completed');
+      const [kept] = await readdir(trash);
+      expect(await readFile(path.join(trash, kept!))).toEqual(Buffer.from(before));
+      expect((await readFile(archive)).length).toBeGreaterThan(before.length);
+      expect(await readFile(added, 'utf8')).toBe('added');
+      const names = (await readdir(destination)).filter((name) => !name.startsWith('.'));
+      expect(names.sort()).toEqual(['added.txt', 'notes.zip']);
+      // one that is not there is not made, and an agent may not ask
+      const failed = await run({ ...request, name: 'gone.zip' });
+      expect(failed.errors[0]?.message).toContain('no longer there');
+      expect(() => operations.start(request, 'agent')).toThrow('Only a person');
+    });
     it.each([
       ['notes.tar.gz', 'notes', () => gzipSync(notesTar())],
       ['notes.TGZ', 'notes', () => gzipSync(notesTar())],
       ['notes.tar', 'notes', notesTar],
       ['notes.zip', 'notes', notesZip],
-      ['notes.gz', 'notes.gz', () => gzipSync(notesTar())],
       ['.zip', 'Extracted archive', notesZip],
     ])('extracts %s into a folder named %s', async (name, folder, contents) => {
       const archive = path.join(root, name);

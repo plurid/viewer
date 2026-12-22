@@ -277,6 +277,18 @@ existing name asks before replacing. On macOS, files keep their dates and stay r
 were, and files from a downloaded archive are marked as downloaded, so macOS checks them before they
 first open.
 
+A split archive extracts from any of its parts, when all of them are in one folder on macOS:
+`Photos.7z.001`, `Photos.z01` with `Photos.zip`, `Photos.part1.rar`, or `Photos.rar` with
+`Photos.r00`. Selecting several parts extracts once, and a missing part is named. A lone compressed
+file (`.gz`, `.xz`, `.bz2`, `.zst`) gives the file it holds, `notes.txt` for `notes.txt.gz`, with
+the compressed file's date.
+
+**Add to Selected Archive** (`add-to-archive`, direct macOS build) puts the selected items into the
+one ZIP or 7-Zip archive selected with them. An item of the same name in the archive is replaced.
+Viewer writes a new archive beside it, checks that nothing was lost, and only then puts it in the
+old one's place; the old one goes to the Trash, and **Undo** brings it back. An archive with a
+password and a split one are refused. Agents cannot use it.
+
 **Compress to ZIP** makes a ZIP at once. **Compress As…** (direct macOS build) asks for a name, a
 format and an optional password.
 
@@ -298,16 +310,15 @@ give one.
 | Size    | 500,000 entries, and the free space on the disk                                   | 20,000 entries; 32 MB for each, 256 MB in all; 64 MB for a compressed TAR |
 | Create  | 500,000 entries; the App Store build has the limits of other systems              | ZIP without a password; 20,000 entries, 2 GB                              |
 
-Extraction refuses unsafe paths, links, special files, duplicate or conflicting names, and a part of
-a split archive. The whole list is checked before anything is written, each file is held to the
-length and checksum the list gives, and nothing is left behind when one differs. An archive made
-here holds regular files and folders: a link, or a name with `:`, `\` or more than 255 characters,
-is refused by name.
+Extraction refuses unsafe paths, links, special files, and duplicate or conflicting names. The whole
+list is checked before anything is written, each file is held to the length and checksum the list
+gives, and nothing is left behind when one differs. An archive made here holds regular files and
+folders: a link, or a name with `:`, `\` or more than 255 characters, is refused by name.
 
-On macOS both use 7-Zip, bundled with Viewer. To extract, it is given the open archive and nothing
-else: it runs without the network, cannot write, and Viewer writes each file itself.
-[Archives and compressed files](formats.md#archives-and-compressed-files) lists the limits of
-previews.
+On macOS both use 7-Zip, bundled with Viewer. To extract, it is given the open archive, or the parts
+of a split one to read, and nothing else: it runs without the network, cannot write, and Viewer
+writes each file itself. [Archives and compressed files](formats.md#archives-and-compressed-files)
+lists the limits of previews.
 
 Previewing an archive never runs its contents. **Calculate Size**, **Find Duplicates…** and
 **Compare Locations…** measure only when you choose them.
@@ -344,18 +355,18 @@ Disk Utility ([Disks](../research/disks.md)).
 
 ## Finder tags
 
-On macOS, a folder view shows each item's Finder tags as dots: at the end of its name in List and
-Columns, before its size or kind in Grid. The tags are Finder's own. Viewer reads and writes the
-attribute Finder uses, so a tag set in either app shows in both.
+On macOS, each item shows its Finder tags as dots: at the end of its name in List, Columns and
+search results, before its size or kind in Grid. The tags are Finder's own. Viewer reads and writes
+the attribute Finder uses, so a tag set in either app shows in both.
 
-| Rule                | Value                                                                     |
-| ------------------- | ------------------------------------------------------------------------- |
-| Dots on an item     | Up to three, in the item's tag order. The tooltip names every tag.        |
-| Tag without a color | A ring                                                                    |
-| Where               | Folders on this Mac's disks, in List, Grid and Columns                    |
-| No dots             | Server volumes, Gallery, search results, collections and the Trash        |
-| A link              | Its own tags, not its target's                                            |
-| Read limits         | The first 200,000 items of a folder, 20,000 tagged items, 64 tags an item |
+| Rule                | Value                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| Dots on an item     | Up to three, in the item's tag order. The tooltip names every tag.                         |
+| Tag without a color | A ring                                                                                     |
+| Where               | Items on this Mac's disks, in List, Grid, Columns, Gallery, search results and collections |
+| No dots             | Server volumes, Map and the Trash                                                          |
+| A link              | Its own tags, not its target's                                                             |
+| Read limits         | The first 200,000 items of a folder, 20,000 tagged items, 64 tags an item                  |
 
 A file's right-click menu has one row of seven colors under its search field: Red, Orange, Yellow,
 Green, Blue, Purple and Gray, the tags Finder starts with. A color adds the tag of that name, in

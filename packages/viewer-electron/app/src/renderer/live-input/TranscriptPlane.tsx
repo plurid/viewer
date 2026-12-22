@@ -191,8 +191,8 @@ export default function TranscriptPlane({ pane }: { pane: TranscriptPane }) {
       <section className="transcript-plane" aria-label={tr('Live Transcript')}>
         <Empty
           icon="microphone"
-          title={tr('Live transcripts are off in this copy of Viewer')}
-          detail={tr('They are being tried out and are not turned on yet.')}
+          title={tr('This copy of Viewer has no live transcripts')}
+          detail={tr('They are in Viewer for macOS.')}
         />
       </section>
     );

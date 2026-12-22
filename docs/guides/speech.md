@@ -95,6 +95,17 @@ which only ever proposes a line for you to review. For example, ask for a branch
 missing details in the form it opens. See
 [Start a task from a branch](develop.md#start-a-task-from-a-branch).
 
+## Write down a talk as it is said
+
+1. Set up speech on your Mac, as above. A live transcript uses the local model only.
+2. Press **⌘K** and choose **Transcribe Live Audio…**. A **Live Transcript** plane opens.
+3. Choose **Start** and speak, or let the microphone hear the talk. Words appear a moment after they
+   are said, each line with its time. You can work elsewhere in Viewer or in another app meanwhile.
+4. Choose **Stop**. **Continue** goes on in the same transcript.
+5. Choose **Copy**, or **Save…** for a Markdown file. **⌘K** also saves it as SubRip or WebVTT.
+
+Viewer keeps no audio. Closing the plane ends the transcript, so save it first.
+
 ## Stop or recover
 
 - **Esc**, **Cancel Recording**, **Cancel** or closing the dialog or panel stops and discards the

@@ -1004,7 +1004,6 @@ describe('through ssh and the worker', () => {
   });
 
   it('moves a file to the Trash and puts it back, on a connection that is signed in', async () => {
-    vi.stubEnv('VIEWER_REMOTE', '1');
     const bin = await temporaryRoot('viewer-ssh-bin-');
     const remote = new RemoteConnections({
       dataPath: await temporaryRoot('viewer-connections-'),

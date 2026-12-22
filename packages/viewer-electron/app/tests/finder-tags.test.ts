@@ -2,7 +2,7 @@
  * Finder tags in folder views: how a stored tag is read, what an item's dots say, and what a
  * color in the file menu does to an item's tags. The tags stay Finder's own.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { symlink, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -17,9 +17,12 @@ import {
   tagsWith,
 } from '@/domain/files/information';
 import type { FileTag } from '@/domain/files/information';
+import type { SearchBatch } from '@/domain/contracts';
+import type { FolderTags } from '@/desktop/files/folder-tags';
+import { Search } from '@/desktop/search/search';
 import { FileInformationService } from '@/desktop/files/file-information';
 import { list } from '@/desktop/files/filesystem';
-import { createFolderTags } from '@/desktop/files/folder-tags';
+import { createFolderTags, itemTagger } from '@/desktop/files/folder-tags';
 import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const red: FileTag = { name: 'Red', color: 6 };
@@ -163,6 +166,48 @@ describe('the tags of a folder’s items', () => {
       throw new Error('This file service requires macOS.');
     });
     expect((await missing.read('/folder')).size).toBe(0);
+  });
+});
+
+describe('items found in many folders', () => {
+  const tags = {
+    read: vi.fn(async (folder: string) => new Map(folder === '/a' ? [['one.txt', [red]]] : [])),
+  };
+
+  it('get their own folder’s tags, reading each folder once', async () => {
+    const tagger = itemTagger(tags);
+    const items: { name: string; parent: string; tags?: FileTag[] }[] = [
+      { name: 'one.txt', parent: '/a' },
+      { name: 'two.txt', parent: '/a' },
+      { name: 'one.txt', parent: '/b' },
+    ];
+    await Promise.all(items.map(tagger));
+    expect(items.map((item) => item.tags)).toEqual([[red], undefined, undefined]);
+    expect(tags.read.mock.calls).toEqual([['/a'], ['/b']]);
+  });
+
+  it('show them in a search a person makes, and in none that asks for no tags', async () => {
+    const root = await temporaryRoot('viewer-tags-search-');
+    await mkdir(path.join(root, 'inner'));
+    await writeFile(path.join(root, 'inner', 'match.txt'), '');
+    const found = async (reader: FolderTags | null) => {
+      const batches: SearchBatch[] = [];
+      const search = new Search(
+        (batch) => batches.push(batch),
+        null,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        reader,
+      );
+      search.start({ id: 'tags', root, query: 'match', showHidden: false });
+      await vi.waitFor(() => expect(batches.at(-1)?.done).toBe(true));
+      await search.close();
+      return batches.flatMap((batch) => batch.entries).map((item) => item.tags);
+    };
+    expect(await found({ read: async () => new Map([['match.txt', [blue]]]) })).toEqual([[blue]]);
+    expect(await found(null)).toEqual([undefined]);
   });
 });
 

@@ -638,7 +638,7 @@ export interface Bootstrap {
   networkSharingAvailable?: boolean;
   /** This build connects to servers over SSH (ADR 0023): the direct download, for a person. */
   serversAvailable?: boolean;
-  /** Live transcripts are turned on in this run (`VIEWER_LIVE_INPUT=1`). */
+  /** This copy of Viewer can transcribe live audio. */
   liveInputAvailable?: boolean;
   /** This copy's version and build: Help opens what it does not hold at that release on the web. */
   release?: InstalledRelease;
@@ -665,6 +665,8 @@ export type OperationKind =
   | 'mkfile'
   | 'trash'
   | 'compress'
+  /** Files added to the archive `name` in `destination`, which goes to the Trash as it was. */
+  | 'archive-add'
   | 'extract'
   | 'convert'
   /** A disk image made from a folder, which is read and never changed. */
@@ -684,6 +686,10 @@ export const imageConversions = [
   'office-pdf',
 ] as const;
 export type ImageConversion = (typeof imageConversions)[number];
+export interface ArchiveLock {
+  state: 'open' | 'locked';
+  first: string;
+}
 export interface OperationRequest {
   kind: OperationKind;
   sources: string[];
@@ -726,6 +732,7 @@ export const rendererOperationKinds = [
   'mkfile',
   'trash',
   'compress',
+  'archive-add',
   'extract',
   'convert',
   'disk-image',
@@ -1147,7 +1154,8 @@ export interface ViewerAPI {
    * file whose name does not say its format. */
   resourceFormat(id: string, extension: string): Promise<Resource>;
   list(path: string): Promise<FolderListing>;
-  stat(path: string): Promise<FileEntry>;
+  /** One item; `tagged` reads its Finder tags too, for a list that shows them. */
+  stat(path: string, tagged?: boolean): Promise<FileEntry>;
   networkSharing(request: NetworkSharingRequest): Promise<NetworkSharingSnapshot>;
   fileInformation(path: string): Promise<FileInformation>;
   fileInformationUpdate(
@@ -1205,7 +1213,9 @@ export interface ViewerAPI {
   cancelSearch(id: string): Promise<void>;
   operate(request: RendererOperationRequest): Promise<string>;
   /** Whether an archive needs a password, or still does with this one. */
-  archiveLock(path: string, password?: string): Promise<'open' | 'locked'>;
+  /** Whether an archive needs a password, or this one opens it, and the file that opens it: the
+   * first part of a split archive for any of its parts. */
+  archiveLock(path: string, password?: string): Promise<ArchiveLock>;
   /** Saves a filled and marked copy beside a PDF, as an operation with Undo. */
   pdfFill(request: { path: string; version: SourceVersion; fill: PDFFill }): Promise<string>;
   jobs(): Promise<OperationJob[]>;

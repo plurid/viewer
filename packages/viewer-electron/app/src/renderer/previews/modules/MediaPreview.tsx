@@ -2,6 +2,7 @@ import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { SubtitleEditor } from '@/renderer/previews/media/SubtitleEditor';
 import { Transcript } from '@/renderer/previews/media/Transcript';
 import { useSubtitleDraft } from '@/renderer/previews/media/useSubtitleDraft';
+import { editableFormat, editableSubtitles } from '@/domain/previews/data/subtitle-edits';
 import type { SubtitleMaking } from '@/renderer/previews/media/useSubtitleDraft';
 import { baseName, parentPath } from '@/domain/workspaces/planes';
 import { PhotoCompanions } from '@/renderer/previews/images/PhotoCompanions';
@@ -202,6 +203,14 @@ function MediaPlayer(
   const { making } = context;
   const maker = making?.draft;
   const draft = making?.open ? maker : undefined;
+  const track = subtitles?.track;
+  const editable = useMemo(
+    () =>
+      track && !track.truncated && editableFormat(track.format)
+        ? { name: track.name, format: track.format, text: track.text }
+        : undefined,
+    [track],
+  );
   const showing = !draft && showText && !!transcript?.length;
   useSelectionReader(() => {
     const media = ref.current;
@@ -371,6 +380,27 @@ function MediaPlayer(
           run: () => maker?.start(),
         },
         {
+          id: 'media-edit-subtitles',
+          label: () => (editable?.format === 'lrc' ? tr('Edit Lyrics') : tr('Edit Subtitles')),
+          aliases: [
+            'correct subtitles',
+            'time lyrics',
+            'shift subtitles',
+            'subtitle timing',
+            'lrc',
+          ],
+          humanOnly: true,
+          available: !!maker && !draft && ready && !error && !!editable,
+          run: () => {
+            if (editable)
+              maker?.edit(
+                editable.name,
+                editable.format,
+                editableSubtitles(editable.text, editable.format),
+              );
+          },
+        },
+        {
           id: 'media-restart',
           label: 'Restart Playback',
           available: ready && !error,
@@ -379,7 +409,7 @@ function MediaPlayer(
           },
         },
       ],
-      [playing, ready, error, mark, transcript, showing, maker, draft],
+      [playing, ready, error, mark, transcript, showing, maker, draft, editable],
     ),
   );
   if (error)

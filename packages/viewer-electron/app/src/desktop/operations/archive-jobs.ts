@@ -4,18 +4,22 @@ import type { FileStats as Stats } from '@/desktop/files/stats';
 import { sameVersionItem } from '@/desktop/files/item-identity';
 import { constants } from 'node:fs';
 import type { FileHandle } from 'node:fs/promises';
-import { chmod, mkdir, open, readdir, statfs, utimes } from 'node:fs/promises';
+import { chmod, copyFile, mkdir, open, readdir, statfs, utimes } from 'node:fs/promises';
 import path from 'node:path';
 import { Zip, ZipDeflate, ZipPassThrough } from 'fflate';
-import { Archives, archiveFingerprint, refuseSplitArchive } from '@/desktop/previews/archives';
+import { Archives, archiveFingerprint, isSplitArchive } from '@/desktop/previews/archives';
 import { fileCoordination } from '@/desktop/files/file-coordination';
+import { keepMetadata } from '@/desktop/files/file-metadata';
 import { crc32 } from 'node:zlib';
 import type { ArchiveFormat } from '@/domain/operations/archives';
 import { archivePasswordProblem } from '@/domain/operations/archives';
 import { extractionRefusals } from '@/domain/files/archive-limits';
 import { formatBytes } from '@/domain/files/entries';
+import { compressedMember, streamCompression } from '@/domain/files/containers';
+import { splitPartName } from '@/domain/files/split-archives';
 import { archiveFile } from '@/domain/operations/extract';
-import type { PackedItem } from './seven-zip';
+import { archiveFiles } from './split-parts';
+import type { ArchiveFiles, PackedItem } from './seven-zip';
 import { ArchiveLockedError, SevenZip } from './seven-zip';
 
 export interface ArchiveWork {
@@ -135,8 +139,20 @@ export async function createArchive(
         ? 'ZIP creation is limited to 2 GB and 20,000 entries in this build of Viewer.'
         : 'This build of Viewer makes ZIP archives without a password only.',
     );
-  await fileCoordination.run(
-    sources.map((source) => ({ path: source, mode: 'read' as const })),
+  await packFiles(engine, sources, { entries, total }, target, work, { format, password });
+  await chmod(target, 0o644);
+}
+/** Has 7-Zip pack the sources into `target`, and refuses the result when a source changed. */
+async function packFiles(
+  engine: SevenZip,
+  sources: readonly string[],
+  { entries, total }: Awaited<ReturnType<typeof sourceEntries>>,
+  target: string,
+  work: ArchiveWork,
+  { format, password }: NewArchive,
+): Promise<void> {
+  await fileCoordination.readAll(
+    sources,
     async (signal) => {
       await engine.create(sources, target, {
         format,
@@ -158,7 +174,69 @@ export async function createArchive(
     },
     work.signal,
   );
-  await chmod(target, 0o644);
+}
+/** Item names that differ only in case or in how their accents are written. */
+function repeatedNames(items: readonly PackedItem[]): number {
+  const names = items.map(({ name }) => name.normalize('NFC').toLocaleLowerCase('en-US'));
+  return names.length - new Set(names).size;
+}
+/**
+ * The archive with the sources added, as a new file at `target`; the archive itself is only read.
+ * An item that has a source's name gives way to it, and every other item stays.
+ */
+export async function addToArchive(
+  sources: readonly string[],
+  archive: string,
+  target: string,
+  work: ArchiveWork,
+): Promise<void> {
+  const engine = work.engine ?? new SevenZip();
+  // the App Store build's helpers can't read the folders a person opened
+  if (!engine.available() || process.mas)
+    throw new Error('This build of Viewer can’t add files to an archive.');
+  const format = path.extname(archive).slice(1).toLowerCase();
+  if (format !== 'zip' && format !== '7z')
+    throw new Error('Files can be added to a ZIP or a 7-Zip archive.');
+  await work.access([archive]);
+  if (await isSplitArchive(archive))
+    throw new Error('Files can’t be added to a split archive. Nothing was changed.');
+  if (await engine.locked(archive, work.signal))
+    throw new Error(
+      'Files can’t be added to an archive protected by a password. Nothing was changed.',
+    );
+  const before = await archiveFingerprint(archive);
+  const held = await engine.list(archive, undefined, work.signal);
+  await requireSpace(path.dirname(target), (await lstat(archive)).size);
+  await fileCoordination.run(
+    [{ path: archive, mode: 'read' }],
+    () =>
+      copyFile(
+        fileCoordination.path(archive),
+        target,
+        constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE,
+      ),
+    work.signal,
+  );
+  await chmod(target, 0o600);
+  await packFiles(engine, sources, await sourceEntries(sources, work), target, work, { format });
+  const now = await engine.list(target, undefined, work.signal);
+  const names = new Set(now.map((item) => item.name));
+  const lost = held.find((item) => !names.has(item.name));
+  if (lost || repeatedNames(now) > repeatedNames(held))
+    throw new Error(
+      `The archive already has ${lost ? `“${path.basename(lost.name)}”` : 'one of these names'}, written with other capitals or accents. Nothing was changed.`,
+    );
+  if ((await archiveFingerprint(archive)) !== before)
+    throw new Error('The archive changed meanwhile. Nothing was added to it. Try again.');
+  const output = await open(target, 'r+');
+  try {
+    const written = new Date();
+    await keepMetadata(archive, output);
+    await output.utimes(written, written);
+    await output.sync();
+  } finally {
+    await output.close();
+  }
 }
 /** A ZIP by Viewer's own writer, on every system. */
 async function createZip(
@@ -335,15 +413,22 @@ async function extractCoordinated(
   password?: string,
 ): Promise<void> {
   await work.access([source]);
-  const before = await archiveFingerprint(source);
   const engine = work.engine ?? new SevenZip();
-  const files =
-    engine.available() && archiveFile(path.basename(source))
-      ? await extractPacked(engine, source, target, work, password)
-      : await extractOwn(source, target, work);
+  const name = path.basename(source);
+  const single = compressedMember(name);
+  const packed = engine.available() && (!!single || splitPartName(name) || archiveFile(name));
+  const archive = packed ? await archiveFiles(source, work.access) : { first: source };
+  const fingerprint = async () =>
+    (await Promise.all((archive.parts ?? [source]).map(archiveFingerprint))).join('\n');
+  const before = await fingerprint();
+  const files = !packed
+    ? await extractOwn(source, target, work)
+    : single
+      ? await extractSingle(engine, source, target, work)
+      : await extractPacked(engine, archive, target, work, password);
   // files from a downloaded archive are downloaded files: macOS checks them before they first open
   if (work.mark) for (const file of files) if (!work.mark(source, file)) break;
-  if ((await archiveFingerprint(source)) !== before)
+  if ((await fingerprint()) !== before)
     throw new Error('The archive changed during extraction. Retry with the current file.');
 }
 /** ZIP and TAR by Viewer's own readers, on every system. Returns the files written. */
@@ -390,12 +475,11 @@ async function extractOwn(source: string, target: string, work: ArchiveWork): Pr
  */
 async function extractPacked(
   engine: SevenZip,
-  source: string,
+  source: ArchiveFiles,
   target: string,
   work: ArchiveWork,
   password?: string,
 ): Promise<string[]> {
-  await refuseSplitArchive(source);
   const items = await engine.list(source, password, work.signal);
   if (!items.length) throw new Error('This archive is empty. Nothing was extracted.');
   if (items.length > entryLimit)
@@ -415,9 +499,50 @@ async function extractPacked(
     else outputs.set(index, file);
   }
   await engine.contents(source, password, work.signal, (stream) =>
-    writeContents(stream, items, outputs, (done) => work.progress(source, done, total)),
+    writeContents(stream, items, outputs, (done) => work.progress(source.first, done, total)),
   );
   return [...outputs.values()];
+}
+/** How much is written between two looks at the disk's free space, and what is left free. */
+const spaceCheck = 64 * 1024 * 1024;
+const spaceKept = 256 * 1024 * 1024;
+/**
+ * The one file a compressed file holds, `notes.txt` of `notes.txt.gz`. Its length is not known
+ * before it is read: the formats give it cut to 32 bits, or not at all.
+ */
+async function extractSingle(
+  engine: SevenZip,
+  source: string,
+  target: string,
+  work: ArchiveWork,
+): Promise<string[]> {
+  const format = streamCompression(path.basename(source));
+  if (!format) throw new Error('This is not one compressed file. Nothing was extracted.');
+  const packed = await lstat(source);
+  const output = await open(target, 'wx', 0o600);
+  let done = 0;
+  let checked = 0;
+  try {
+    await engine.single(source, format, work.signal, async (stream) => {
+      for await (const chunk of stream as AsyncIterable<Buffer>) {
+        await output.writeFile(chunk);
+        done += chunk.length;
+        if (done - checked >= spaceCheck) {
+          checked = done;
+          const space = await statfs(path.dirname(target));
+          if (space.blocks && space.bavail * space.bsize < spaceKept)
+            throw new Error('The disk is almost full. Nothing was extracted.');
+        }
+        work.progress(source, done, Math.max(done, packed.size));
+      }
+    });
+    await output.sync();
+  } finally {
+    await output.close();
+  }
+  // dated as the compressed file is, as gunzip does
+  await utimes(target, packed.mtime, packed.mtime);
+  return [target];
 }
 async function requireSpace(folder: string, bytes: number): Promise<void> {
   const space = await statfs(folder);

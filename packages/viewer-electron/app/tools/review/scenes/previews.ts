@@ -384,7 +384,7 @@ const archivePart: Scene = {
   title: 'One part of a split archive',
   mustBeTrue: [
     'The file is named as a part of a split archive, with its number.',
-    'One sentence says Viewer can’t open a split archive and what opens it.',
+    'One sentence says Extract Here puts the parts together, and the button for it comes first.',
     'No Show as button is offered.',
   ],
   setup: { folder: archiveSample.folder, view: 'list' },
@@ -394,7 +394,8 @@ const archivePart: Scene = {
     await openPreviewPlane(page, page.path(archiveSample.folder, archiveSample.part));
     await page.waitFor('.unknown-file-summary');
     await page.expectText('Part 2 of a split 7-Zip archive', 'What the file is');
-    await page.expectText('from its first part', 'What opens it');
+    await page.expectText('Extract Here puts the parts together', 'What opens it');
+    await page.expectText('Extract Here…', 'The way on');
     if (await page.shows('Show as')) throw new Error('A part of a split archive offers Show as.');
     await page.settle(600);
   },

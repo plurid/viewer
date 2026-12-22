@@ -39,6 +39,28 @@
   padding: var(--gap-inline) var(--gap-content);
   border-bottom: 1px solid var(--line);
 }
+/* one row where there is room; each of its forms stays whole when it wraps */
+.subtitle-adjust,
+.subtitle-adjust form,
+.subtitle-adjust label {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+}
+.subtitle-adjust {
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--gap-inline) var(--gap-content);
+  padding: var(--gap-inline) var(--gap-content);
+  border-bottom: 1px solid var(--line);
+}
+.subtitle-adjust input:not([type='checkbox']) {
+  width: 110px;
+}
+.subtitle-adjust input.subtitle-seconds {
+  width: 64px;
+  text-align: right;
+}
 .subtitle-lines {
   flex: 1;
   margin: 0;
@@ -61,7 +83,8 @@
   color: var(--muted);
   font-size: var(--text-label);
 }
-.subtitle-lines textarea {
+.subtitle-lines textarea,
+.subtitle-lines .subtitle-speaker {
   flex: 1;
   min-width: 0;
   padding: var(--gap-tight) var(--gap-small);
@@ -72,6 +95,12 @@
   resize: none;
   field-sizing: content;
 }
+.subtitle-lines .subtitle-speaker {
+  flex: 0 0 96px;
+  font-weight: 600;
+}
+.subtitle-lines .subtitle-speaker:not(:read-only):hover,
+.subtitle-lines .subtitle-speaker:not(:read-only):focus,
 .subtitle-lines textarea:not(:read-only):hover,
 .subtitle-lines textarea:not(:read-only):focus {
   border-color: var(--line);

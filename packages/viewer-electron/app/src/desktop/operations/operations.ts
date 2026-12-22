@@ -31,9 +31,10 @@ import type {
 import { absolute, exists, validName, entry } from '@/desktop/files/filesystem';
 import { sourceVersion, sameSourceVersion, type SourceVersion } from '@/domain/files/inspection';
 import { macFiles, type TrashReceipt, type ReceiptAccess } from '@/desktop/native/macos-files';
-import { createArchive, extractArchive } from './archive-jobs';
+import { addToArchive, createArchive, extractArchive } from './archive-jobs';
 import { ArchivePasswords } from './archive-passwords';
 import { archiveExtension } from '@/domain/operations/archives';
+import { addableArchive, extractedName } from '@/domain/operations/extract';
 import type { DiskImageMaker } from './disk-images';
 import { unavailableDiskImages } from './disk-images';
 import { diskImageExtension, diskImageVolumeName } from '@/domain/operations/disk-images';
@@ -246,6 +247,7 @@ const creatingKinds: readonly OperationKind[] = [
   'mkdir',
   'mkfile',
   'compress',
+  'archive-add',
   'extract',
   'convert',
   'disk-image',
@@ -802,9 +804,17 @@ export class Operations {
     if (request.name && ['copy', 'move', 'transfer'].includes(request.kind) && roots.length !== 1)
       throw new Error('A destination name requires a single source.');
     if (
-      ['copy', 'move', 'transfer', 'mkdir', 'mkfile', 'compress', 'extract', 'disk-image'].includes(
-        request.kind,
-      ) &&
+      [
+        'copy',
+        'move',
+        'transfer',
+        'mkdir',
+        'mkfile',
+        'compress',
+        'archive-add',
+        'extract',
+        'disk-image',
+      ].includes(request.kind) &&
       !request.destination
     )
       throw new Error('Choose a destination folder.');
@@ -832,6 +842,13 @@ export class Operations {
       const ending = archiveExtension(request.archiveFormat ?? 'zip');
       if (!request.name || !request.name.toLowerCase().endsWith(ending))
         throw new Error(`Enter an archive name that ends in ${ending}.`);
+    }
+    if (request.kind === 'archive-add') {
+      // the archive as it was goes to the Trash, which only a person decides
+      if (actor === 'agent' || agentOperation())
+        throw new Error('Only a person can add files to an archive.');
+      if (!request.name || !addableArchive(request.name))
+        throw new Error('Files can be added to a ZIP or a 7-Zip archive.');
     }
     if (request.passwordTicket !== undefined) {
       if (actor === 'agent' || agentOperation())
@@ -1992,6 +2009,11 @@ export class Operations {
       if (error.code === 'ENOENT') return null;
       throw error;
     });
+    if (task.request.kind === 'archive-add') {
+      // what it is for: the archive with the files in it takes the place of the one without
+      if (!existing?.isFile()) throw new Error('The archive is no longer there.');
+      return { path: destination, replaces: pinReplacement(existing) };
+    }
     if (!existing) return { path: destination };
     if (task.request.imageBytes !== undefined) return { path: await numberedName(destination) };
     if (task.request.transform) return { path: await keepBothName(destination) };
@@ -2041,8 +2063,9 @@ export class Operations {
     if (decision === 'keep-both') {
       const folder =
         directory ??
-        (['mkdir', 'extract'].includes(task.request.kind) ||
-          (!!source && (await lstat(source)).isDirectory()));
+        (task.request.kind === 'mkdir' ||
+          (task.request.kind === 'extract' && extractedName(path.basename(source)).folder) ||
+          (task.request.kind !== 'extract' && !!source && (await lstat(source)).isDirectory()));
       return { path: await keepBothName(destination, folder) };
     }
     if (agent) throw new Error('Agents need a separate Trash review before replacing an item.');
@@ -2832,6 +2855,7 @@ export class Operations {
       case 'alias':
         return this.createAlias(task, source, destination, replaced);
       case 'compress':
+      case 'archive-add':
       case 'extract':
         return this.buildArchive(task, source, destination, replaced);
       case 'disk-image':
@@ -2918,7 +2942,11 @@ export class Operations {
     const { job, request } = task;
     // 7-Zip gives a name without an ending one of its own
     const extension =
-      request.kind === 'compress' ? archiveExtension(request.archiveFormat ?? 'zip') : undefined;
+      request.kind === 'compress'
+        ? archiveExtension(request.archiveFormat ?? 'zip')
+        : request.kind === 'archive-add'
+          ? path.extname(destination).toLowerCase()
+          : undefined;
     const staged = { prefix: '.viewer-archive-', extension, replaced };
     return this.withStage(task, source, destination, staged, async (staging) => {
       const work = {
@@ -2949,6 +2977,8 @@ export class Operations {
           format: request.archiveFormat ?? 'zip',
           password,
         });
+      else if (request.kind === 'archive-add')
+        await addToArchive(request.sources, destination, staging, work);
       else await extractArchive(source, staging, work, password);
       job.detail = undefined;
       return {};

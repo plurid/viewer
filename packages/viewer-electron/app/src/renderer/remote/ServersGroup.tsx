@@ -4,7 +4,7 @@ import type { MouseEvent } from 'react';
 import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
 import { remoteScheme } from '@/domain/remote/location';
 import type { RemoteConnectionState } from '@/domain/remote/status';
-import { report, useViewer } from '@/renderer/state/store';
+import { activeWorkspace, getState, report, useViewer } from '@/renderer/state/store';
 import { Icon } from '@/renderer/ui/Icon';
 import { IconButton } from '@/renderer/ui/primitives';
 import { useWorkspace } from '@/renderer/workspace/context';
@@ -18,6 +18,15 @@ import {
   useServers,
 } from './servers';
 import './servers-group.css';
+
+/** Counts clicks on servers, so one that waited for its connection knows whether another came after. */
+let clicks = 0;
+
+/** What a plane shows: its folder, or the plane itself when it shows none. */
+function shownIn(paneID: string): string | undefined {
+  const pane = activeWorkspace().panes.find((item) => item.id === paneID);
+  return pane?.type === 'folder' ? pane.path : pane?.id;
+}
 
 /** A server's state in a word, for the row's tooltip and for a screen reader. */
 export const serverStateLabels: Record<RemoteConnectionState, string> = {
@@ -67,6 +76,9 @@ export function ServersGroup({
     return null;
   }
   const open = async (snapshot: RemoteConnectionSnapshot) => {
+    const click = ++clicks;
+    const target = paneID ?? getState().activePane;
+    const before = shownIn(target);
     let latest = snapshot;
     if (!serverUsable(snapshot.state) && !serverConnecting(snapshot.state)) {
       // a refused sign-in is the plane's to explain, with the way to try again
@@ -76,6 +88,10 @@ export function ServersGroup({
       latest =
         reply?.connections.find((item) => item.connection.id === snapshot.connection.id) ??
         snapshot;
+      // connecting can take seconds: a plane that was taken elsewhere meanwhile stays there
+      if (click !== clicks || shownIn(target) !== before) {
+        return;
+      }
     }
     await openServerFolder(serverStart(latest), workspace, paneID);
   };
