@@ -19,8 +19,8 @@ distribution package.
 
 Automated runs keep what the tests make: CI, `pnpm direct:release` and `pnpm review` set
 `VIEWER_TEST_PRESERVE=1` and `VIEWER_TEST_NO_REMOVAL=1`. An agent sets both on every `pnpm test`.
-Without them each test moves its folders to the Trash, which an agent may not do unasked
-([AGENTS.md](../../AGENTS.md)).
+They keep Viewer and the tests from removing anything while a run is going. What happens to a run's
+folders afterwards is under [Test folders](#test-folders).
 
 Use the [desktop task protocol](usability.md) to qualify complete flows with people. Keep automated
 evidence and observed human sessions separate.
@@ -66,17 +66,21 @@ NetFS. `vitest.config.ts` leaves that file out unless `VIEWER_TEST_WEBDAV=1` is 
 does not count it as skipped; run it by itself with that variable, and the volume shows in Finder
 while it runs.
 
-## Kept test folders
+## Test folders
 
-Both `pnpm test` and `pnpm test:full` keep generated fixtures and block test removals. Tools keep
-their folders by default. Each run records the paths and times in
-`$TMPDIR/viewer-kept-test-folders.log`. See [AGENTS.md](../../AGENTS.md).
+Tests work in temporary folders of their own, and a run removes them when it is over. The rule and
+its limits are in [AGENTS.md](../../AGENTS.md); `tools/test-cleanup.ts` carries it out.
 
-- A `pnpm test` run makes its folders inside one run folder, `$TMPDIR/viewer-run-<random>`, and
-  lists only that folder. A full run keeps about 900 folders and 200 MB there; move the run folder
-  to the Trash when you no longer need it.
-- Native scenarios and tools such as `tests/native/*.ts`, `tools/office-engine-smoke.ts` and
-  `tools/docs/capture.ts` list their own folders.
+- `pnpm test`, `pnpm test:full`, `pnpm test:desktop`, `pnpm test:browser`, `pnpm review`, `pnpm try`
+  and `tests/native/server-checks.ts` delete their folders when they pass. When one fails, or
+  `pnpm review` finds a problem, it names the folders it kept. A later run deletes them after three
+  days.
+- The other scripts in `tests/` keep their folders for three days, since some leave pictures there.
+- Scripts whose results are in the folder, such as `tests/native/live-model.ts`, and the tools in
+  `tools/` for films, benchmarks and documentation keep theirs. They list them in
+  `$TMPDIR/viewer-kept-test-folders.log`; move them to the Trash when you no longer need them.
+- Set `VIEWER_TEST_KEEP=1` to keep a run's folders.
+- A folder that was replaced, is in use or has a disk mounted inside stays, and the run says why.
 - Release and acceptance tools copy the app with `tools/clone.ts`, an APFS clone that shares the
   original's disk blocks: a kept copy of the 900 MB app takes a few megabytes. DMG and zip archives
   are new data and take their full size.

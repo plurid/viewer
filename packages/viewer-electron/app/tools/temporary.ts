@@ -1,11 +1,12 @@
 import { fileStats } from '@/desktop/files/stats';
 import { itemIdentity } from '@/domain/files/item-identity';
+import { recordFolder, startTestRun } from './test-cleanup';
 /**
- * Temporary test and tool folders follow AGENTS.md: they are never permanently
- * deleted. Cleanup moves a folder this process created to the user Trash after
- * identity and location checks; any doubt keeps the folder and reports it.
- * Keep generated folders by default. Register them in `keptManifest` on
- * creation so even a failed run leaves an inventory for the owner.
+ * Temporary test and tool folders follow AGENTS.md. Nothing here deletes: `trashTemporary` moves
+ * a folder this process created to the user Trash after identity and location checks; any doubt
+ * keeps the folder and reports it. Folders are kept by default, each listed in `keptManifest` on
+ * creation, so even a failed run leaves an inventory for the owner. A test run's folders are also
+ * recorded for `test-cleanup.ts`, which removes them once the run is over.
  *
  * A test run makes its folders inside one run folder (`VIEWER_TEST_RUN_ROOT`, made by
  * tests/support/run-root.ts): a kept run is one path to review, not hundreds.
@@ -22,6 +23,7 @@ import {
 } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Synchronous node:fs keeps these checks independent of tests that mock node:fs/promises.
 export const keptManifest = path.join(os.tmpdir(), 'viewer-kept-test-folders.log');
@@ -79,10 +81,20 @@ function gone(file: string): boolean {
     return missing(error);
   }
 }
-function keep(file: string, reason: string): void {
+const testFolder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../tests');
+/** Records a new folder for cleanup; a script in tests/ that started no run is a run of its own. */
+function record(folder: string): boolean {
+  const script = process.argv[1];
+  if (!process.env.VIEWER_TEST_RUN && script?.startsWith(testFolder + path.sep)) startTestRun();
+  return recordFolder(folder);
+}
+function keep(file: string, reason: string, recorded = false): void {
   // a run's own folder is listed once, when the run starts
   if (reason === 'preserved fixture' && inRun(file)) return;
-  console.warn(`Kept ${file} (${reason}). Move it to Trash yourself when it is no longer needed.`);
+  if (!recorded)
+    console.warn(
+      `Kept ${file} (${reason}). Move it to Trash yourself when it is no longer needed.`,
+    );
   try {
     appendFileSync(keptManifest, `${new Date().toISOString()}\t${file}\t${reason}\n`);
   } catch {
@@ -111,8 +123,8 @@ export async function temporaryRoot(
   const info = lstatSync(root);
   owned.set(canonical(root), itemIdentity(info));
   // Register retained roots immediately so early failures remain discoverable.
-
-  if (preserve()) keep(root, 'preserved fixture');
+  const recorded = record(root);
+  if (preserve()) keep(root, 'preserved fixture', recorded);
   return root;
 }
 
@@ -124,7 +136,8 @@ export async function ownedDirectory(directory: string): Promise<string> {
   mkdirSync(directory);
   const info = lstatSync(directory);
   owned.set(canonical(directory), itemIdentity(info));
-  if (preserve()) keep(directory, 'preserved fixture');
+  const recorded = record(directory);
+  if (preserve()) keep(directory, 'preserved fixture', recorded);
   return directory;
 }
 

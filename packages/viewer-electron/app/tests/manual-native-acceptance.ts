@@ -65,6 +65,8 @@ const source = path.join(
   'Library/Mobile Documents/com~apple~CloudDocs',
   'Viewer-QA-' + id,
 );
+// its results are in the folder
+process.env.VIEWER_TEST_KEEP = '1';
 const local = await temporaryRoot('viewer-native-acceptance-', '/private/tmp');
 const destination = path.join(local, 'Destination'),
   outside = path.join(local, 'Outside');

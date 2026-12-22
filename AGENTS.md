@@ -13,7 +13,8 @@ not expand a reviewed selection or recursively remove an unreviewed parent.
 
 This applies to coding agents as well as Viewer agents. Preserve generated test folders and build
 artifacts until their removal has been approved; do not run cleanup routines that permanently delete
-them. Do not rewrite or delete user changes while doing unrelated work.
+them, apart from the standing exceptions below. Do not rewrite or delete user changes while doing
+unrelated work.
 
 Standing exception (approved 2026-10-23): `pnpm package` and `pnpm make` first run
 `tools/trash-previous-build.ts`, which moves the previous build output, exactly
@@ -40,6 +41,16 @@ session, the same device and inode it had when Viewer created it (`unlinkCacheCo
 A copy is unlinked when its preview's copying ends unfinished, when a newer copy of the same file
 replaces it, when it is evicted to make room, at Disconnect of its server and at Quit; at its next
 start Viewer unlinks the copies a session that ended abruptly left, and nothing else there.
+
+Standing exception (approved 2026-12-22): a test run permanently deletes the temporary folders it
+made itself, through `tools/test-cleanup.ts` and nothing else. A run that passed deletes its own;
+one that failed keeps them, and a later run deletes them after three days. Each folder is recorded
+as it is made, and is deleted only while it is directly in the system's temporary folder, named as a
+test folder, a real folder and not a link, the user's, the same device, inode and creation time as
+recorded, not named in a running program's arguments and without another disk mounted inside. Links
+are removed, never followed. Anything in doubt stays and is named. Folders no run recorded, build
+output and tools' results are never touched, `VIEWER_TEST_KEEP=1` keeps a run's folders, and none of
+this is part of Viewer: the app and its agents keep to the Trash.
 
 Viewer must enforce agent removal approval in the desktop service. Editable JSONC, imported
 configuration, custom-action aliases and saved terminal/execution grants must not bypass it. Agent

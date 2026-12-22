@@ -33,6 +33,8 @@ assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');
 assert.equal(process.env.VIEWER_TEST_NO_REMOVAL, '1');
 assert.ok(process.env.VIEWER_TEST_BINARY);
 const binary = path.resolve(process.env.VIEWER_TEST_BINARY);
+// its results are in the folder
+process.env.VIEWER_TEST_KEEP = '1';
 const root = await realpath(await temporaryRoot('viewer-native-hosted-task-'));
 const profile = path.join(root, 'Profile'),
   repo = path.join(root, 'Project');

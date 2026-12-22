@@ -15,6 +15,7 @@ import type { FakeSSHFixture } from '@tests/support/remote-transport';
 import { answersByAddress, fakeWebDAVHelper } from '@tests/support/fake-webdav-mount';
 import { screenshot } from '@tools/docs/record';
 import { temporaryRoot } from '@tools/temporary';
+import { finishTestRun, startTestRun } from '@tools/test-cleanup';
 import { applyAllowances } from './allowlist';
 import { acceptRun, compareWithBaseline, hasAcceptedCaptures } from './baseline';
 import { checkSelectors, runChecks } from './checks';
@@ -408,7 +409,7 @@ async function main(): Promise<void> {
   }
   if (options.acceptRun) return acceptExisting(options.acceptRun);
   assert.equal(process.platform, 'darwin', 'Review runs drive the macOS app.');
-  // the run's samples and profiles are kept for the owner to review and move to the Trash
+  // the app moves nothing to the Trash; the samples and profiles go once the run is over
   process.env.VIEWER_TEST_PRESERVE = '1';
   process.env.VIEWER_TEST_NO_REMOVAL = '1';
   const binary = options.binary;
@@ -422,6 +423,7 @@ async function main(): Promise<void> {
   await mkdir(runFolder);
   // In /tmp, like the documentation captures: Columns lists every folder above the sample home,
   // and above /tmp there are only system folders.
+  const cleanup = startTestRun();
   const root = await realpath(await temporaryRoot('viewer-review-', '/tmp'));
   const home = path.join(root, 'Home');
   await createSamples(home, appRoot);
@@ -541,9 +543,10 @@ async function main(): Promise<void> {
   console.log(
     `Review sheet: ${path.join(runFolder, 'index.html')}\n` +
       `${results.scenes.length} scenes, ${problems} open problems, ` +
-      `${Math.round(results.milliseconds / 1000)} s. Samples and profiles kept in ${root}.`,
+      `${Math.round(results.milliseconds / 1000)} s.`,
   );
   if (results.stopped) process.exitCode = 1;
+  await finishTestRun(cleanup, !results.stopped && !problems);
 }
 
 await main();

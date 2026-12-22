@@ -19,6 +19,7 @@ import { uiPreferencesVersion } from '@/domain/preferences/ui';
 import { reactCommitProbe } from './react-commits';
 import type { OperationJob, RendererOperationRequest, SavedState } from '@/domain/contracts';
 import { trashTemporary } from '@tools/temporary';
+import { finishTestRun, startTestRun } from '@tools/test-cleanup';
 import { prepareOwnedApplication } from './native/runtime/owned-application';
 import { restoreClipboard } from './native/runtime/clipboard';
 import {
@@ -128,6 +129,7 @@ const execNative = promisify(execFile);
 const binary =
   process.env.VIEWER_TEST_BINARY ||
   path.join(appRoot, `out/Viewer-darwin-${process.arch}/Viewer.app/Contents/MacOS/Viewer`);
+const cleanup = startTestRun();
 const fixture = await createScenarioFixtures({
   scenario,
   stepFile: process.env.VIEWER_TEST_STEP_FILE,
@@ -7741,6 +7743,6 @@ try {
   settingsSocket?.close();
   socket?.close();
   await launched.stop();
-  console.log('Native fixtures preserved:', fixture.root);
   console.log('Native evidence preserved:', owned.evidenceDirectory);
+  await finishTestRun(cleanup, !process.exitCode);
 }

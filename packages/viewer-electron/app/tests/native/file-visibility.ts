@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chmod, mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -19,6 +20,12 @@ assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');
 assert.equal(process.env.VIEWER_TEST_NO_REMOVAL, '1');
 assert.equal(process.platform, 'darwin');
 const root = await temporaryRoot('viewer-native-visibility-');
+// Some samples deny even their owner a look or their removal, which would leave the folder for good.
+process.once('exit', () => {
+  for (const name of ['Unreadable ACL', 'Mode denied by ACL'])
+    if (existsSync(root) && readdirSync(root).includes(name))
+      execFileSync('/bin/chmod', ['-N', path.join(root, name)]);
+});
 const app = fileURLToPath(new URL('../..', import.meta.url));
 const helper = path.join(root, 'viewer-macos-files.node');
 const headers = path.resolve(path.dirname(process.execPath), '../include/node');

@@ -25,6 +25,8 @@ const selectedSamples = samples.filter(
   (sample) => !process.argv[2] || sample.name === process.argv[2],
 );
 assert.ok(selectedSamples.length, 'The requested publication is in the pinned reader corpus.');
+// its results are in the folder
+process.env.VIEWER_TEST_KEEP = '1';
 const root = await temporaryRoot('viewer-public-readers-');
 const files = path.join(root, 'Files');
 await mkdir(files);

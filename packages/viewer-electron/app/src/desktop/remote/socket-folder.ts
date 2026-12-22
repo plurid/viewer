@@ -1,7 +1,7 @@
 import { chmod, mkdtemp } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { removeEmptyDirectory } from '@/desktop/operations/removal';
+import { removeSocketDirectory } from '@/desktop/operations/removal';
 
 /**
  * A private 0700 folder for Unix sockets. macOS allows 104 bytes for a socket path, which a long
@@ -31,12 +31,9 @@ export async function privateSocketFolder(
 }
 
 /**
- * The folder once its sockets are gone: only when empty, as the agent broker's. Preserved test
- * runs keep it for review; a socket still closing keeps it too.
+ * The folder once its sockets are gone: only when empty, as the agent broker's. A socket still
+ * closing keeps it.
  */
 export async function removeSocketFolder(folder: string): Promise<void> {
-  if (process.env.VIEWER_TEST_PRESERVE === '1' || process.env.VIEWER_TEST_NO_REMOVAL === '1') {
-    return;
-  }
-  await removeEmptyDirectory(folder).catch(() => {});
+  await removeSocketDirectory(folder).catch(() => {});
 }

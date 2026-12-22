@@ -1,6 +1,7 @@
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
-// AGENTS.md: nothing is permanently deleted outside the reviewed removal module.
+// AGENTS.md: nothing is permanently deleted outside the app's reviewed removal module and the
+// test runs' cleanup of the folders they made.
 const removalMessage =
   'Permanent removal is limited to src/desktop/operations/removal.ts. Use the native Trash, a named function there, or tools/temporary.ts in tests and tools.';
 const removalCalls = ['rm', 'rmSync', 'rmdir', 'rmdirSync', 'unlink', 'unlinkSync'].join('|');
@@ -161,6 +162,10 @@ export default tseslint.config(
   {
     files: ['tools/bundle-version.ts', 'tools/document-types.ts', 'tools/native-build/headers.ts'],
     rules: { 'no-restricted-syntax': ['error', importType, ...removal, pageCode] },
+  },
+  {
+    files: ['tools/test-cleanup.ts'],
+    rules: { 'no-restricted-syntax': ['error', importType, parentImport] },
   },
   {
     files: ['src/desktop/operations/removal.ts'],

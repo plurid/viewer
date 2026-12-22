@@ -31,6 +31,8 @@ const manifest = external
   : undefined;
 const plan: PreviewTrial[] = manifest?.tasks ?? viewingTasks;
 scorePreviews(plan, []);
+// its results are in the folder
+process.env.VIEWER_TEST_KEEP = '1';
 const root = await temporaryRoot('viewer-preview-benchmark-'),
   files = path.join(root, 'Files'),
   profile = path.join(root, 'Profile');

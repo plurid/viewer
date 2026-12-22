@@ -27,7 +27,7 @@ const removals = [
   /\bfs\.(?:promises\.)?(?:unlink|rm|rmdir)\b/,
   /\bunlink\b\s*[,}]/,
   // the removal module's own functions, other than the cache's
-  /\b(?:removePrivateFile|removePrivateData|removeEmptyDirectory|unlinkVerified|discardOwnTemporaryFile)\b/,
+  /\b(?:removePrivateFile|removePrivateData|removeEmptyDirectory|removeSocketDirectory|unlinkVerified|discardOwnTemporaryFile)\b/,
 ];
 
 async function sources(folder: string): Promise<string[]> {
@@ -56,10 +56,10 @@ describe('removal in the server code', () => {
     for (const file of files) {
       let text = await readFile(path.join(app, file), 'utf8');
       // the one removal that was there before the cache: a connection's empty socket folder,
-      // through the removal module (`removeEmptyDirectory`, which refuses a folder with anything in it)
+      // through the removal module (`removeSocketDirectory`, which refuses a folder with anything in it)
       if (file === 'src/desktop/remote/socket-folder.ts') {
-        expect(text.match(/\bremoveEmptyDirectory\b/g)).toHaveLength(2);
-        text = text.replace(/\bremoveEmptyDirectory\b/g, '');
+        expect(text.match(/\bremoveSocketDirectory\b/g)).toHaveLength(2);
+        text = text.replace(/\bremoveSocketDirectory\b/g, '');
       }
       // a search of a folder's subfolders is `recursive: true` as well: the request's own word
       if (file === 'src/renderer/remote/ServerFolder.tsx') {

@@ -62,7 +62,7 @@ import { isEmptyAgentOrigin } from '@/domain/agents/origin';
 import { serviceToolNames } from './service-catalog';
 import type { AgentServiceTools, AgentServiceContext } from './service-tools';
 import type { WorkflowRun } from '@/domain/automation/workflows';
-import { discardOwnTemporaryFile, removeEmptyDirectory } from '@/desktop/operations/removal';
+import { discardOwnTemporaryFile, removeSocketDirectory } from '@/desktop/operations/removal';
 import { nativeTestRemovalsBlocked } from '@/desktop/native/test-removal-policy';
 import { agentTools } from './agent-tools';
 import { isToolIn, parseToolInput, toolCapability, writeTerminalInput } from './tool-catalog';
@@ -1631,11 +1631,11 @@ export class AgentBroker {
     const directory = this.socketDirectory;
     if (!directory) return;
     this.socketDirectory = undefined;
-    // Closing the listener still revokes access. Generated acceptance directories are retained
-    // until their exact paths have been reviewed for removal under the repository's policy.
-    if (process.env.VIEWER_TEST_PRESERVE === '1' || nativeTestRemovalsBlocked()) return;
-    await discardOwnTemporaryFile(path.join(directory, 'v.sock'));
-    await removeEmptyDirectory(directory).catch(() => {});
+    // Closing the listener revokes access and takes the socket with it. A preserved test run keeps
+    // a file that is still there, and with it the folder, which only ever goes empty.
+    if (process.env.VIEWER_TEST_PRESERVE !== '1' && !nativeTestRemovalsBlocked())
+      await discardOwnTemporaryFile(path.join(directory, 'v.sock'));
+    await removeSocketDirectory(directory).catch(() => {});
   }
   /** Stops the transport: `quit` as Viewer quits, `off` when agent access is turned off. */
   close(end: AgentConnectionEnd = 'quit'): Promise<void> {

@@ -15,6 +15,8 @@ import { officeFixture } from './office-fixtures';
 import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 operatorSession('native-agent-clients');
+// its results are in the folder
+process.env.VIEWER_TEST_KEEP = '1';
 const root = await temporaryRoot('viewer-native-clients-');
 const profile = path.join(root, 'Profile'),
   shared = path.join(root, 'Shared'),

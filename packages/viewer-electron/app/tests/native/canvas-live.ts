@@ -27,6 +27,8 @@ const source = process.argv[2];
 assert.ok(source, 'Pass the retained live evaluation folder.');
 const filming = process.argv.includes('--record');
 const appRoot = fileURLToPath(new URL('../..', import.meta.url));
+// its results are in the folder
+process.env.VIEWER_TEST_KEEP = '1';
 const root = await realpath(await temporaryRoot('viewer-live-canvas-rehearsal-'));
 const profile = path.join(root, 'Profile');
 await mkdir(profile);

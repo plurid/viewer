@@ -1,8 +1,9 @@
 import { lstat } from '@/desktop/files/stats';
-import { itemIdentity, nativeItemIdentity } from '@/domain/files/item-identity';
+import type { FileStats } from '@/desktop/files/stats';
+import { itemIdentity, nativeItemIdentity, sameDevice } from '@/domain/files/item-identity';
 import type { MomentIdentity } from '@/domain/files/item-identity';
 import { agentOperation, requirePersonForRemoval } from './actor';
-import { lstat as itemStat, readdir, rm, rmdir, unlink } from 'node:fs/promises';
+import { lstat as itemStat, readdir, realpath, rm, rmdir, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import type {
   NativeRenameContainer,
@@ -12,6 +13,7 @@ import type {
 } from '@/desktop/native/macos-files';
 import { errorMessage } from '@/domain/errors';
 import { isCopyName } from '@/domain/remote/copies';
+import { containsPath } from '@/desktop/files/containment';
 
 type ReservationTrash = (file: string) => Promise<TrashReceipt>;
 
@@ -147,15 +149,58 @@ export async function unlinkVerified(file: string): Promise<void> {
 function assertPrivateData(privateRoot: string, entry: string): void {
   const relative = path.relative(path.resolve(privateRoot), path.resolve(entry));
   if (!relative || relative.startsWith('..') || path.isAbsolute(relative))
-    throw new Error('Only private application data can be removed without the Trash.');
+    throw new Error(outsidePrivateData);
+}
+const outsidePrivateData = 'Only private application data can be removed without the Trash.';
+
+/** Whether `entry` is really there: a link among its parent folders could lead out. */
+async function privateParent(privateRoot: string, entry: string): Promise<boolean> {
+  try {
+    const [root, parent] = await Promise.all([
+      realpath(privateRoot),
+      realpath(path.dirname(entry)),
+    ]);
+    if (!containsPath(root, parent)) throw new Error(outsidePrivateData);
+    return true;
+  } catch (error) {
+    ignoreMissing(error as NodeJS.ErrnoException);
+    return false;
+  }
+}
+
+/** Refuses a folder with another disk mounted anywhere inside it. */
+async function assertOneDisk(folder: string, root: FileStats): Promise<void> {
+  for (const item of await readdir(folder, { withFileTypes: true })) {
+    if (!item.isDirectory()) continue;
+    const inside = path.join(folder, item.name);
+    if (!sameDevice(await lstat(inside), root))
+      throw new Error('Another disk is mounted in Viewer’s private data. It was left alone.');
+    await assertOneDisk(inside, root);
+  }
 }
 
 /** An entry inside the application's private data directory, such as a removed
- * checkpoint copy or workflow receipt. Paths outside that directory are refused. */
+ * checkpoint copy or workflow receipt. Paths outside that directory are refused, also when a
+ * linked folder leads there; a link itself is removed, never what it points to. */
 export async function removePrivateData(privateRoot: string, entry: string): Promise<void> {
   assertPrivateData(privateRoot, entry);
   assertDirectRemovalAllowed(entry);
+  if (!(await privateParent(privateRoot, entry))) return;
+  const info = await lstat(entry).catch(ignoreMissing);
+  if (!info) return;
+  if (!info.isDirectory()) {
+    await unlink(entry).catch(ignoreMissing);
+    return;
+  }
+  await assertOneDisk(entry, info);
   await rm(entry, { recursive: true, force: true });
+}
+
+/** The folder Viewer made for one of its sockets. It can only go empty, so a preserved test run
+ * lets it go too: there is nothing in it to preserve. */
+export async function removeSocketDirectory(directory: string): Promise<void> {
+  requirePersonForRemoval();
+  await rmdir(directory);
 }
 
 /** One file inside the application's private data directory, such as a terminal
@@ -163,7 +208,7 @@ export async function removePrivateData(privateRoot: string, entry: string): Pro
 export async function removePrivateFile(privateRoot: string, file: string): Promise<void> {
   assertPrivateData(privateRoot, file);
   assertDirectRemovalAllowed(file);
-  await unlink(file);
+  if (await privateParent(privateRoot, file)) await unlink(file);
 }
 
 /** Why a copy of a server file was left where it is. */

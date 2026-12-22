@@ -394,15 +394,13 @@ try {
       const connection = JSON.parse(
         await readFile(path.join(profile, 'agent-connection-v1.json'), 'utf8'),
       ) as { socket: string };
-      const retainedSocketDirectory = path.dirname(connection.socket);
-      assert.ok(
-        (await lstat(retainedSocketDirectory)).isDirectory(),
-        'The generated socket directory is retained.',
+      const socketDirectory = path.dirname(connection.socket);
+      await assert.rejects(
+        lstat(socketDirectory),
+        { code: 'ENOENT' },
+        'The empty socket directory goes with its socket.',
       );
-      await passed('disabled-broker-and-retained-fixture', {
-        enabled: false,
-        retainedSocketDirectory,
-      });
+      await passed('disabled-broker', { enabled: false, socketDirectory });
 
       await patchRequested(true, [allowed]);
       assert.equal((await access()).enabled, false);

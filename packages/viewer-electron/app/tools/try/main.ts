@@ -31,6 +31,7 @@ import { reviewAreas } from '@tools/review/scenes';
 import type { SceneSetup, Variant } from '@tools/review/types';
 import { variant } from '@tools/review/variants';
 import { temporaryRoot } from '@tools/temporary';
+import { finishTestRun, startTestRun } from '@tools/test-cleanup';
 import { findTrial } from './find';
 import { fillHome } from './home';
 import type { Trial } from './find';
@@ -44,6 +45,8 @@ const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.
 const documents = path.resolve(appRoot, '../../../docs');
 const scenes = reviewAreas.flatMap((area) => area.scenes);
 const say = (text = '') => console.log(text);
+/** Set by a check marked as failed, or a try that stopped: its folder is kept for a look. */
+let failed = false;
 
 interface Options {
   words: string[];
@@ -387,6 +390,7 @@ async function askResults(
           say('The server answers again.');
         } else if (answer === 'p' || /^f(\s|$)/.test(answer)) {
           const note = answer.slice(1).trim();
+          if (answer !== 'p') failed = true;
           await recordResult(appRoot, {
             item,
             result: answer === 'p' ? 'pass' : 'fail',
@@ -476,6 +480,7 @@ async function open(
     scene?.variants?.[0] ??
     variant(options.narrow ? 'narrow' : 'wide', options.light ? 'light' : 'dark');
   // in /tmp, as the review's: Columns lists every folder above the sample home
+  const cleanup = startTestRun();
   const root = await realpath(await temporaryRoot('viewer-try-', '/tmp'));
   const home = path.join(root, 'Home');
   const wanted = trial.kind === 'situation' ? trial.checks : [];
@@ -511,7 +516,8 @@ async function open(
         });
       }
       await startingServer?.then((server) => server.stop()).catch(() => undefined);
-      say('Kept in ' + root);
+      // a hidden try's pictures are in there, to be looked at
+      await finishTestRun(cleanup, !options.hidden && !failed && !process.exitCode);
     })());
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
     process.on(signal, () => void end().finally(() => process.exit(130)));
@@ -621,6 +627,7 @@ async function open(
         if (!verdict) return;
         say(`${verdict.result === 'pass' ? 'Pass' : 'Fail'}: ${verdict.detail}`);
         // a passed first drag is not yet the check when more of it is left
+        if (verdict.result === 'fail') failed = true;
         if (verdict.result === 'fail' || !situation.thenDo) {
           await record(verdict.result, verdict.detail);
           left = [];
@@ -650,7 +657,10 @@ async function open(
     }
   } catch (error) {
     // an interrupted try fails wherever it was
-    if (!ending) throw error;
+    if (!ending) {
+      failed = true;
+      throw error;
+    }
   } finally {
     await end();
   }

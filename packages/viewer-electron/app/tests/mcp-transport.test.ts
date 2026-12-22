@@ -3,6 +3,7 @@ import { Duplex, PassThrough } from 'node:stream';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import { recordFolder } from '@tools/test-cleanup';
 import type { AgentConnection } from '@/domain/agents/clients';
 import {
   agentConnectionAdvice,
@@ -340,6 +341,8 @@ function mockBrokerServer() {
       listening: false,
       listen(socket: string, callback?: () => void) {
         server.listening = true;
+        // a file in the socket's place keeps the folder the broker made: it goes with the run
+        recordFolder(path.dirname(socket));
         void writeFile(socket, '').then(() => callback?.());
         return server;
       },

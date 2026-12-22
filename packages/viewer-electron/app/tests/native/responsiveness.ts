@@ -75,6 +75,8 @@ async function writeAll(files: { file: string; bytes: string | Buffer }[]): Prom
     );
 }
 
+// its results are in the folder
+process.env.VIEWER_TEST_KEEP = '1';
 const root = await temporaryRoot('viewer-native-responsiveness-');
 const files = path.join(root, 'Files');
 const profile = path.join(root, 'Profile');

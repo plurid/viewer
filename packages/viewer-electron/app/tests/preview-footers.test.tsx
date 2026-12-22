@@ -157,5 +157,8 @@ it('shows where a file in the Trash came from last, after the preview’s facts'
   );
   const footer = document.querySelector('.quick-preview-footer')!;
   expect(footer.querySelector('.preview-filename:not(.preview-info-measure)')).toBeNull();
-  expect(shown(footer)).toEqual(['Image', '2.1 MB', '2400 × 900', '~/Desktop']);
+  // the picture's size comes from its preview, after the footer
+  await waitFor(() =>
+    expect(shown(footer)).toEqual(['Image', '2.1 MB', '2400 × 900', '~/Desktop']),
+  );
 });

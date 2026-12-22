@@ -4,6 +4,8 @@ import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { startVitest } from 'vitest/node';
 import { temporaryRoot } from '@tools/temporary';
+import { finishTestRun, startTestRun } from '@tools/test-cleanup';
+import { runPassed } from './run-passed';
 
 if (process.platform !== 'darwin') throw new Error('The full integration suite requires macOS.');
 const env = process.env;
@@ -18,6 +20,7 @@ await access(env.VIEWER_TEST_MAC_BINDING).catch((cause) => {
     { cause },
   );
 });
+const cleanup = startTestRun();
 const root = await temporaryRoot('viewer-run-');
 env.VIEWER_TEST_RUN_ROOT = root;
 if (!env.VIEWER_TEST_REVIEW_BINDING) {
@@ -57,3 +60,4 @@ for (const file of run.state.getTestModules()) {
   if (file.children.allTests('skipped').next().done) continue;
   process.exitCode = 1;
 }
+await finishTestRun(cleanup, runPassed(run) && !process.exitCode);

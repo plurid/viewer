@@ -1473,9 +1473,8 @@ describe('scoped proposal-only MCP broker', () => {
     await expect(broker.handle(token, { method: 'tools/list' })).rejects.toThrow('disabled');
     await broker.close();
     await expect(stat(connection.socket)).rejects.toThrow();
-    if (process.env.VIEWER_TEST_PRESERVE === '1' || process.env.VIEWER_TEST_NO_REMOVAL === '1')
-      expect((await stat(path.dirname(connection.socket))).isDirectory()).toBe(true);
-    else await expect(stat(path.dirname(connection.socket))).rejects.toThrow();
+    // empty once its socket is gone, so a preserved run lets it go too
+    await expect(stat(path.dirname(connection.socket))).rejects.toMatchObject({ code: 'ENOENT' });
   });
 });
 

@@ -27,6 +27,7 @@ import { Readable } from 'node:stream';
 import type { ServerResponse } from 'node:http';
 import rendererConfig from '../vite.renderer.config';
 import { createFixtures } from './fixtures';
+import { finishTestRun, startTestRun } from '@tools/test-cleanup';
 import { Resources } from '@/desktop/previews/resources';
 import { WebPreviews } from '@/desktop/previews/web/service';
 import type { LocalServerAction } from '@/domain/previews/web';
@@ -86,6 +87,7 @@ const fixturePort = Number(process.env.VIEWER_TEST_PORT ?? 4173);
 if (!Number.isInteger(fixturePort) || fixturePort < 1024 || fixturePort > 65535)
   throw new Error('Choose a valid fixture port.');
 const fixtureOrigin = 'http://127.0.0.1:' + fixturePort;
+const cleanup = startTestRun();
 const fixture = await createFixtures();
 const canonicalFixtureRoot = await realpath(fixture.root);
 const worktrees = new GitWorktrees({
@@ -1184,7 +1186,7 @@ async function close() {
   await journal.close();
   for (const client of clients) client.end();
   await server.close();
-  console.log('Fixtures preserved:', fixture.root);
+  await finishTestRun(cleanup, true);
   process.exit(0);
 }
 process.on('SIGINT', () => {

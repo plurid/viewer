@@ -33,6 +33,8 @@ const binary = process.env.VIEWER_TEST_BINARY;
 assert.ok(binary, 'Set VIEWER_TEST_BINARY to a packaged Viewer executable.');
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const started = new Date();
+// its results are in the folder
+process.env.VIEWER_TEST_KEEP = '1';
 const root = await temporaryRoot('viewer-native-preview-latency-');
 const files = path.join(root, 'Files');
 const crawl = path.join(root, 'Crawl');

@@ -60,6 +60,8 @@ const bindings = JSON.parse(
   }),
 ) as Record<string, string>;
 // An anonymous temporary path avoids sending a personal home/project path in the test context.
+// its results are in the folder
+process.env.VIEWER_TEST_KEEP = '1';
 const root = await temporaryRoot('viewer-live-model-', '/private/tmp');
 const profile = path.join(root, 'Profile');
 const files = path.join(root, 'Files');

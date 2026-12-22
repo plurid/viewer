@@ -12,13 +12,14 @@ import {
   trashFixtureEntry,
   trashTemporary,
 } from '@tools/temporary';
+import { recordFolder } from '@tools/test-cleanup';
 import { removalBlocked } from './support/preservation';
 
 describe('owned test folders', () => {
   it('removes scenario entries inside an owned directory that temporaryRoot did not create', async () => {
     // Like an app container profile, this folder is created by the run but not by temporaryRoot.
     const directory = await ownedDirectory(
-      path.join(os.tmpdir(), 'viewer-owned-' + crypto.randomUUID()),
+      path.join(os.tmpdir(), 'viewer-owned-' + crypto.randomUUID().slice(0, 6)),
     );
     const entry = path.join(directory, 'entry');
     await mkdir(entry);
@@ -58,6 +59,8 @@ describe('temporary test folders', () => {
     const root = realpathSync.native(
       await mkdtemp(path.join(os.tmpdir(), 'viewer-retained-native-')),
     );
+    // recorded for the run's cleanup, which gives this process no hold on it
+    recordFolder(root);
     const profile = path.join(root, 'Profile');
     await mkdir(profile);
     expect(() => assertOwnedFixtureDirectory(profile)).toThrow('generated fixture');

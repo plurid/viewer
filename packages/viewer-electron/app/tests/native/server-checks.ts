@@ -20,6 +20,7 @@ import { writeProfile } from '@tools/review/profile';
 import type { SceneSetup } from '@tools/review/types';
 import { variant } from '@tools/review/variants';
 import { temporaryRoot } from '@tools/temporary';
+import { finishTestRun, startTestRun } from '@tools/test-cleanup';
 import { dockerProblem, startTryServer } from '@tools/try/server';
 import type { TryServer } from '@tools/try/server';
 import { pageCall } from './runtime/page-function';
@@ -838,6 +839,7 @@ const unknown = asked.filter((name) => !(name in groups));
 if (unknown.length) throw new Error('No such group: ' + unknown.join(', '));
 const names = asked.length ? asked : (Object.keys(groups) as Name[]);
 await mkdir(path.join(appRoot, 'out'), { recursive: true });
+const cleanup = startTestRun();
 const results = await Promise.allSettled(names.map(runGroup));
 for (const [index, result] of results.entries()) {
   if (result.status === 'fulfilled' && !result.value.length) continue;
@@ -846,3 +848,4 @@ for (const [index, result] of results.entries()) {
     console.log(`FAIL  ${names[index]} stopped: ${(result.reason as Error).message}`);
 }
 console.log(process.exitCode ? 'Some checks failed.' : 'Every check passed.');
+await finishTestRun(cleanup, !process.exitCode);

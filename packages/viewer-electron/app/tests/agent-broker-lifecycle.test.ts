@@ -3,14 +3,14 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { AgentBroker } from '@/desktop/agents/agent-broker';
 import { temporaryRoot, trashTemporary } from '@tools/temporary';
-import { discardOwnTemporaryFile, removeEmptyDirectory } from '@/desktop/operations/removal';
+import { discardOwnTemporaryFile, removeSocketDirectory } from '@/desktop/operations/removal';
 import { defaultSettings } from '@/domain/services';
 import type { FileServices } from '@/desktop/files/file-services';
 import type { ActionPlanner } from '@/desktop/actions/planner';
 
 vi.mock('@/desktop/operations/removal', () => ({
   discardOwnTemporaryFile: vi.fn(async () => {}),
-  removeEmptyDirectory: vi.fn(async () => {}),
+  removeSocketDirectory: vi.fn(async () => {}),
 }));
 
 afterEach(() => {
@@ -91,7 +91,7 @@ describe('agent broker transport shutdown', () => {
     expect(open).toHaveBeenCalledOnce();
   });
   it.each(['preserve', 'no-removal'])(
-    'retains its generated socket directory for %s runs',
+    'keeps a socket file for %s runs, and lets only an empty directory go',
     async (mode) => {
       vi.stubEnv('VIEWER_TEST_PRESERVE', mode === 'preserve' ? '1' : '0');
       vi.stubEnv('VIEWER_RENDER_TEST', '1');
@@ -103,7 +103,7 @@ describe('agent broker transport shutdown', () => {
       expect(view.closeServer).toHaveBeenCalledOnce();
       expect(view.disconnect).toHaveBeenCalledOnce();
       expect(discardOwnTemporaryFile).not.toHaveBeenCalled();
-      expect(removeEmptyDirectory).not.toHaveBeenCalled();
+      expect(removeSocketDirectory).toHaveBeenCalledExactlyOnceWith('/fixture/owned-agent-socket');
       expect(Reflect.get(view.broker, 'socketDirectory')).toBeUndefined();
     },
   );
@@ -116,9 +116,9 @@ describe('agent broker transport shutdown', () => {
     expect(discardOwnTemporaryFile).toHaveBeenCalledExactlyOnceWith(
       '/fixture/owned-agent-socket/v.sock',
     );
-    expect(removeEmptyDirectory).toHaveBeenCalledExactlyOnceWith('/fixture/owned-agent-socket');
+    expect(removeSocketDirectory).toHaveBeenCalledExactlyOnceWith('/fixture/owned-agent-socket');
     await view.broker.close();
-    expect(removeEmptyDirectory).toHaveBeenCalledOnce();
+    expect(removeSocketDirectory).toHaveBeenCalledOnce();
   });
 });
 describe('the connection record as the transport closes (2026-10-30)', () => {
