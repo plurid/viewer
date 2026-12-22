@@ -6,7 +6,7 @@ import { terminalReadCharacters } from '@/domain/agents/requests';
 import { absolute } from '@/desktop/files/filesystem';
 import { executablePath } from './terminal-launch';
 import { terminateTerminalGroup } from './terminal-groups';
-import { childEnvironment, shellExecutable } from './process-environment';
+import { childEnvironment, shellExecutable, terminalLocale } from './process-environment';
 import { errorMessage } from '@/domain/errors';
 import {
   gitTerminalProfileID,
@@ -405,6 +405,7 @@ export class Terminals {
       initialInput: options.initialInput,
     });
     const env = childEnvironment({
+      ...terminalLocale({ ...process.env, ...profile.env }),
       ...profile.env,
       TERM: 'xterm-256color',
       COLORTERM: 'truecolor',

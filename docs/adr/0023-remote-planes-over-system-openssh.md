@@ -487,8 +487,12 @@ every other UTF-8 byte, digits and `%` included; `<script>` holds no quote, back
 or character outside ASCII. Each of those shells reads the same five words. `/bin/sh` decodes the
 folder with printf, reading it with an `x` after it so that a final newline survives command
 substitution, enters it or prints the line and stays in the home folder, then runs
-`exec "${SHELL:-/bin/sh}" -l`. The folder is always absolute, so neither `cd` nor printf reads it as
-an option. Its tests run the command through each of these shells that the Mac has.
+`exec "${SHELL:-/bin/sh}" -l`. Before that it asks `locale charmap`: a server without the locale
+this Mac names would run its shell in ASCII and show ș as `M-HM-`, so the script then sets `LANG`
+and `LC_CTYPE` to `C.UTF-8` or `en_US.UTF-8`, whichever the server has. `LC_CTYPE` alone is not
+enough: glibc refuses every setting when `LANG` names a locale it lacks. The folder is always
+absolute, so neither `cd` nor printf reads it as an option. Its tests run the command through each
+of these shells that the Mac has.
 
 `Terminals` runs that ssh as one of its PTY sessions, so input, size, scrollback and close are a
 local terminal's. Such a session keeps no output; `agentRead`, behind every agent route to a

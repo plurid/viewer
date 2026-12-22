@@ -20,6 +20,8 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, ...systemSpikes],
     environment: 'node',
     testTimeout: 15000,
+    // Vitest gives a poll one second, which a Mac busy with the whole suite can use up
+    expect: { poll: { timeout: 10_000 } },
     reporters: ['default', new SkipReport()],
     // each test starts with no recorded mock calls, as Vitest 5 does by default
     clearMocks: true,

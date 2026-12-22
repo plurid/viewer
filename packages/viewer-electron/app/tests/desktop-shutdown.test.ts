@@ -70,6 +70,8 @@ function fixture() {
   ])
     Reflect.set(desktop, name, owner());
   Reflect.set(desktop, 'resources', { ...owner(), clear: vi.fn() });
+  Reflect.set(desktop, 'checksums', { release: vi.fn() });
+  Reflect.set(desktop, 'downloads', owner());
   Reflect.set(desktop, 'browsers', { closeAll: vi.fn() });
   Reflect.set(desktop, 'mediaDocuments', { invalidate: vi.fn() });
   Reflect.set(desktop, 'optimizationReviews', { invalidate: vi.fn() });

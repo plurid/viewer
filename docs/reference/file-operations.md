@@ -7,6 +7,7 @@ Choose **File Operations** in **⌘K**, or **File → File Operations**, to togg
 active jobs and up to 100 recent finished jobs. Jobs on this Mac run one at a time, in order, except
 beside a paused copy. A job shows the current path, item count, progress and any errors or recovery
 paths. Select **Cancel operation** to stop a pending job or use its **Undo** button when available.
+When a job fails while the panel is closed, a notice in the window says why.
 
 A running copy or move gives the bytes so far and its speed over the last five seconds. It gives the
 time left when its whole size is known: for one item to or from a server, and for a drop whose items

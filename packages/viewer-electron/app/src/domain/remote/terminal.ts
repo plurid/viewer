@@ -31,6 +31,18 @@ export const serverTerminalMissingFolder =
   'Viewer couldn’t open this folder on the server, so the shell starts in your home folder.';
 
 /**
+ * Gives the shell a UTF-8 encoding when it would have none: a small server may lack the locale this
+ * Mac's ssh names, or be given none, and its shell then shows ș as “M-HM-”. Only the server knows
+ * which it has, so it is asked there. `LANG` is set too: one that names a locale the server lacks
+ * makes its C library refuse every other setting. An `LC_ALL` of the server's own still wins, and a
+ * server without `locale` is left as it is.
+ */
+const utf8Encoding =
+  'case "$(locale charmap 2>/dev/null)" in UTF-8|"") ;; *) for l in C.UTF-8 en_US.UTF-8; do ' +
+  'if [ "$(LC_ALL=$l locale charmap 2>/dev/null)" = UTF-8 ]; then ' +
+  'export LANG=$l LC_CTYPE=$l; break; fi; done;; esac; ';
+
+/**
  * What `/bin/sh` runs on the server: it turns its first argument back into the folder's path, enters
  * it, or says so in one line and stays in the home folder, then becomes the account's login shell.
  * Command substitution drops trailing newlines, a name's last character among them, so the path is
@@ -43,6 +55,7 @@ export const serverTerminalMissingFolder =
  */
 export const serverTerminalScript =
   'd=$(printf "${1}x") && d=${d%x} && cd "$d" 2>/dev/null || { cd 2>/dev/null; printf "$2"; }; ' +
+  utf8Encoding +
   'exec "${SHELL:-/bin/sh}" -l';
 
 /** Bytes a printf word keeps as themselves: letters, `/`, `.` and `_`. */

@@ -149,7 +149,8 @@ Trash.
      - Must see: Finder shows the lock and loses it after **Undo**; the SHA-256 is the one
        `shasum -a 256` prints in Terminal.
      - About: `info`, `lock`, `unlock`, `copy-sha256`
-124. **A file in iCloud.** Needs iCloud Drive.
+124. **A file in iCloud.**
+     - Setup: iCloud Drive is on.
      - Steps: in Finder, right-click a file in iCloud Drive and choose **Remove Download**; open its
        folder in Viewer; press **Space** on the file; choose **Download Now**.
      - Must see: a cloud beside its name; the preview offers **Download Now** and the file stays in
@@ -161,7 +162,8 @@ Trash.
        → Search → Find files Git ignores** and search the repository again.
      - Must see: the first search leaves the output out, the second finds it, and so does the third.
      - About: `find-file`
-126. **Pause a copy.** Needs a second disk, such as a USB drive.
+126. **Pause a copy.**
+     - Setup: a second disk, such as a USB drive.
      - Steps: copy a file of a few gigabytes to the other disk; in **File Operations** choose
        **Pause operation**; look at the folder it goes to in Finder; rename another file beside the
        original; choose **Resume operation**.

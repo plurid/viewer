@@ -16,7 +16,8 @@ export async function pluridCameraSource(extension: PluridExtension = '.js'): Pr
     if (visited.has(file)) continue;
     visited.add(file);
     const code = await readFile(file, 'utf8');
-    if (/var getTransform = (?:toolkit\.)?createSelector\(/.test(code)) owners.push(code);
+    if (/var getTransform = (?:toolkit\.)?create(?:Shared)?Selector\(/.test(code))
+      owners.push(code);
     for (const match of code.matchAll(/["'](\.\/chunk-[^"']+\.(?:mjs|js))["']/g))
       pending.push(path.join(directory, match[1]!));
   }

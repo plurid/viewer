@@ -50,3 +50,10 @@ it('pauses a running copy and resumes it, and says which it is', () => {
   expect(screen.queryByRole('button', { name: 'Pause operation' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Cancel operation' })).toBeTruthy();
 });
+
+it('names the file a waiting copy will begin with, not only the folder it goes to', () => {
+  receiveJob(job({ id: '21111111-2222-4333-8444-555555555555', status: 'queued', bytesDone: 0 }));
+  setOperationsOpen(true);
+  render(<OperationsPanel />);
+  expect(screen.getAllByText(/big\.bin/).length).toBeGreaterThan(0);
+});

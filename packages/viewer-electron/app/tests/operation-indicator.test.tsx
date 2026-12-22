@@ -7,7 +7,13 @@ import type { CommandContext } from '@/renderer/commands/registry';
 import type { WindowActions } from '@/renderer/commands/window-commands/scope';
 import { windowScopes } from '@/renderer/commands/window-commands/scope';
 import { historyCommands } from '@/renderer/commands/window-commands/history';
-import { getState, initialize, receiveJob, setOperationsOpen } from '@/renderer/state/store';
+import {
+  dismissNotice,
+  getState,
+  initialize,
+  receiveJob,
+  setOperationsOpen,
+} from '@/renderer/state/store';
 import { useOperationsIndicator } from '@/renderer/operations/useOperationsIndicator';
 
 beforeEach(() => {
@@ -82,6 +88,31 @@ it('shows failures and conflicts immediately and stays visible while history is 
   expect(result.current).toBe(false);
   act(() => receiveJob(job('collision', 2)));
   expect(result.current).toBe(true);
+});
+
+it('says why a job failed when File Operations is closed, once', () => {
+  const failed = (revision: number, messages: string[]) => ({
+    ...job('failed', revision),
+    errors: messages.map((message) => ({ path: '/tmp/a', message })),
+    errorCount: messages.length,
+  });
+  // what had failed before this window opened is not news
+  receiveJob(failed(1, ['Old news.']));
+  expect(getState().notice).toBeNull();
+  receiveJob(job('running', 2));
+  receiveJob(failed(3, ['“a” was not moved. Permission denied.']));
+  expect(getState()).toMatchObject({
+    notice: '“a” was not moved. Permission denied.',
+    noticeKind: 'error',
+  });
+  receiveJob(job('running', 4));
+  receiveJob(failed(5, ['“a” was not moved.', 'b', 'c']));
+  expect(getState().notice).toBe('“a” was not moved. File Operations lists 2 more problems.');
+  dismissNotice();
+  setOperationsOpen(true, true);
+  receiveJob(job('running', 6));
+  receiveJob(failed(7, ['It is in the open panel.']));
+  expect(getState().notice).toBeNull();
 });
 
 it('closes the next automatic conflict once answered after a person closed history', () => {

@@ -178,6 +178,8 @@ export function clientConfiguration(options: {
     '  AddKeysToAgent no',
     '  UseKeychain no',
     '  UpdateHostKeys no',
+    // as macOS's own configuration has it
+    '  SendEnv LANG LC_*',
     '  HashKnownHosts no',
     '  CheckHostIP no',
     '',

@@ -34,6 +34,13 @@ function transferPlaces(job: OperationJob): { from: string; to: string } | undef
   return { from: job.current || job.sources[0] || '', to: job.destination };
 }
 
+/** The item a job is at, or will begin with; once it has ended, where its items went. */
+function shownPlace(job: OperationJob): string {
+  const first = job.sources[0] ?? '';
+  const ended = job.destination || first;
+  return job.current || (isActiveJob(job) ? first || ended : ended);
+}
+
 /** How far a job is: of its whole size once that is known, or by its items. */
 export function jobFraction(job: OperationJob): number {
   const whole = wholeSize(job);
@@ -182,7 +189,7 @@ export function OperationsPanel() {
             </p>
           ) : (
             <p>
-              <PathLabel path={job.current || job.destination || job.sources[0] || ''} />
+              <PathLabel path={shownPlace(job)} />
             </p>
           )}
           {['queued', 'running'].includes(job.status) && (

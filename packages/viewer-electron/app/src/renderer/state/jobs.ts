@@ -1,7 +1,8 @@
 // File operation jobs as reported by the desktop service.
 import type { OperationJob, OperationProgress } from '@/domain/contracts';
-import { getState, subscribe, update, type ViewerState } from './core';
+import { getState, report, subscribe, update, type ViewerState } from './core';
 import { isActiveJob } from '@/domain/operations/jobs';
+import { plural } from '@/domain/plural';
 import { requestRefresh } from './refresh';
 import { followServerRenames } from './server-follow';
 import { followPace } from './transfer-pace';
@@ -118,6 +119,8 @@ export function receiveJob(job: OperationJob): void {
         ? [...new Set([...getState().acknowledgedJobs, job.id])]
         : getState().acknowledgedJobs,
   });
+  if (old && isActiveJob(old) && job.status === 'failed' && !getState().operationsOpen)
+    report(failureNotice(job));
   if (old && old.status !== job.status && !isActiveJob(job))
     requestRefresh([
       ...job.sources,
@@ -126,6 +129,15 @@ export function receiveJob(job: OperationJob): void {
     ]);
   followServerRenames(old, job);
   followPace(job);
+}
+/**
+ * What a window says when a job it watched fails with File Operations closed: the title bar's
+ * button alone does not say that what was just asked for did not happen, or why.
+ */
+function failureNotice(job: OperationJob): string {
+  const said = job.errors[0]?.message ?? 'The file operation failed.';
+  const others = Math.max(job.errorCount ?? 0, job.errors.length) - 1;
+  return others > 0 ? `${said} File Operations lists ${plural(others, 'more problem')}.` : said;
 }
 /** False asks the caller for an authoritative snapshot after an unknown/missed revision. */
 export function receiveProgress(progress: OperationProgress): boolean {

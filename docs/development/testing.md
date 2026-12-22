@@ -297,6 +297,9 @@ files, links, written reservations and folders just before recovery claims the n
 restoration, collisions and reported paths without permanent deletion. The TypeScript disposal tests
 use a retained Trash adapter or preservation; no fixture is deleted.
 
+`tests/native/server-checks.ts` goes through the [server checks](server-checks.md#by-script) that
+need no person, against a container. It needs Docker.
+
 `tests/native/folder-double-click.ts` checks folder activation in a workspace with multiple planes.
 It verifies that entering a folder keeps the camera fixed, Option-double-click opens a linked
 folder, and double-clicking the backdrop still frames all planes. Set `VIEWER_TEST_BINARY` and both

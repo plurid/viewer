@@ -517,6 +517,10 @@
 .settings-recipe {
   border-bottom: 1px solid var(--line);
 }
+/* its last buttons keep clear of the line under the row */
+.settings-recipe[open] {
+  padding-bottom: var(--gap-content);
+}
 .button-label {
   display: inline-flex;
   padding: 7px 12px;

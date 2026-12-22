@@ -89,6 +89,7 @@ import {
   type TransferJob,
 } from './file-transfer';
 import { guardDestination, outputName, sameItemAt, singleOutput } from './destinations';
+import { containsPath } from '@/desktop/files/containment';
 import { canPause, isActiveJob } from '@/domain/operations/jobs';
 import { PauseSwitch } from '@/domain/operations/pause';
 import { errorMessage } from '@/domain/errors';
@@ -308,7 +309,6 @@ interface MovedPaths {
   sources: string[];
   destination?: string;
 }
-const within = (file: string, folder: string) => file === folder || file.startsWith(folder + '/');
 /**
  * Whether work may go on beside a copy that stands still. The items being copied must stay as they
  * are, and the folder they go to where it is; anything else in the folders around them may change,
@@ -318,11 +318,11 @@ const within = (file: string, folder: string) => file === folder || file.startsW
 function besideRest(rests: MovedPaths, work: MovedPaths): boolean {
   const { destination } = rests;
   const touches = (file: string) =>
-    rests.sources.some((source) => within(file, source) || within(source, file)) ||
-    (destination !== undefined && within(destination, file));
+    rests.sources.some((source) => containsPath(source, file) || containsPath(file, source)) ||
+    (destination !== undefined && containsPath(file, destination));
   if (work.sources.some(touches)) return false;
   const into = work.destination;
-  return into === undefined || !rests.sources.some((source) => within(into, source));
+  return into === undefined || !rests.sources.some((source) => containsPath(source, into));
 }
 /**
  * What a job reads or changes on this Mac, with links followed. Two spellings of one name are one, since this Mac's disk is
@@ -332,7 +332,7 @@ function besideRest(rests: MovedPaths, work: MovedPaths): boolean {
 async function macFootprint(request: OperationRequest): Promise<MacFootprint> {
   const local = (file: string) => !!file && !hasRemoteLocationScheme(file);
   const spelled = async (file: string) =>
-    (await followed(file)).normalize('NFC').toLocaleLowerCase('en-US').replace(/\/+$/, '');
+    (await followed(file)).normalize('NFC').toLocaleLowerCase('en-US').replace(/\/+$/, '') || '/';
   const items = request.sources.filter(local);
   const [sources, folders, destination] = await Promise.all([
     Promise.all(items.map(spelled)),
@@ -1236,7 +1236,7 @@ export class Operations {
     if (!crossesToServer(one) && !crossesToServer(other)) return true;
     if (!mine || !theirs) return true;
     return mine.all.some((file) =>
-      theirs.all.some((their) => within(file, their) || within(their, file)),
+      theirs.all.some((their) => containsPath(their, file) || containsPath(file, their)),
     );
   }
   /** Learns what each job in progress or queued reads or changes on this Mac, once per job. */
