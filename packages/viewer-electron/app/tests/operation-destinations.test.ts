@@ -159,11 +159,13 @@ describe('an output named from its request', () => {
         ['Backup.tar', 'Backup'],
         ['Backup.zip', 'Backup'],
         ['Backup.tar.zip', 'Backup.tar'],
-        ['Backup.gz', 'Backup.gz'],
+        ['Backup.7z.001', 'Backup'],
+        // one compressed file gives the file it holds
+        ['Backup.csv.gz', 'Backup.csv'],
         ['.zip', 'Extracted archive'],
       ] as const
     ).map(([archive, folder]): [string, OperationRequest, string, string] => [
-      `the folder extracted from ${archive}`,
+      `what is extracted from ${archive}`,
       { kind: 'extract', sources: ['/Work/' + archive], destination: '/Output' },
       '/Work/' + archive,
       '/Output/' + folder,

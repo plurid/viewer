@@ -17,6 +17,7 @@ vi.mock('@/desktop/native/macos-files', () => ({
 
 function fixture() {
   const desktop = Object.create(Desktop.prototype) as Desktop;
+  Object.assign(desktop, { closing: new Set<string>() });
   const owner = () => ({ close: vi.fn(async () => {}), flush: vi.fn(async () => {}) });
   for (const name of [
     'chats',
