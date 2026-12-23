@@ -2,6 +2,7 @@ import './renderer/native-api';
 import { loadCatalog } from './domain/language/languages';
 import { diagnosticFailure } from './domain/diagnostics/failure';
 import { setCatalog } from './domain/language/text';
+import { readsRightToLeft } from './renderer/ui/reading-direction';
 import './renderer/styles.css';
 // Failures reach the local diagnostic log; each window reports at most 50.
 let reports = 0;
@@ -16,7 +17,9 @@ const language = new URLSearchParams(location.search).get('language') ?? 'en';
 void loadCatalog(language)
   .then((catalog) => {
     setCatalog(catalog);
-    if (catalog) document.documentElement.lang = catalog.language;
+    if (!catalog) return;
+    document.documentElement.lang = catalog.language;
+    if (readsRightToLeft()) document.documentElement.dataset.reading = 'rtl';
   })
   .catch(diagnose)
   .then(() => import('./renderer/start'))

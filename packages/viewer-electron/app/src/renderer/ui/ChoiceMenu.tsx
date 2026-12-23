@@ -1,3 +1,4 @@
+import { readingKey } from '@/renderer/ui/reading-direction';
 import { tr } from '@/domain/language/text';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -301,7 +302,8 @@ export function SegmentedControl({
         const index = choices.findIndex((choice) => choice.value === value);
         const next =
           choices[
-            (index + (event.key === 'ArrowRight' ? 1 : -1) + choices.length) % choices.length
+            (index + (readingKey(event.key) === 'ArrowRight' ? 1 : -1) + choices.length) %
+              choices.length
           ];
         if (next) onChoose(next.value);
       }}

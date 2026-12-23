@@ -44,7 +44,7 @@
 .gallery-section {
   position: absolute;
   top: 2px;
-  left: 4px;
+  inset-inline-start: 4px;
   max-width: calc(100% - 8px);
   padding: 1px var(--gap-small);
   border-radius: var(--radius-control);

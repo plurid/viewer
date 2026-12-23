@@ -421,7 +421,8 @@
 }
 .browser-column-resizer {
   position: absolute;
-  inset: 0 -4px 0 auto;
+  inset-block: 0;
+  inset-inline-end: -4px;
   width: 8px;
   cursor: col-resize;
   touch-action: none;

@@ -1,3 +1,4 @@
+import { alongReading, readingKey } from '@/renderer/ui/reading-direction';
 import { tr } from '@/domain/language/text';
 import { useId, useRef, useState, type DragEvent } from 'react';
 import type { SidebarSection } from '@/domain/contracts';
@@ -472,7 +473,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
               ? 160
               : event.key === 'End'
                 ? 360
-                : layout.width + (event.key === 'ArrowRight' ? 10 : -10);
+                : layout.width + (readingKey(event.key) === 'ArrowRight' ? 10 : -10);
           resize(width);
         }}
         onPointerDown={(event) => {
@@ -493,7 +494,10 @@ export function Sidebar({ paneID }: { paneID?: string }) {
           event.stopPropagation();
           const x = drag.localX({ x: event.clientX, y: event.clientY });
           if (x !== undefined && element.current) {
-            const width = Math.max(160, Math.min(360, Math.round(drag.width + x - drag.x)));
+            const width = Math.max(
+              160,
+              Math.min(360, Math.round(drag.width + alongReading(x - drag.x))),
+            );
             drag.latest = width;
             element.current.style.width = paneID ? `min(${width}px, 50%)` : `${width}px`;
             event.currentTarget.setAttribute('aria-valuenow', String(width));

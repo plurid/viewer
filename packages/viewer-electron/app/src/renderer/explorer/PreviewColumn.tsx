@@ -1,3 +1,4 @@
+import { alongReading } from '@/renderer/ui/reading-direction';
 import { tr } from '@/domain/language/text';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -124,7 +125,7 @@ export function PreviewColumn({
           event.stopPropagation();
           const x = current.localX({ x: event.clientX, y: event.clientY });
           if (x === undefined) return;
-          current.latest = previewWidth(current.width + x - current.start);
+          current.latest = previewWidth(current.width + alongReading(x - current.start));
           releaseColumnRoom(column.current);
           column.current?.style.setProperty('--preview-width', `${current.latest}px`);
           event.currentTarget.setAttribute('aria-valuenow', String(current.latest));

@@ -1,3 +1,4 @@
+import { alongReading, readingKey } from '@/renderer/ui/reading-direction';
 import { tr } from '@/domain/language/text';
 import { FileName } from '@/renderer/ui/FileName';
 import { useRef, type ReactNode } from 'react';
@@ -100,7 +101,8 @@ export function BrowserColumn({
                 ? 1600
                 : browserColumnWidth(
                     preferences.columnWidth +
-                      (event.key === 'ArrowRight' ? 1 : -1) * (event.shiftKey ? 50 : 10),
+                      (readingKey(event.key) === 'ArrowRight' ? 1 : -1) *
+                        (event.shiftKey ? 50 : 10),
                   );
           commit(
             event.altKey
@@ -137,7 +139,7 @@ export function BrowserColumn({
           event.stopPropagation();
           const x = value.localX({ x: event.clientX, y: event.clientY });
           if (x === undefined) return;
-          value.latest = browserColumnWidth(value.width + x - value.x);
+          value.latest = browserColumnWidth(value.width + alongReading(x - value.x));
           for (const target of value.targets) target.style.width = value.latest + 'px';
           event.currentTarget.setAttribute('aria-valuenow', String(value.latest));
         }}

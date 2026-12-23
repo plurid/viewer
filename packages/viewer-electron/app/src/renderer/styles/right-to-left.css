@@ -1,0 +1,37 @@
+/*
+ * The interface in a language read from right to left (`data-reading` on the root, set as Viewer
+ * starts). Windows, dialogs, menus and the inside of planes turn; the 3D space and the title bar,
+ * whose close buttons macOS keeps on the left, do not.
+ */
+:root[data-reading='rtl']
+  :is(
+    .pane-marker,
+    .settings-window,
+    .location-sidebar,
+    .popover,
+    .context-menu-layer,
+    .command-palette,
+    .overview-results,
+    .bar,
+    dialog
+  ) {
+  direction: rtl;
+}
+/* what is written or measured from left to right in every language */
+:root[data-reading='rtl']
+  :is(.cm-editor, .xterm, .map-view, .preview-content, .viewcube, canvas, code, kbd, pre, video) {
+  direction: ltr;
+}
+/* a path or a name starts from its own first letter's side */
+:root[data-reading='rtl'] :is(.path-label, .file-name-label) {
+  unicode-bidi: isolate;
+}
+:root[data-reading='rtl'] .path-label {
+  direction: ltr;
+}
+:root[data-reading='rtl'] .icon-mirrored {
+  transform: scaleX(-1);
+}
+:root[data-reading='rtl'] .command-switch[data-on='true']::after {
+  transform: translateX(-11px);
+}

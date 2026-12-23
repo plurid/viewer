@@ -198,7 +198,7 @@
 .gallery-item-container > .linked-plane-marker {
   position: absolute;
   top: 4px;
-  right: 4px;
+  inset-inline-end: 4px;
   background: var(--surface);
 }
 .file-table {
@@ -271,7 +271,7 @@ button.column-label {
   position: absolute;
   z-index: 1;
   width: 8px;
-  right: -4px;
+  inset-inline-end: -4px;
   top: 0;
   height: 100%;
   padding: 0;
@@ -333,7 +333,7 @@ button.column-label {
 }
 .symlink-mark {
   position: absolute;
-  right: -4px;
+  inset-inline-end: -4px;
   bottom: -5px;
   color: var(--ink);
 }

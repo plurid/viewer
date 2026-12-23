@@ -1,3 +1,4 @@
+import { alongReading, readingKey } from '@/renderer/ui/reading-direction';
 import { tr } from '@/domain/language/text';
 import { Icon } from '@/renderer/ui/Icon';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -187,7 +188,8 @@ export function FileTable({
                           : columnWidth(
                               column,
                               width +
-                                (event.key === 'ArrowRight' ? 1 : -1) * (event.shiftKey ? 50 : 10),
+                                (readingKey(event.key) === 'ArrowRight' ? 1 : -1) *
+                                  (event.shiftKey ? 50 : 10),
                             ),
                     );
                   }}
@@ -216,7 +218,7 @@ export function FileTable({
                     event.stopPropagation();
                     const x = drag.localX({ x: event.clientX, y: event.clientY });
                     if (x === undefined) return;
-                    drag.latest = columnWidth(column, drag.width + x - drag.x);
+                    drag.latest = columnWidth(column, drag.width + alongReading(x - drag.x));
                     apply({ ...drag.before, [column]: drag.latest });
                     event.currentTarget.setAttribute('aria-valuenow', String(drag.latest));
                   }}

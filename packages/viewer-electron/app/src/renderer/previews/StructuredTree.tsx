@@ -1,3 +1,4 @@
+import { readingKey } from '@/renderer/ui/reading-direction';
 import { currentLanguage, tr } from '@/domain/language/text';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -207,17 +208,21 @@ export function StructuredTree({
                     return;
                   }
                   if (
-                    (event.key === 'ArrowRight' && !open) ||
-                    (event.key === 'ArrowLeft' && open)
+                    (readingKey(event.key) === 'ArrowRight' && !open) ||
+                    (readingKey(event.key) === 'ArrowLeft' && open)
                   ) {
                     event.preventDefault();
                     event.stopPropagation();
                     if (node.children.length && !query.trim()) toggle();
-                  } else if (event.key === 'ArrowRight' && open && node.children.length) {
+                  } else if (
+                    readingKey(event.key) === 'ArrowRight' &&
+                    open &&
+                    node.children.length
+                  ) {
                     event.preventDefault();
                     event.stopPropagation();
                     move(item.index + 1);
-                  } else if (event.key === 'ArrowLeft' && node.parent !== undefined) {
+                  } else if (readingKey(event.key) === 'ArrowLeft' && node.parent !== undefined) {
                     event.preventDefault();
                     event.stopPropagation();
                     move(rows.findIndex((row) => row.path === node.parent));

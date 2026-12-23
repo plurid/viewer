@@ -1,3 +1,4 @@
+import { readingKey } from '@/renderer/ui/reading-direction';
 import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -246,9 +247,9 @@ export function ContextMenuResults({
         ) {
           event.preventDefault();
           event.stopPropagation();
-          if (event.key === 'ArrowRight' && current?.kind === 'submenu')
+          if (readingKey(event.key) === 'ArrowRight' && current?.kind === 'submenu')
             enter(current, depth, true);
-          else if (event.key === 'ArrowLeft' && levels.length > 1) back();
+          else if (readingKey(event.key) === 'ArrowLeft' && levels.length > 1) back();
         } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) && rows.length) {
           event.preventDefault();
           event.stopPropagation();

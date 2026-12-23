@@ -1,3 +1,4 @@
+import { readingKey } from '@/renderer/ui/reading-direction';
 import type { ResolvedCommand } from '@/renderer/commands/registry';
 import type { ApplicationSettings } from '@/domain/services';
 import {
@@ -156,7 +157,7 @@ export function routeExplorerInput(event: RoutedKey, input: ExplorerInput): void
   }
   if (input.horizontal && !event.shiftKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
     stop();
-    input.horizontal(event.key === 'ArrowLeft' ? 'left' : 'right');
+    input.horizontal(readingKey(event.key) === 'ArrowLeft' ? 'left' : 'right');
     return;
   }
   if (
@@ -172,6 +173,6 @@ export function routeExplorerInput(event: RoutedKey, input: ExplorerInput): void
     ].includes(event.key)
   ) {
     stop();
-    input.move(event.key, event.shiftKey);
+    input.move(readingKey(event.key), event.shiftKey);
   }
 }
