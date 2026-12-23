@@ -68,13 +68,15 @@ export function prepareShortcutsExtension(options: {
   const work = path.join(appRoot, 'out/shortcuts-extension', arch);
   for (const directory of [path.dirname(executable), resources, work])
     mkdirSync(directory, { recursive: true });
-  const source = path.join(appRoot, 'tools/shortcuts-actions.swift');
+  const sources = ['shortcuts-actions.swift', 'shortcuts-results.swift'].map((file) =>
+    path.join(appRoot, 'tools', file),
+  );
   const constants = path.join(work, 'actions.swiftconstvalues');
   const protocols = path.join(work, 'protocols.json');
   const sourceList = path.join(work, 'sources.txt');
   const constantsList = path.join(work, 'constants.txt');
   writeFileSync(protocols, JSON.stringify(readProtocols));
-  writeFileSync(sourceList, source + '\n');
+  writeFileSync(sourceList, sources.join('\n') + '\n');
   writeFileSync(constantsList, constants + '\n');
   const read = (command: string, args: string[]) =>
     execFileSync(command, args, { encoding: 'utf8' }).trim();
@@ -101,7 +103,7 @@ export function prepareShortcutsExtension(options: {
       '-const-gather-protocols-file',
       '-Xfrontend',
       protocols,
-      source,
+      ...sources,
       '-o',
       executable,
     ],

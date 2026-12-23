@@ -6,12 +6,15 @@ import { baseName } from '@/domain/workspaces/planes';
 import { errorText } from '@/renderer/ui/error-text';
 import { useWorkspace } from '@/renderer/workspace/context';
 import { Empty, Loading, PathField } from '@/renderer/ui/primitives';
+import { SegmentedControl } from '@/renderer/ui/ChoiceMenu';
+import { ToolGallery } from './ToolGallery';
 import './tools.css';
 
 export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
   const workspace = useWorkspace();
   const [library, setLibrary] = useState<CanvasLibraryReply>();
   const [query, setQuery] = useState('');
+  const [view, setView] = useState<'mine' | 'gallery'>('mine');
   const [selectedID, setSelectedID] = useState('');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -65,6 +68,15 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
   return (
     <section className="tool-library" aria-label={tr('Tool library')}>
       <header className="tool-library-toolbar" data-viewer-overlay-protected="tool-library-toolbar">
+        <SegmentedControl
+          label={tr('Show')}
+          value={view}
+          choices={[
+            { value: 'mine', label: tr('Your Tools') },
+            { value: 'gallery', label: tr('Gallery') },
+          ]}
+          onChoose={(value) => setView(value as typeof view)}
+        />
         <input
           type="search"
           aria-label={tr('Search tools')}
@@ -84,7 +96,20 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
           {trMessage(error)}
         </p>
       )}
-      {!library && !error ? (
+      {view === 'gallery' ? (
+        <ToolGallery
+          query={query}
+          busy={busy}
+          onAdd={(tool) =>
+            void act(async () => {
+              const reply = await window.viewer.chat({ kind: 'add-tool', tool });
+              setView('mine');
+              if (!Array.isArray(reply) && reply.canvasID)
+                await workspace.openCanvas(reply.canvasID, pane.id);
+            })
+          }
+        />
+      ) : !library && !error ? (
         <Loading label={tr('Opening tool library…')} />
       ) : !library ? null : !library.entries.length ? (
         <Empty
@@ -92,7 +117,9 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
           detail={tr(
             'Ask an agent to build a tool in Chat. Its code, context and saved inputs appear here.',
           )}
-        />
+        >
+          <button onClick={() => setView('gallery')}>{tr('Browse the Gallery')}</button>
+        </Empty>
       ) : (
         <div className="tool-library-content">
           <div className="tool-library-list">

@@ -18,7 +18,19 @@ export interface Allowance {
   reason: string;
 }
 
-export const allowances: readonly Allowance[] = [];
+export const allowances: readonly Allowance[] = [
+  {
+    check: 'wrap',
+    selector: /file-row/,
+    scene: /^long-names-wrapped$/,
+    reason: 'The scene shows Wrap Long Filenames.',
+  },
+  {
+    check: 'wrap',
+    selector: /footer\.chat-footer$/,
+    reason: 'The message field and its buttons are a form of several rows, not a bar.',
+  },
+];
 
 /** Marks the findings an allowance covers with its reason. */
 export function applyAllowances(

@@ -28,6 +28,8 @@ import { RemoteFolderSizes } from './remote/folder-sizes';
 import { RemoteSearch } from './remote/search';
 import { helperMounter, WebDAVMounts } from './remote/webdav';
 import { createRemoteMountHandlers } from './ipc/webdav-handlers';
+import { cameraHelper, Cameras } from './cameras/cameras';
+import { createCameraHandlers } from './ipc/camera-handlers';
 import { createRemoteClipboardHandlers } from './ipc/remote-clipboard-handlers';
 import { ServerClipboard } from './remote/server-clipboard';
 import { ServerDrags } from './remote/server-drags';
@@ -41,6 +43,11 @@ import { FoundWorkspaces } from './workspaces/found-workspaces';
 import { withDefinitionOrigins } from '@/domain/workspaces/catalog';
 import { foundRecentAge } from '@/domain/workspaces/found/candidates';
 import { foundVolumeRoots } from '@/domain/workspaces/found/roots';
+import {
+  declinedAdministratorCopy,
+  macAdministratorCopy,
+  unavailableAdministratorCopy,
+} from './operations/administrator-copy';
 import { hdiutilDiskImages, unavailableDiskImages } from './operations/disk-images';
 import { DeclaredCommands } from './terminals/declared-commands';
 import { DeclaredStarts, declaredStartPane } from './terminals/declared-starts';
@@ -147,6 +154,7 @@ import type { AgentProposal } from '@/domain/agents/requests';
 import { isFinalProposalStatus } from '@/domain/agents/requests';
 import { FileServices } from './files/file-services';
 import { Applications } from './native/applications';
+import { FileViewer } from './native/file-viewer';
 import { InvalidConfigurationFile, SettingsService } from './preferences/settings';
 import { Credentials, Providers } from './models/providers';
 import { ModelPermissions } from './models/model-permissions';
@@ -350,6 +358,7 @@ export class Desktop {
   readonly remoteTerminals?: RemoteTerminals;
   /** WebDAV mounts for Connect to Server, for the person's windows; present with `remote`. */
   readonly remoteMounts?: WebDAVMounts;
+  private readonly cameras?: Cameras;
   /** Items the person copied on a server, for a paste in any window of theirs; with `remote`. */
   readonly remoteClipboard?: ServerClipboard;
   /** The drag of server items going on, held under its token; present with `remote`. */
@@ -388,6 +397,7 @@ export class Desktop {
   readonly foundWorkspaces: FoundWorkspaces;
   readonly files: FileServices;
   readonly applications: Applications;
+  private readonly fileViewer: FileViewer;
   readonly credentials: Credentials;
   readonly providers: Providers;
   readonly modelPermissions: ModelPermissions;
@@ -533,7 +543,11 @@ export class Desktop {
        * Connect to Server mounting and failing without a server or the network.
        */
       remoteWebDAV?: string;
+      /** A stand-in for `viewer-cameras`, which only a hidden or visible test run may name. */
+      cameraHelper?: string;
       shellCommandHome?: string;
+      /** Show in Finder from other apps; without one, Viewer can't take it over. */
+      fileViewer?: FileViewer;
       /**
        * The hidden QA runtime (main.ts `backgroundTest`: VIEWER_RENDER_TEST=1,
        * VIEWER_BACKGROUND_TEST=1 and an isolated VIEWER_DATA_DIRECTORY). Its Trash and places
@@ -741,6 +755,7 @@ export class Desktop {
         sendEvent(target.webContents, { type: 'local-servers', servers });
     });
     this.applications = new Applications(options.applications);
+    this.fileViewer = options.fileViewer ?? new FileViewer(undefined);
     this.settings = new SettingsService(
       dataPath,
       this.home,
@@ -1091,7 +1106,27 @@ export class Desktop {
       // The Mac App Store build makes none: whether its sandbox lets hdiutil write an image is
       // unchecked (docs/research/disks.md).
       process.platform === 'darwin' && !process.mas ? hdiutilDiskImages() : unavailableDiskImages,
+      // a hidden test run must never show a password prompt on the person's screen
+      process.platform !== 'darwin' || process.mas
+        ? unavailableAdministratorCopy
+        : options.qaRuntime
+          ? declinedAdministratorCopy
+          : macAdministratorCopy(),
     );
+    if (process.platform === 'darwin' && !process.mas)
+      this.cameras = new Cameras({
+        launch: cameraHelper(
+          sampleHome && options.cameraHelper ? options.cameraHelper : assetPath('viewer-cameras'),
+        ),
+        access,
+        operations: this.operations,
+        trash: (file) => macFiles().trash(file, fileCoordination.purpose()),
+        emit: (owner, event) => {
+          const record = this.windows.get(owner);
+          if (record?.ready && !record.stopped && !record.window.isDestroyed())
+            sendEvent(record.window.webContents, { type: 'camera', event });
+        },
+      });
     if (remoteFeatureEnabled(process)) {
       const remote = new RemoteConnections({
         dataPath,
@@ -1994,6 +2029,7 @@ export class Desktop {
     this.remoteSearch?.stopOwner(owner);
     this.remoteFolderSizes?.stopOwner(owner);
     this.remoteMounts?.stopOwner(owner);
+    this.cameras?.stopOwner(owner);
     this.observation?.ownerClosed?.(owner);
     this.agentWork?.ownerClosed(owner);
     if (stop === 'gone') record.ready = false;
@@ -2354,6 +2390,7 @@ export class Desktop {
       this.remoteSearch?.stopOwner(sender);
       this.remoteFolderSizes?.stopOwner(sender);
       this.remoteMounts?.stopOwner(sender);
+      this.cameras?.stopOwner(sender);
       this.observation?.ownerClosed?.(sender);
       this.agentWork?.ownerClosed(sender);
       this.taskRequests.stopOwner(sender);
@@ -2371,6 +2408,7 @@ export class Desktop {
       this.remoteSearch?.stopOwner(sender);
       this.remoteFolderSizes?.stopOwner(sender);
       this.remoteMounts?.stopOwner(sender);
+      this.cameras?.stopOwner(sender);
       this.observation?.ownerClosed?.(sender);
       this.agentWork?.ownerClosed(sender);
       this.speech.stopOwner(sender);
@@ -2595,6 +2633,7 @@ export class Desktop {
       await settle(() => this.remoteSearch?.close());
       await settle(() => this.remoteFolderSizes?.close());
       await settle(() => this.remoteMounts?.close());
+      await settle(() => this.cameras?.close());
       await settle(() => this.remote?.close());
       await settle(() => this.chats.close());
       await settle(() => this.reconstructions.close());
@@ -3064,6 +3103,7 @@ export class Desktop {
       }),
       ...createRemoteInformationHandlers({ folders: this.remoteFolders, caller: remoteCaller }),
       ...createRemoteSearchHandlers({ search: this.remoteSearch, caller: remoteCaller }),
+      ...createCameraHandlers({ cameras: this.cameras, isAgent }),
       ...createRemoteMountHandlers({ mounts: this.remoteMounts, caller: remoteCaller }),
       ...createRemoteClipboardHandlers({
         clipboard: this.remoteClipboard,
@@ -3161,6 +3201,7 @@ export class Desktop {
       ...createApplicationHandlers({
         applications: this.applications,
         icons: this.appIcons,
+        fileViewer: this.fileViewer,
         fileAccess: this.fileAccess,
         requireWindow,
       }),

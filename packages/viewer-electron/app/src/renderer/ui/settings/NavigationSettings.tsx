@@ -8,6 +8,7 @@ import {
 import type { SettingsEditor } from './editor';
 import { useEffect, useState } from 'react';
 import type { ViewerAPI } from '@/domain/contracts';
+import { FileViewerSetting } from './FileViewerSetting';
 import { KeyCapture } from './KeyCapture';
 import { errorText } from '@/renderer/ui/error-text';
 import { usePathText } from '@/renderer/ui/PathLabel';
@@ -91,6 +92,7 @@ export function NavigationSettings({ editor }: { editor: SettingsEditor }) {
           {trMessage(error) || trMessage(command?.problem)}
         </p>
       )}
+      <FileViewerSetting />
       <h2>{tr('Sidebar sections')}</h2>
       {wholeSidebarOrder(snapshot.ui.sidebar.order).map((section) => (
         <label className="settings-row" key={section}>

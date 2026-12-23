@@ -13,6 +13,7 @@ import {
   remoteSearchRequest,
 } from '@/domain/remote/contracts';
 import { remoteTerminalRequest } from '@/domain/remote/terminal';
+import { cameraRequestSchema } from '@/domain/files/cameras';
 import { webdavMountRequest } from '@/domain/remote/webdav';
 import { dragPicture } from '@/domain/files/drag-picture';
 import { remoteClipboardRequest, remoteDragRequest } from '@/domain/remote/clipboard';
@@ -933,12 +934,14 @@ export const schemas = {
   fileIdentity: z.tuple([localPath]),
   connectServer: z.tuple([z.string().min(3).max(2048)]),
   remoteMount: z.tuple([webdavMountRequest]),
+  camera: z.tuple([cameraRequestSchema]),
   remoteClipboard: z.tuple([remoteClipboardRequest]),
   remoteDrag: z.tuple([remoteDragRequest]),
   taggedFiles: z.tuple([z.string().trim().min(1).max(255), z.array(localPath).min(1).max(100)]),
   nativeFilePanel: z.tuple([z.enum(['preview', 'share']), z.array(localPath).min(1).max(100)]),
   applications: z.tuple([z.array(localPath).min(1).max(2000)]),
   applicationIcon: z.tuple([id]),
+  fileViewer: z.tuple([z.enum(['status', 'on', 'off'])]),
   windowButtons: z.tuple([z.boolean()]),
   chooseApplication: z.tuple([]),
   openWith: z.tuple([z.array(localPath).min(1).max(2000), id]),
@@ -1302,12 +1305,14 @@ export const methodWindows = {
   fileIdentity: 'viewer',
   connectServer: 'viewer',
   remoteMount: 'viewer',
+  camera: 'viewer',
   remoteClipboard: 'viewer',
   remoteDrag: 'viewer',
   taggedFiles: 'viewer',
   nativeFilePanel: 'viewer',
   applications: 'viewer',
   applicationIcon: 'viewer',
+  fileViewer: 'both',
   windowButtons: 'viewer',
   chooseApplication: 'viewer',
   openWith: 'viewer',

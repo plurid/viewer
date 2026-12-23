@@ -1,0 +1,332 @@
+<style>
+  :root {
+    color-scheme: light dark;
+    font:
+      14px system-ui,
+      sans-serif;
+    --ink: light-dark(#202428, #e5e8eb);
+    --muted: light-dark(#5c6670, #a3adb8);
+    --surface: light-dark(#ffffff, #30343a);
+    --space: light-dark(#f3f5f7, #272b30);
+    --line: light-dark(#d5dadf, #474e57);
+    --accent: light-dark(#1f6f8f, #7fb9d6);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--surface);
+  }
+  main {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    max-width: 64ch;
+    line-height: 1.5;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .problem {
+    color: light-dark(#a3352c, #ff9d94);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  label.check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+    font-size: 14px;
+  }
+  input,
+  select,
+  button {
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--space);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-height: 32px;
+    padding: 6px 10px;
+  }
+  input[type='checkbox'],
+  input[type='range'] {
+    min-height: 0;
+  }
+  input[type='number'] {
+    width: 96px;
+  }
+  button:disabled {
+    opacity: 0.5;
+  }
+  table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: end;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  th:first-child,
+  td:first-child {
+    text-align: start;
+  }
+  .scroll {
+    overflow: auto;
+  }
+  svg {
+    width: 100%;
+    max-height: calc(100vh - 220px);
+  }
+  polygon {
+    fill: var(--space);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  svg text {
+    fill: var(--muted);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+</style>
+<main>
+  <h1>Make a Box</h1>
+  <p class="muted">
+    Outside sizes, in millimeters. The box is open at the top. Cut a small test joint first: every
+    sheet and laser differs.
+  </p>
+  <div class="controls" id="sizes">
+    <label>Width <input id="width" type="number" min="20" max="1500" step="any" /></label>
+    <label>Depth <input id="depth" type="number" min="20" max="1500" step="any" /></label>
+    <label>Height <input id="height" type="number" min="20" max="1500" step="any" /></label>
+    <label
+      >Sheet thickness <input id="thickness" type="number" min="0.5" max="30" step="any"
+    /></label>
+    <label>Finger width <input id="finger" type="number" min="2" max="200" step="any" /></label>
+    <label>Beam width <input id="kerf" type="number" min="0" max="2" step="any" /></label>
+    <button id="save" type="button">Save DXF…</button>
+  </div>
+  <p id="result" role="status"></p>
+  <svg id="drawing" role="img" aria-label="The five panels"></svg>
+</main>
+<script type="module">
+  const api = window.viewerCanvas;
+  const $ = (id) => document.getElementById(id);
+  const names = ['width', 'depth', 'height', 'thickness', 'finger', 'kerf'];
+  const usual = { width: 160, depth: 110, height: 70, thickness: 3, finger: 12, kerf: 0.15 };
+  const saved = api.getState();
+  for (const name of names) $(name).value = saved[name] ?? usual[name];
+
+  /** Where the fingers of one edge change, between its two corners: an odd number of them. */
+  function fingers(from, to, wanted) {
+    let count = Math.max(1, Math.round((to - from) / wanted));
+    if (count % 2 === 0) count = Math.max(1, count - 1);
+    return Array.from({ length: count + 1 }, (_, index) => from + ((to - from) * index) / count);
+  }
+  /**
+   * The outline of a panel. `owns(x, y)` says which cells of a grid are the panel's; the border
+   * between owned and other cells is followed once around, so two panels that own opposite cells of
+   * an edge always fit.
+   */
+  function outline(xs, ys, owns) {
+    const own = (i, j) => i >= 0 && j >= 0 && i < xs.length - 1 && j < ys.length - 1 && owns(i, j);
+    const next = new Map();
+    const edge = (a, b, c, d) => next.set(`${a},${b}`, [c, d]);
+    for (let i = 0; i < xs.length - 1; i++)
+      for (let j = 0; j < ys.length - 1; j++) {
+        if (!own(i, j)) continue;
+        if (!own(i, j - 1)) edge(i, j, i + 1, j);
+        if (!own(i + 1, j)) edge(i + 1, j, i + 1, j + 1);
+        if (!own(i, j + 1)) edge(i + 1, j + 1, i, j + 1);
+        if (!own(i - 1, j)) edge(i, j + 1, i, j);
+      }
+    const first = [...next.keys()][0].split(',').map(Number);
+    const points = [];
+    let [i, j] = first;
+    do {
+      points.push([i, j]);
+      [i, j] = next.get(`${i},${j}`);
+    } while (i !== first[0] || j !== first[1]);
+    return points
+      .filter(([a, b], index) => {
+        const [c, d] = points.at(index - 1);
+        const [e, f] = points[(index + 1) % points.length];
+        return (a - c) * (f - b) !== (b - d) * (e - a);
+      })
+      .map(([a, b]) => [xs[a], ys[b]]);
+  }
+  /** Moves each side out by half the beam, so what the beam burns away is not missing. */
+  function widen(points, by) {
+    return points.map(([x, y], index) => {
+      const [px, py] = points.at(index - 1);
+      const [nx, ny] = points[(index + 1) % points.length];
+      const [dx, dy] = [
+        Math.sign(x - px) || Math.sign(nx - x),
+        Math.sign(y - py) || Math.sign(ny - y),
+      ];
+      return [x + dy * by, y - dx * by];
+    });
+  }
+  function panels({ width: w, depth: d, height: h, thickness: t, finger, kerf }) {
+    const across = [0, ...fingers(t, w - t, finger), w];
+    const deep = [0, ...fingers(t, d - t, finger), d];
+    const tall = [0, ...fingers(t, h, finger)];
+    const inner = (index, list) => index > 0 && index < list.length - 2;
+    // Along an upright corner the front has the first finger; along the floor, the floor has it.
+    const front = (i, j) => (inner(i, across) ? j > 0 || i % 2 === 0 : j === 0 || j % 2 === 1);
+    const side = (i, j) => (inner(i, deep) ? j > 0 || i % 2 === 0 : j > 0 && j % 2 === 0);
+    const floor = (i, j) =>
+      inner(i, across) ? inner(j, deep) || i % 2 === 1 : inner(j, deep) && j % 2 === 1;
+    const gap = Math.max(6, kerf * 4);
+    const shapes = [
+      ['Front', across, tall, front, 0, 0],
+      ['Back', across, tall, front, w + gap, 0],
+      ['Left', deep, tall, side, 0, h + gap],
+      ['Right', deep, tall, side, d + gap, h + gap],
+      ['Floor', across, deep, floor, 2 * (d + gap), h + gap],
+    ];
+    return shapes.map(([name, xs, ys, owns, x, y]) => ({
+      name,
+      points: widen(outline(xs, ys, owns), kerf / 2).map(([a, b]) => [a + x, b + y]),
+    }));
+  }
+  function problem(size) {
+    if (names.some((name) => !Number.isFinite(size[name]) || !$(name).checkValidity()))
+      return 'Check the sizes: one is missing or outside what the box can be.';
+    const least = Math.min(size.width, size.depth, size.height);
+    if (least < size.thickness * 4) return 'The sheet is too thick for a box this small.';
+    if (size.finger < size.thickness)
+      return 'Make the fingers at least as wide as the sheet is thick.';
+    return '';
+  }
+  let drawn = [];
+  function draw() {
+    const size = Object.fromEntries(names.map((name) => [name, $(name).valueAsNumber]));
+    const wrong = problem(size);
+    drawn = wrong ? [] : panels(size);
+    if (drawn.reduce((sum, panel) => sum + panel.points.length, 0) > 2000) {
+      drawn = [];
+      $('result').textContent = 'That is more fingers than one drawing can hold. Make them wider.';
+    } else
+      $('result').textContent =
+        wrong ||
+        `Inside: ${[
+          size.width - 2 * size.thickness,
+          size.depth - 2 * size.thickness,
+          size.height - size.thickness,
+        ]
+          .map((value) => value.toLocaleString(undefined, { maximumFractionDigits: 2 }))
+          .join(' × ')} mm.`;
+    $('result').className = drawn.length ? '' : 'problem';
+    $('save').disabled = !drawn.length;
+    const all = drawn.flatMap((panel) => panel.points);
+    const right = Math.max(1, ...all.map(([x]) => x));
+    const bottom = Math.max(1, ...all.map(([, y]) => y));
+    $('drawing').setAttribute('viewBox', `-4 -4 ${right + 8} ${bottom + 8}`);
+    $('drawing').replaceChildren(
+      ...drawn.flatMap(({ name, points }) => {
+        const shape = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        // a drawing for a cutter counts up from the bottom; the screen counts down from the top
+        shape.setAttribute('points', points.map(([x, y]) => `${x},${bottom - y}`).join(' '));
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        const middle = (axis) =>
+          (Math.min(...points.map((point) => point[axis])) +
+            Math.max(...points.map((point) => point[axis]))) /
+          2;
+        label.setAttribute('x', middle(0));
+        label.setAttribute('y', bottom - middle(1));
+        label.setAttribute('font-size', Math.max(3, right / 45));
+        label.textContent = name;
+        return [shape, label];
+      }),
+    );
+  }
+  function dxf() {
+    const lines = [
+      '0',
+      'SECTION',
+      '2',
+      'HEADER',
+      '9',
+      '$ACADVER',
+      '1',
+      'AC1015',
+      '9',
+      '$INSUNITS',
+      '70',
+      '4',
+      '0',
+      'ENDSEC',
+      '0',
+      'SECTION',
+      '2',
+      'ENTITIES',
+    ];
+    for (const { points } of drawn) {
+      lines.push(
+        '0',
+        'LWPOLYLINE',
+        '100',
+        'AcDbEntity',
+        '8',
+        'CUT',
+        '100',
+        'AcDbPolyline',
+        '90',
+        String(points.length),
+        '70',
+        '1',
+      );
+      for (const [x, y] of points) lines.push('10', x.toFixed(4), '20', y.toFixed(4));
+    }
+    return [...lines, '0', 'ENDSEC', '0', 'EOF', ''].join('\n');
+  }
+  $('sizes').oninput = draw;
+  $('sizes').onchange = () =>
+    api.setState(
+      Object.fromEntries(
+        names
+          .filter((name) => Number.isFinite($(name).valueAsNumber))
+          .map((name) => [name, $(name).valueAsNumber]),
+      ),
+    );
+  $('save').onclick = () =>
+    api.requestExport({
+      format: 'dxf',
+      name: `Box ${names
+        .slice(0, 3)
+        .map((name) => $(name).value)
+        .join(' x ')} mm`,
+      content: dxf(),
+    });
+  draw();
+</script>

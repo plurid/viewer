@@ -42,6 +42,67 @@ document; there is no separate plugin registry or executor. The library reads at
 documents from its own private directory. Invalid entries show an error, linked files are ignored,
 and documents open in another window cannot be changed.
 
+## Write a tool by hand
+
+A tool is a folder with two files, and any others it needs beside them. Open it with **More → Open
+Canvas…** in Chat. Viewer copies it, so later edits to the folder need opening it again.
+
+```text
+Prices/
+  tool.json
+  index.html
+  rates.csv
+```
+
+```json
+{
+  "format": 1,
+  "title": "Prices",
+  "description": "Works out an offer from a quantity.",
+  "author": "Ana",
+  "state": { "quantity": 20 },
+  "files": ["rates.csv"]
+}
+```
+
+| Field         | Meaning                                                                              |
+| ------------- | ------------------------------------------------------------------------------------ |
+| `format`      | `1`. Required                                                                        |
+| `title`       | The tool's name, up to 200 characters. Required                                      |
+| `description` | One sentence, up to 500 characters                                                   |
+| `author`      | Up to 100 characters                                                                 |
+| `state`       | The inputs it starts with, as `getState()` returns them                              |
+| `files`       | Up to 24 file names in the same folder. They become `assets`; links are not followed |
+
+`index.html` holds the page's content without `<html>` or `<head>`: styles, elements and one
+`<script type="module">`. It runs in the sandbox below, with the [runtime API](#runtime-api). An
+unknown field, a path in `files` or a file over its limit is refused, and Viewer says which.
+
+```html
+<label>Quantity <input id="quantity" type="number" min="1" /></label>
+<output id="total"></output>
+<script type="module">
+  const api = window.viewerCanvas;
+  const quantity = document.getElementById('quantity');
+  const show = () => {
+    document.getElementById('total').textContent = quantity.value * 4.5;
+  };
+  quantity.value = api.getState().quantity;
+  quantity.oninput = show;
+  quantity.onchange = () => api.setState({ quantity: Number(quantity.value) });
+  show();
+</script>
+```
+
+### The gallery
+
+**Tool Library → Gallery** lists the tools in `packages/viewer-electron/app/assets/gallery`, which
+ship with Viewer. Adding one opens a copy that belongs to the person and downloads nothing. To
+propose a tool, add its folder there, its name and sentence to `src/domain/canvases/gallery.ts`, and
+tests that run its page (`tests/gallery-tools.test.ts`). It has to work without a network or a
+model, say what is missing, and save results only through `requestExport`. A tool by someone else
+shows its author and **Reviewed**.
+
 ## Runtime API
 
 Generated HTML receives `window.viewerCanvas`:

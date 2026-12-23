@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "title": "Make a Box",
+  "description": "Draws a box with finger joints for a laser cutter, from its size and the thickness of the sheet, and saves it as DXF.",
+  "author": "Viewer",
+  "state": {}
+}

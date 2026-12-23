@@ -72,6 +72,7 @@ const config: ForgeConfig = {
     beforeAsar: inputs ? [({ buildPath }) => restoreAlphaVersion(buildPath, version)] : [],
     extraResource: [
       'assets/licenses',
+      'assets/gallery',
       `assets/${officeRuntimeName}`,
       ...(process.platform === 'darwin'
         ? [
@@ -98,6 +99,8 @@ const config: ForgeConfig = {
       ...(process.platform === 'darwin' && channel === 'direct'
         ? ['assets/viewer-webdav-mount']
         : []),
+      // Phones and cameras: the Store build has no entitlement for them.
+      ...(process.platform === 'darwin' && channel === 'direct' ? ['assets/viewer-cameras'] : []),
     ],
     // Before signing, which seals it. It opens files as Open With does, so only the direct build has it.
     afterCopyExtraResources:

@@ -25,19 +25,20 @@ set `VIEWER_BUILD_ARCH`, it must match that architecture.
 
 On another platform these report the message shown and the rest of Viewer stays available.
 
-| Feature                                                                                   | Elsewhere                                                                                                    |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Local speech recognition                                                                  | "Local speech has not been bundled for this platform."                                                       |
-| Agent `git_status` and `git_diff`                                                         | "Contained agent Git inspection is currently available on macOS. Use the Git review plane on this platform." |
-| External terminal apps                                                                    | "External terminal adapters currently support macOS. Embedded terminals remain available."                   |
-| **Open With** application choice                                                          | "Viewer can't list apps on this system. Use Open in Default App instead."                                    |
-| Printing PDFs                                                                             | "Printing PDFs requires macOS."                                                                              |
-| Finder aliases                                                                            | "Finder aliases require macOS."                                                                              |
-| Pasting a picture as a PNG                                                                | Not offered until clipboard files can take priority over picture renditions                                  |
-| Instant copies (APFS clones)                                                              | Files are copied byte by byte                                                                                |
-| Spotlight name search                                                                     | Not offered                                                                                                  |
-| HEIC, HEIF and BMP decoding, RAW rendering, OCR, file tags and the `viewer` shell command | Bundled as macOS helpers only                                                                                |
-| Services menu items and Shortcuts actions                                                 | Not offered                                                                                                  |
+| Feature                                                                                             | Elsewhere                                                                                                    |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Local speech recognition                                                                            | "Local speech has not been bundled for this platform."                                                       |
+| Agent `git_status` and `git_diff`                                                                   | "Contained agent Git inspection is currently available on macOS. Use the Git review plane on this platform." |
+| External terminal apps                                                                              | "External terminal adapters currently support macOS. Embedded terminals remain available."                   |
+| **Open With** application choice                                                                    | "Viewer can't list apps on this system. Use Open in Default App instead."                                    |
+| Printing PDFs                                                                                       | "Printing PDFs requires macOS."                                                                              |
+| Finder aliases                                                                                      | "Finder aliases require macOS."                                                                              |
+| Pasting a picture as a PNG                                                                          | Not offered until clipboard files can take priority over picture renditions                                  |
+| Instant copies (APFS clones)                                                                        | Files are copied byte by byte                                                                                |
+| Spotlight name search                                                                               | Not offered                                                                                                  |
+| HEIC, HEIF and BMP decoding, RAW rendering, OCR, file tags and the `viewer` shell command           | Bundled as macOS helpers only                                                                                |
+| **Import from Phone or Camera…**, **Copy as Administrator…** and **Show in Finder** from other apps | Not offered                                                                                                  |
+| Services menu items and Shortcuts actions                                                           | Not offered                                                                                                  |
 
 The image, video, audio and PDF processors are bundled per macOS architecture
 (`viewer-processors-darwin-<arch>`, `viewer-optimizers-darwin-<arch>`,
@@ -50,6 +51,9 @@ are pending.
 
 | Feature                                                    | Direct build                                                                                 | App Store build                                                                              |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Show in Finder** from other apps opens Viewer            | Yes, when turned on                                                                          | No: the sandbox cannot change another app's default                                          |
+| **Copy as Administrator…**                                 | Yes                                                                                          | No                                                                                           |
+| **Import from Phone or Camera…**                           | Yes                                                                                          | No                                                                                           |
 | Services menu items and Shortcuts actions                  | Included                                                                                     | Not offered: they hand Viewer a file without its folder, as Open With does                   |
 | Folder access                                              | Native folder panel, macOS privacy prompts and **Open Privacy Settings…** when macOS refuses | Security-scoped bookmarks, with **Open Privacy Settings…** if macOS still refuses            |
 | Dictation (local Whisper and hosted speech)                | Yes                                                                                          | Yes: audio-input entitlement and sandboxed helper (signed Store-build qualification pending) |

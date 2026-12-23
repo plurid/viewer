@@ -11,7 +11,7 @@ vi.mock('electron', () => ({
 vi.mock('@/desktop/transforms/process', () => ({ runProcessor: native.processor }));
 import { AppIcons } from '@/desktop/native/app-icons';
 import { nativeAppIcon } from '@/desktop/native/native-app-icon';
-import { hasBundleIcon } from '@/renderer/explorer/app-icon';
+import { hasOwnIcon } from '@/renderer/explorer/app-icon';
 import { isPackage } from '@/domain/files/entries';
 import { setAssetRoot } from '@/desktop/native/assets';
 
@@ -62,13 +62,15 @@ describe('application icons', () => {
     await expect(icons.get('/Applications/X.app', 'small', 1)).resolves.toBe('data:x');
   });
   it('shows the icon of applications and other bundles, which Finder shows as files', () => {
-    expect(hasBundleIcon({ directory: true, extension: 'app' })).toBe(true);
+    expect(hasOwnIcon({ directory: true, extension: 'app' })).toBe(true);
     for (const extension of ['prefPane', 'rtfd', 'pages', 'key', 'xcodeproj'])
       expect(isPackage({ directory: true, extension: extension.toLowerCase() }), extension).toBe(
         true,
       );
-    expect(hasBundleIcon({ directory: false, extension: 'app' })).toBe(false);
-    expect(hasBundleIcon({ directory: true, extension: '' })).toBe(false);
+    expect(hasOwnIcon({ directory: false, extension: 'app' })).toBe(false);
+    expect(hasOwnIcon({ directory: true, extension: '' })).toBe(false);
+    expect(hasOwnIcon({ directory: true, extension: '', customIcon: true })).toBe(true);
+    expect(hasOwnIcon({ directory: false, extension: '', customIcon: true })).toBe(false);
   });
   it('renders correctly sized bundle icons in the private helper without Quick Look fallback', async () => {
     const png = (size: number) => {

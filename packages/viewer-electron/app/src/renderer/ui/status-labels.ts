@@ -90,6 +90,7 @@ const operationLabels: Readonly<Record<OperationKind, string>> = {
   extract: tr('Extract'),
   convert: tr('Quick Action'),
   'disk-image': tr('New Disk Image'),
+  'admin-copy': tr('Copy as Administrator'),
   rewrite: tr('Save'),
 };
 

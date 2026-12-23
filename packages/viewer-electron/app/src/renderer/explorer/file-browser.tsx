@@ -423,19 +423,22 @@ export function FileBrowserView({
 /** The line under a files plane's items: how many there are, how many are chosen and their size. */
 export function FolderStatus({
   browser,
+  count = browser.entries.length,
   fallback,
   size,
 }: {
   browser: FileBrowser;
+  /** How many the folder has, when collapsed groups keep some out of the view. */
+  count?: number;
   fallback: string;
   /** The size of what is chosen, where the view has its own. */
   size?: ReactNode;
 }): ReactNode {
-  const { entries, selected } = browser;
+  const { selected } = browser;
   return (
     <footer className="folder-status">
       <span>
-        {plural(entries.length, 'item')}
+        {plural(count, 'item')}
         {selected.length
           ? ` · ${countedText(selected.length, '{count} selected', '{count} selected')}`
           : ''}

@@ -10825,6 +10825,103 @@ export const romanian: Catalog = {
       '„{missing}” lipsește. O arhivă împărțită se deschide când toate părțile sunt în același dosar. Nu s-a extras nimic.',
     '“{basename}” is a link or a special file, not a part of the archive. Nothing was extracted.':
       '„{basename}” este un link sau un fișier special, nu o parte a arhivei. Nu s-a extras nimic.',
+    'Copy as Administrator': 'Copiază ca administrator',
+    'Copy as administrator': 'Copiere ca administrator',
+    'Copy as Administrator…': 'Copiază ca administrator…',
+    'Viewer wants to copy “{name}” into {folder}.': 'Viewer vrea să copieze „{name}” în {folder}.',
+    'Other apps': 'Alte aplicații',
+    'Show in Finder opens Viewer': '„Afișează în Finder” deschide Viewer',
+    'Show in Finder Opens Viewer': '„Afișează în Finder” deschide Viewer',
+    'Another app has this now: {app}. Turning it on here replaces it.':
+      'Acum le deschide altă aplicație: {app}. Dacă activezi opțiunea, Viewer îi ia locul.',
+    'Files other apps send are shown selected in their folder. Files you open from Finder still open. An app may need to be reopened first.':
+      'Fișierele trimise de alte aplicații apar selectate în dosarul lor. Fișierele pe care le deschizi din Finder se deschid ca până acum. Unele aplicații trebuie repornite mai întâi.',
+    'Files other apps show in Finder are shown in Viewer instead. Run it again to undo.':
+      'Fișierele pe care alte aplicații le afișează în Finder apar în Viewer. Rulează comanda din nou ca să revii.',
+    'This build of Viewer can’t take over Show in Finder.':
+      'Această versiune de Viewer nu poate înlocui Finder la „Afișează în Finder”.',
+    'Show in Finder in other apps now opens Viewer.':
+      '„Afișează în Finder” din alte aplicații deschide acum Viewer.',
+    'Show in Finder in other apps opens Finder again.':
+      '„Afișează în Finder” din alte aplicații deschide din nou Finder.',
+    'Import from Phone or Camera…': 'Importă de pe telefon sau cameră…',
+    'Import from Phone or Camera': 'Import de pe telefon sau cameră',
+    '{name} is locked': '{name}: dispozitivul este blocat',
+    'Unlock it, and choose Trust if it asks about this computer.':
+      'Deblochează-l și alege „Autorizează” dacă întreabă de acest computer.',
+    '{name} was disconnected': '{name}: dispozitivul a fost deconectat',
+    '{name} could not be opened': '{name}: dispozitivul nu a putut fi deschis',
+    'Unplug it, plug it in again, and close other apps that are importing from it.':
+      'Scoate cablul, conectează-l din nou și închide celelalte aplicații care importă de pe dispozitiv.',
+    'Imported {items}': 'Importate: {items}',
+    '{count} already there': '{count} existau deja',
+    'Viewer lost its connection to the device. Open this window again.':
+      'Viewer a pierdut legătura cu dispozitivul. Deschide din nou această fereastră.',
+    'The device': 'Dispozitivul',
+    Device: 'Dispozitiv',
+    '{selected} of {total} selected · {size}': '{selected} din {total} selectate · {size}',
+    'Select None': 'Deselectează tot',
+    'Photos and videos on {name}': 'Fotografii și clipuri video de pe {name}',
+    'No phone or camera is connected': 'Nu este conectat niciun telefon și nicio cameră',
+    'Looking for devices…': 'Se caută dispozitive…',
+    'Connect an iPhone, an iPad or a camera with its cable, then unlock it. Android phones do not share their photos this way.':
+      'Conectează prin cablu un iPhone, un iPad sau o cameră, apoi deblochează dispozitivul. Telefoanele Android nu își oferă fotografiile în acest fel.',
+    '{name} has no photos or videos': 'Nu există fotografii sau clipuri video pe {name}',
+    'Import into': 'Importă în',
+    'Skip items the folder already has': 'Omite articolele care există deja în dosar',
+    Importing: 'Se importă',
+    'Show in Folder': 'Arată în dosar',
+    '{count} more could not be imported.': 'Alte {count} nu au putut fi importate.',
+    'Cancel Import': 'Anulează importul',
+    'Import {items}': 'Importă {items}',
+    'The administrator password was not given. Nothing was copied.':
+      'Parola de administrator nu a fost introdusă. Nu s-a copiat nimic.',
+    'This build of Viewer can’t copy as administrator.':
+      'Această versiune de Viewer nu poate copia ca administrator.',
+    'This build of Viewer can’t import from phones and cameras.':
+      'Această versiune de Viewer nu poate importa de pe telefoane și camere.',
+    'Open Import from Phone or Camera again.': 'Deschide din nou Import de pe telefon sau cameră.',
+    'Wait for the import to finish, or cancel it.':
+      'Așteaptă terminarea importului sau anulează-l.',
+    'The device sent only part of this item.':
+      'Dispozitivul a trimis doar o parte din acest articol.',
+    'An unfinished item could not go to the Trash. It is kept at {path}.':
+      'Un articol neterminat nu a putut fi mutat în Coș. A rămas la {path}.',
+    'This item is no longer on the device.': 'Acest articol nu mai este pe dispozitiv.',
+    'The device gave an unusable file name.':
+      'Dispozitivul a dat un nume de fișier care nu poate fi folosit.',
+    'The device was disconnected.': 'Dispozitivul a fost deconectat.',
+    'An import is already running.': 'Un import este deja în curs.',
+    'Choose a folder to import into.': 'Alege un dosar în care să imporți.',
+    'You don’t have permission to add items to this folder.':
+      'Nu ai permisiunea să adaugi articole în acest dosar.',
+    'Import canceled': 'Import oprit',
+    'A tool runs without a model or a network, and reads only the files you drop on it. Your copy is yours to change.':
+      'Un instrument funcționează fără model și fără rețea și citește numai fișierele pe care le tragi peste el. Copia ta îți aparține și o poți modifica.',
+    'By {author} · Reviewed': 'De {author} · Verificat',
+    'Made by Viewer': 'Făcut de Viewer',
+    'Add {tool}': 'Adaugă {tool}',
+    'Your Tools': 'Instrumentele tale',
+    'Browse the Gallery': 'Deschide galeria',
+    'Chart a Table': 'Grafic dintr-un tabel',
+    'Draws a CSV or TSV file as lines, bars or points, and sums up its columns.':
+      'Desenează un fișier CSV sau TSV cu linii, bare sau puncte și îi totalizează coloanele.',
+    'Compare Two Pictures': 'Compară două imagini',
+    'Puts two pictures over each other with a divider, side by side, or as the difference between them.':
+      'Arată două imagini suprapuse, cu o linie de separare, una lângă alta sau ca diferență între ele.',
+    'Plan a Cut List': 'Plan de debitare',
+    'Fits the pieces you need into boards, bars or pipes with little waste, counting the width of the saw cut.':
+      'Așază piesele de care ai nevoie pe scânduri, bare sau țevi cu pierderi mici, ținând cont de lățimea tăieturii.',
+    'Make a Box': 'Cutie cu îmbinări',
+    'Draws a box with finger joints for a laser cutter, from its size and the thickness of the sheet, and saves it as DXF.':
+      'Desenează o cutie cu îmbinări în dinți pentru tăiere cu laser, după dimensiuni și grosimea plăcii, și o salvează ca DXF.',
+    'Keep a Checklist': 'Listă de verificare',
+    'Steps to tick off, from a Markdown or text file you drop on it or typed by hand, saved as Markdown.':
+      'Pași de bifat, dintr-un fișier Markdown sau text tras peste ea ori scriși de mână, salvați ca Markdown.',
+    'No command has run since Viewer opened.': 'Nu a rulat nicio comandă de la deschiderea Viewer.',
+    'Open plane': 'Panou deschis',
+    'Folders without a view of their own now open in this one.':
+      'Dosarele fără un mod de afișare propriu se deschid acum în acesta.',
     'The action was not confirmed. Nothing was run.':
       'Acțiunea nu a fost confirmată. Nu s-a rulat nimic.',
     'Viewer couldn’t ask you to confirm, so nothing ran.':

@@ -49,7 +49,7 @@ import { renderedImageFormats } from '@/domain/previews/images/rendered';
 import { thumbnailByteLimit } from '@/domain/previews/images/thumbnails';
 import { previewsAsFile } from '@/domain/previews/documents/embedded';
 import { PreviewActivity } from '@/renderer/previews/activity';
-import { AppIcon, hasBundleIcon } from './app-icon';
+import { AppIcon, hasOwnIcon } from './app-icon';
 import {
   acceptsDrop,
   droppedPaths,
@@ -123,7 +123,7 @@ export function FileIcon({ entry, size = 18 }: { entry: FileEntry; size?: number
     );
   return (
     <span className={`file-icon family-${family}`}>
-      {hasBundleIcon(entry) ? <AppIcon entry={entry} size={size} fallback={symbol} /> : symbol}
+      {hasOwnIcon(entry) ? <AppIcon entry={entry} size={size} fallback={symbol} /> : symbol}
       {entry.kind === 'symlink' && <Icon name="alias" size={11} className="symlink-mark" />}
       <GitBadge entry={entry} />
       {entry.directory && <SharedMark path={entry.path} />}
@@ -1014,7 +1014,7 @@ export function GalleryView(props: FileViewProps) {
             within={props.paneID}
             {...activity}
           />
-        ) : selected && hasBundleIcon(selected) ? (
+        ) : selected && hasOwnIcon(selected) ? (
           // an application or bundle shows its own icon, as Finder's preview does
           <div className="gallery-bundle">
             <AppIcon entry={selected} size={128} fallback={<Icon name="folder" size={64} />} />

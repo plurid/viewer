@@ -259,3 +259,48 @@ Trash.
      - Must see: the archive lists the added file beside what it had; after **⌘Z** it is as before,
        and the added file is still in the folder.
      - About: `add-to-archive`
+137. **Show a file from another app in Viewer.**
+     - Setup: the packaged Viewer in the Applications folder, opened once.
+     - Steps: turn on **Settings → Navigation → Show in Finder opens Viewer**; quit your browser and
+       open it; download a small file and choose **Show in Finder** beside it; double-click a
+       picture in Finder that opens with Viewer; quit Viewer and choose **Show in Finder** in the
+       browser again; turn the setting off and choose it once more.
+     - Must see: the download is selected in its folder in Viewer, also when Viewer was closed; the
+       picture opens as a preview; with the setting off, Finder shows the file.
+     - About: `show-in-finder-here`
+138. **Get a file's text in a shortcut.**
+     - Setup: the packaged Viewer, opened once.
+     - Steps: in Apple's **Shortcuts** app click **+**; add **Select File**, **Get Text with
+       Viewer** and **Show Result**, then press **▶** and choose a PDF; do it again with a photo of
+       a printed page; make another shortcut with **Find Files with Viewer**, a folder of yours and
+       part of a file name.
+     - Must see: the text of the PDF and of the photo; the files whose names have your words; no
+       file changed.
+     - About: `new-scratch-plane`
+139. **Copy a font as administrator.**
+     - Setup: an account that is an administrator, and a font or any small file.
+     - Steps: copy the file into `/Library/Fonts`; choose **Copy as Administrator…** in **File
+       operations** and press **Cancel** in the password window; choose it again and type the
+       password; do it all once more with the same file.
+     - Must see: the first try says you do not have permission; Cancel copies nothing; the password
+       copies it; the second copy has a new name and the first is untouched. Remove both copies in
+       Finder when done.
+     - About: `recent-operations`
+140. **Import photos from an iPhone.**
+     - Setup: an iPhone or a camera with its cable, and an empty folder.
+     - Steps: open the folder; choose **Import from Phone or Camera…** in **⌘K** with the phone
+       locked; connect it, unlock it and trust the computer; choose three photos and a video and
+       **Import**; choose the same ones and **Import** again; choose many, **Import**, and pull the
+       cable partway.
+     - Must see: Viewer says when the phone is locked; the photos open and keep their dates; the
+       second import says they are already there; after the cable is out, the finished items are
+       whole and the rest are named; everything is still on the phone.
+     - About: `import-from-camera`
+141. **Use a tool from the gallery.**
+     - Setup: a CSV file of your own, such as a bank or sensor export.
+     - Steps: choose **Tool Library** in **⌘K**, then **Gallery**; add **Chart a Table** and drop
+       the file on it; change what runs across and how it is drawn; choose **Save Summary…** and
+       save; close the plane and open the tool again from **Tool Library**.
+     - Must see: the chart has the file's columns and its sums are right; the saved CSV opens; the
+       tool comes back with the choices you made.
+     - About: `tool-library`

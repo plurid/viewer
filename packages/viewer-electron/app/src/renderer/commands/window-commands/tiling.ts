@@ -125,7 +125,17 @@ export function tilingCommands({ actions, state, windowScope }: WindowScopes): C
     tiling && apply({ ...tiling, layout: next, tree: undefined });
   const main = (delta: number) => () =>
     tiling &&
-    apply({ ...tiling, main: Math.min(0.8, Math.max(0.2, tiling.main + delta)), tree: undefined });
+    apply({
+      ...tiling,
+      // a layout of equal tiles has no main one: the first becomes it, on the side it is on
+      ...(tiling.layout.startsWith('main-')
+        ? { main: Math.min(0.8, Math.max(0.2, tiling.main + delta)) }
+        : {
+            layout: tiling.layout === 'even-vertical' ? 'main-horizontal' : 'main-vertical',
+            main: 0.5 + delta,
+          }),
+      tree: undefined,
+    });
   const command = (definition: Omit<CommandDefinition, 'group'>): CommandDefinition => ({
     ...definition,
     group: 'Space',

@@ -31,6 +31,8 @@ export interface WindowActions {
   tool: 'rotate' | 'scale' | 'translate' | null;
   goTo(): void;
   connectServer(): void;
+  /** Import from Phone or Camera…, into `folder` unless another is chosen. */
+  importFromCamera(folder: string | undefined): void;
   findTagged(): void;
   openWith(paths: string[]): void;
   /** Names a recorded macro and saves it as a command sequence. */

@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "title": "Chart a Table",
+  "description": "Draws a CSV or TSV file as lines, bars or points, and sums up its columns.",
+  "author": "Viewer",
+  "state": {}
+}

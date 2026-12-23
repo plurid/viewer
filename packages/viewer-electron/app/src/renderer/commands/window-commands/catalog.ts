@@ -128,6 +128,8 @@ export function catalogCommands({
           : pane.type === 'scratch'
             ? tr('Unsaved text')
             : pane.path,
+      // a file by the same name can be listed under it
+      badge: tr('Open plane'),
       aliases: ['plane', 'switch'],
       icon: pane.type === 'folder' ? 'folder' : 'file',
       remember: false,

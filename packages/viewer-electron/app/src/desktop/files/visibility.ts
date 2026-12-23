@@ -13,6 +13,8 @@ export interface ItemFlags {
 export interface FolderFlags {
   hidden: readonly string[];
   notDownloaded: readonly string[];
+  /** Given an icon of their own in Finder. Absent from a helper built before it was read. */
+  customIcon?: readonly string[];
 }
 export interface FileVisibility {
   folderFlags(folder: string): Promise<FolderFlags>;

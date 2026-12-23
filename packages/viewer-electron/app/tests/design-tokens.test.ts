@@ -74,7 +74,7 @@ function offScaleSpacing(text: string): number {
  */
 const spacingBudgets: Record<string, number> = {
   'browser/browser.css': 4,
-  'chat/chat.css': 9,
+  'chat/chat.css': 8,
   'command-line/spoken.css': 1,
   'commands/capabilities.css': 1,
   'fabrication/check.css': 3,

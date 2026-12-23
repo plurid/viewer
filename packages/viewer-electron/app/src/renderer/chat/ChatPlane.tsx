@@ -3,6 +3,7 @@ import { tr, trMessage } from '@/domain/language/text';
 import { modelDataLabels } from '@/domain/models/permissions';
 import type { ModelDataLevel } from '@/domain/models/permissions';
 import { relativePathLabel } from '@/domain/files/paths';
+import { baseName } from '@/domain/workspaces/planes';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 import '@/renderer/canvases/canvas.css';
 import { useEffect, useId, useRef } from 'react';
@@ -146,7 +147,9 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
         {document.scopes.length ? (
           <ul className="chat-context-items">
             {document.scopes.map((scope) => {
-              const label = relativePathLabel(document.path, scope.path);
+              const relative = relativePathLabel(document.path, scope.path);
+              // the conversation's own folder, by its name
+              const label = relative === '.' ? baseName(scope.path) : relative;
               return (
                 <li key={scope.path}>
                   <button

@@ -179,6 +179,8 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
         : groupEntries(visible, groupBy),
     [groupBy, collapsing, lensGrouping.entries, lensGrouping.ordered, visible],
   );
+  // every item is in a collapsed group: the headings show, not an empty folder
+  const allCollapsed = groupBy === 'lens' && collapsing && !!visible.length;
   // Sizes: what takes the space, largest first (usage.tsx)
   const inSizes = view === 'sizes';
   const home = useViewer((state) => state.bootstrap.home);
@@ -532,7 +534,7 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
             )
           ) : view === 'columns' ? (
             <FileBrowserView browser={browser} path={path} mode={view} />
-          ) : !entries.length ? (
+          ) : !entries.length && !allCollapsed ? (
             <Empty
               icon={query ? 'search' : 'folder'}
               title={
@@ -571,6 +573,7 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
       </div>
       <FolderStatus
         browser={browser}
+        count={groupBy === 'lens' && collapsing ? visible.length : undefined}
         fallback={search.summary || (pane.showHidden ? tr('Hidden files shown') : '')}
         size={
           inSizes && selected.length ? (

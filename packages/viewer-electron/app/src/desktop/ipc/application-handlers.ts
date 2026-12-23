@@ -1,9 +1,9 @@
 import { tr } from '@/domain/language/text';
 import type { BrowserWindow } from 'electron';
-import { isPackage } from '@/domain/files/entries';
 import type { ApiHandlers } from './schemas';
 import type { Applications } from '@/desktop/native/applications';
 import type { AppIcons } from '@/desktop/native/app-icons';
+import type { FileViewer } from '@/desktop/native/file-viewer';
 import { entry } from '@/desktop/files/filesystem';
 import { chooseRemembered, type DialogAccess } from '@/desktop/native/dialogs';
 
@@ -15,10 +15,12 @@ type ApplicationHandlers = Pick<
   | 'applicationIcon'
   | 'chooseApplication'
   | 'appIcon'
+  | 'fileViewer'
 >;
 interface ApplicationPorts {
   applications: Pick<Applications, 'list' | 'open' | 'setDefault' | 'location' | 'register'>;
   icons: Pick<AppIcons, 'get'>;
+  fileViewer: Pick<FileViewer, 'status' | 'set'>;
   fileAccess: DialogAccess;
   requireWindow(owner: number): BrowserWindow;
 }
@@ -26,6 +28,8 @@ interface ApplicationPorts {
 /** The applications that open a window's files, and the icons drawn for them and for bundles. */
 export function createApplicationHandlers(ports: ApplicationPorts): ApplicationHandlers {
   return {
+    fileViewer: async ([action]) =>
+      action === 'status' ? ports.fileViewer.status() : ports.fileViewer.set(action === 'on'),
     applications: async ([paths]) => {
       await ports.fileAccess.require(paths);
       return ports.applications.list(paths);
@@ -65,8 +69,8 @@ export function createApplicationHandlers(ports: ApplicationPorts): ApplicationH
     appIcon: async ([file, size]) => {
       await ports.fileAccess.require([file]);
       const item = await entry(file);
-      if (!isPackage(item))
-        throw new Error('Icons are offered for applications and other bundles only.');
+      if (!item.directory)
+        throw new Error('Icons are offered for applications, other bundles and folders only.');
       const icon = await ports.icons.get(item.path, size, item.modified);
       await ports.fileAccess.require([file]);
       return icon;

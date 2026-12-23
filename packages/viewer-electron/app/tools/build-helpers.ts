@@ -197,4 +197,20 @@ if (process.platform === 'darwin') {
     ],
     { stdio: 'inherit' },
   );
+  // Phones and cameras through ImageCaptureCore; packaged in the direct build only.
+  execFileSync(
+    'xcrun',
+    [
+      'swiftc',
+      '-target',
+      target,
+      '-module-cache-path',
+      cache,
+      '-O',
+      'tools/cameras.swift',
+      '-o',
+      'assets/viewer-cameras',
+    ],
+    { stdio: 'inherit' },
+  );
 }

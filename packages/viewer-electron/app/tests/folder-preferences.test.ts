@@ -68,6 +68,7 @@ beforeEach(() => {
     dispatchEvent: vi.fn(),
     viewer: {
       save: vi.fn(),
+      stat: vi.fn(() => Promise.reject(new Error('No such folder.'))),
       settingsPatch: vi.fn(async (patches: SettingsPatch[]) => {
         const snapshot = structuredClone(getState().settings);
         snapshot.revision++;

@@ -13,6 +13,8 @@ export const launchRequestSchema = z
     paths: z.array(z.string().min(1).max(32768)).max(100),
     newWindow: z.boolean(),
     terminal: z.boolean(),
+    /** Show the paths selected in their folders: another app's Show in Finder. */
+    show: z.boolean().optional(),
     workspace: z.string().max(200).optional(),
     definition: z.string().min(1).max(200).optional(),
     workspacePicker: z.string().max(200).optional(),

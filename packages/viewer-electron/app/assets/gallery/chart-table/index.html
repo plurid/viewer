@@ -1,0 +1,421 @@
+<style>
+  :root {
+    color-scheme: light dark;
+    font:
+      14px system-ui,
+      sans-serif;
+    --ink: light-dark(#202428, #e5e8eb);
+    --muted: light-dark(#5c6670, #a3adb8);
+    --surface: light-dark(#ffffff, #30343a);
+    --space: light-dark(#f3f5f7, #272b30);
+    --line: light-dark(#d5dadf, #474e57);
+    --accent: light-dark(#1f6f8f, #7fb9d6);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--surface);
+  }
+  main {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    max-width: 64ch;
+    line-height: 1.5;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .problem {
+    color: light-dark(#a3352c, #ff9d94);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  label.check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+    font-size: 14px;
+  }
+  input,
+  select,
+  button {
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--space);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-height: 32px;
+    padding: 6px 10px;
+  }
+  input[type='checkbox'],
+  input[type='range'] {
+    min-height: 0;
+  }
+  input[type='number'] {
+    width: 96px;
+  }
+  button:disabled {
+    opacity: 0.5;
+  }
+  table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: end;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  th:first-child,
+  td:first-child {
+    text-align: start;
+  }
+  .scroll {
+    overflow: auto;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    max-height: max(220px, calc(100vh - 330px));
+  }
+  svg[hidden] {
+    display: none;
+  }
+  svg text {
+    fill: var(--muted);
+    font-size: 12px;
+  }
+  .rule {
+    stroke: var(--line);
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+</style>
+<main>
+  <h1>Chart a Table</h1>
+  <p id="hint" class="muted">Drop a CSV or TSV file here. Its first row names the columns.</p>
+  <div id="controls" class="controls" hidden>
+    <label
+      >File
+      <select id="file"></select
+    ></label>
+    <label
+      >Across
+      <select id="across"></select
+    ></label>
+    <label
+      >Draw as
+      <select id="kind">
+        <option value="line">Lines</option>
+        <option value="bar">Bars</option>
+        <option value="point">Points</option>
+      </select>
+    </label>
+    <button id="save" type="button">Save Summary…</button>
+  </div>
+  <div id="columns" class="controls"></div>
+  <svg id="chart" viewBox="0 0 900 420" role="img" aria-label="Chart" hidden></svg>
+  <div class="scroll"><table id="summary"></table></div>
+</main>
+<script type="module">
+  const api = window.viewerCanvas;
+  const $ = (id) => document.getElementById(id);
+  const colors = ['#4c9ac0', '#e0a040', '#6db07a', '#c46a8e', '#8f83d8', '#c97b4a'];
+  const tables = api.assets.filter((asset) => /\.(csv|tsv|tab)$/i.test(asset.name));
+  let rows = [];
+  let header = [];
+
+  /** Quoted fields may hold separators, quotes and line breaks. */
+  function parse(text, separator) {
+    const result = [[]];
+    let field = '';
+    let quoted = false;
+    for (let index = 0; index < text.length; index++) {
+      const letter = text[index];
+      if (quoted) {
+        if (letter !== '"') field += letter;
+        else if (text[index + 1] === '"') field += text[++index];
+        else quoted = false;
+      } else if (letter === '"' && !field) quoted = true;
+      else if (letter === separator) {
+        result.at(-1).push(field);
+        field = '';
+      } else if (letter === '\n') {
+        result.at(-1).push(field.replace(/\r$/, ''));
+        field = '';
+        result.push([]);
+      } else field += letter;
+    }
+    result.at(-1).push(field);
+    return result.filter((row) => row.some((cell) => cell.trim()));
+  }
+  /** 1,234.5 and 1.234,5 are both numbers; anything with words is not. */
+  function number(cell) {
+    let text = (cell ?? '').trim().replace(/[\s\u00a0%$€£]/g, '');
+    if (!/^[-+]?[\d.,]+(e[-+]?\d+)?$/i.test(text)) return NaN;
+    if (
+      /,\d{1,2}$/.test(text) ||
+      (/,/.test(text) && text.lastIndexOf(',') > text.lastIndexOf('.') && /\./.test(text))
+    )
+      text = text.replaceAll('.', '').replace(',', '.');
+    return Number(text.replaceAll(',', ''));
+  }
+  const values = (column) => rows.map((row) => number(row[column]));
+  const numeric = (column) => {
+    const found = values(column).filter(Number.isFinite).length;
+    return found > 0 && found >= rows.length * 0.6;
+  };
+  const show = (value) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  const element = (name, attributes, text) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  function step(range) {
+    const rough = range / 5;
+    const power = 10 ** Math.floor(Math.log10(rough));
+    return [1, 2, 5, 10].map((part) => part * power).find((size) => size >= rough);
+  }
+
+  function chosen() {
+    const { hidden = [] } = api.getState();
+    return header
+      .map((_, column) => column)
+      .filter((column) => column !== Number($('across').value) && numeric(column))
+      .map((column, index) => ({
+        column,
+        color: colors[index % colors.length],
+        on: !hidden.includes(header[column]),
+      }));
+  }
+  function draw() {
+    const columns = chosen();
+    $('columns').replaceChildren(
+      ...columns.map(({ column, color, on }) => {
+        const label = document.createElement('label');
+        label.className = 'check';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = on;
+        box.onchange = () => {
+          const hidden = new Set(api.getState().hidden ?? []);
+          if (box.checked) hidden.delete(header[column]);
+          else hidden.add(header[column]);
+          api.setState({ hidden: [...hidden] });
+          draw();
+        };
+        const swatch = document.createElement('span');
+        swatch.className = 'swatch';
+        swatch.style.background = color;
+        label.append(box, swatch, header[column]);
+        return label;
+      }),
+    );
+    const series = columns.filter(({ on }) => on);
+    const chart = $('chart');
+    chart.replaceChildren();
+    chart.toggleAttribute('hidden', !series.length);
+    summary(columns);
+    if (!series.length) return;
+    const across = Number($('across').value);
+    const kind = $('kind').value;
+    const places = values(across);
+    const scaled = kind !== 'bar' && places.every(Number.isFinite);
+    const all = series.flatMap(({ column }) => values(column)).filter(Number.isFinite);
+    let low = Math.min(...all);
+    let high = Math.max(...all);
+    if (kind === 'bar' || low > 0) low = Math.min(0, low);
+    if (kind === 'bar') high = Math.max(0, high);
+    if (low === high) high = low + 1;
+    const size = step(high - low);
+    low = Math.floor(low / size) * size;
+    high = Math.ceil(high / size) * size;
+    const box = { left: 80, right: 884, top: 16, bottom: 372 };
+    const y = (value) => box.bottom - ((value - low) / (high - low)) * (box.bottom - box.top);
+    const first = Math.min(...places);
+    const span = Math.max(...places) - first || 1;
+    const slot = (box.right - box.left) / rows.length;
+    const x = (index) =>
+      scaled
+        ? box.left + 8 + ((places[index] - first) / span) * (box.right - box.left - 16)
+        : box.left + slot * (index + 0.5);
+    for (let value = low; value <= high + size / 2; value += size) {
+      chart.append(
+        element('line', { x1: box.left, x2: box.right, y1: y(value), y2: y(value), class: 'rule' }),
+        element('text', { x: box.left - 8, y: y(value) + 4, 'text-anchor': 'end' }, show(value)),
+      );
+    }
+    const every = Math.ceil(rows.length / 8);
+    const words = scaled && places.every((place, index) => !index || place >= places[index - 1]);
+    rows.forEach((row, index) => {
+      if (index % every || (scaled && !words)) return;
+      const text = String(row[across] ?? '');
+      chart.append(
+        element(
+          'text',
+          { x: x(index), y: 394, 'text-anchor': 'middle' },
+          text.length > 14 ? text.slice(0, 13) + '…' : text,
+        ),
+      );
+    });
+    chart.append(
+      element(
+        'text',
+        { x: (box.left + box.right) / 2, y: 414, 'text-anchor': 'middle' },
+        header[across],
+      ),
+    );
+    series.forEach(({ column, color }, place) => {
+      const points = values(column)
+        .map((value, index) => [index, value])
+        .filter(([, value]) => Number.isFinite(value));
+      if (kind === 'line') {
+        const line = points.map(([index, value]) => `${x(index)},${y(value)}`).join(' ');
+        chart.append(
+          element('polyline', {
+            points: line,
+            fill: 'none',
+            stroke: color,
+            'stroke-width': 2,
+            'stroke-linejoin': 'round',
+          }),
+        );
+      }
+      for (const [index, value] of points) {
+        const width = Math.max(1, (slot * 0.76) / series.length);
+        const mark =
+          kind === 'bar'
+            ? element('rect', {
+                x: x(index) - (width * series.length) / 2 + width * place,
+                y: Math.min(y(value), y(0)),
+                width,
+                height: Math.max(1, Math.abs(y(value) - y(0))),
+                fill: color,
+              })
+            : element('circle', {
+                cx: x(index),
+                cy: y(value),
+                r: rows.length > 80 ? 2 : 3.5,
+                fill: color,
+              });
+        mark.append(
+          element(
+            'title',
+            {},
+            `${rows[index][across]} · ${header[column]}: ${rows[index][column]}`,
+          ),
+        );
+        chart.append(mark);
+      }
+    });
+  }
+  const measures = (column) => {
+    const found = values(column).filter(Number.isFinite);
+    const sum = found.reduce((total, value) => total + value, 0);
+    return [found.length, sum, sum / found.length, Math.min(...found), Math.max(...found)];
+  };
+  const headings = ['Column', 'Values', 'Sum', 'Average', 'Lowest', 'Highest'];
+  function summary(columns) {
+    const line = (tag, cells) => {
+      const row = document.createElement('tr');
+      row.append(
+        ...cells.map((cell) => Object.assign(document.createElement(tag), { textContent: cell })),
+      );
+      return row;
+    };
+    $('summary').replaceChildren(
+      line('th', headings),
+      ...columns.map(({ column }) => line('td', [header[column], ...measures(column).map(show)])),
+    );
+    $('save').disabled = !columns.length;
+  }
+  $('save').onclick = () => {
+    const quote = (cell) =>
+      /[",\n]/.test(String(cell)) ? `"${String(cell).replaceAll('"', '""')}"` : String(cell);
+    const lines = [
+      headings,
+      ...chosen().map(({ column }) => [header[column], ...measures(column)]),
+    ];
+    api.requestExport({
+      format: 'csv',
+      name: $('file').selectedOptions[0].textContent.replace(/\.[^.]+$/, '') + ' summary',
+      content: lines.map((line) => line.map(quote).join(',')).join('\n') + '\n',
+    });
+  };
+  async function open() {
+    const asset = tables.find(({ id }) => id === $('file').value) ?? tables[0];
+    const text = (await (await fetch(asset.url)).text()).replace(/^\ufeff/, '');
+    const first = text.split('\n', 1)[0];
+    const separator = ['\t', ';', ','].reduce((best, item) =>
+      first.split(item).length > first.split(best).length ? item : best,
+    );
+    const parsed = parse(text, separator);
+    header = (parsed[0] ?? []).map((name, index) => name.trim() || `Column ${index + 1}`);
+    rows = parsed.slice(1, 2001);
+    $('across').replaceChildren(...header.map((name, column) => new Option(name, column)));
+    const saved = header.indexOf(api.getState().across);
+    $('across').value = String(Math.max(0, saved));
+    const more = parsed.length - 1 - rows.length;
+    $('hint').textContent = !rows.length
+      ? 'This file has no rows under its first one.'
+      : more > 0
+        ? `The first 2,000 rows are drawn; ${more.toLocaleString()} more are not.`
+        : '';
+    $('hint').hidden = !$('hint').textContent;
+    draw();
+  }
+  if (tables.length) {
+    const state = api.getState();
+    $('controls').hidden = false;
+    $('file').replaceChildren(...tables.map((asset) => new Option(asset.name, asset.id)));
+    if (tables.some(({ id }) => id === state.file)) $('file').value = state.file;
+    else $('file').value = tables.at(-1).id;
+    $('kind').value = state.kind ?? 'line';
+    $('file').onchange = () => {
+      api.setState({ file: $('file').value });
+      void open();
+    };
+    $('across').onchange = () => {
+      api.setState({ across: header[$('across').value] });
+      draw();
+    };
+    $('kind').onchange = () => {
+      api.setState({ kind: $('kind').value });
+      draw();
+    };
+    await open();
+  }
+</script>

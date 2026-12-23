@@ -63,6 +63,7 @@ import { QuitSequence } from './desktop/windows/quit-sequence';
 import type { QuitChoice, QuitRetryStep } from './desktop/windows/quit-sequence';
 import { QuitShortcut } from './desktop/windows/quit-shortcut';
 import { sendEvent } from './desktop/ipc/events';
+import { FileViewer, memoryFileViewer, type FileViewerPort } from './desktop/native/file-viewer';
 import { serviceLaunch } from './desktop/native/services';
 import { WindowCreationRequests } from './desktop/windows/creation-requests';
 import {
@@ -174,7 +175,7 @@ const visibleTest = isVisibleTest({
 /** A test's stand-in for ssh must be named by its full path, or it is not used. */
 const testSSH = (file: string | undefined) => (file && path.isAbsolute(file) ? file : undefined);
 /** Its stand-in for the WebDAV mount helper, likewise. */
-const testWebDAV = (file: string | undefined) => (file && path.isAbsolute(file) ? file : undefined);
+const testHelper = (file: string | undefined) => (file && path.isAbsolute(file) ? file : undefined);
 /** The workspace and Settings windows: Viewer's own pages, reaching main only through the preload. */
 const appWebPreferences = (): WebPreferences => ({
   ...isolatedContent,
@@ -361,6 +362,31 @@ const quitShortcut = new QuitShortcut({
   quit: () => app.quit(),
 });
 const pendingPaths: string[] = [];
+/** Files another app asked to be shown in their folder; macOS sends each one on its own. */
+const pendingShown: string[] = [];
+let acceptsLaunches = false;
+function fileViewerPort(): FileViewerPort | undefined {
+  if (backgroundTest) return memoryFileViewer();
+  if (process.platform !== 'darwin' || process.mas || !app.isPackaged) return undefined;
+  return {
+    current: () => macFiles()?.fileViewer?.() ?? null,
+    change: (bundleID) => macFiles()?.setFileViewer?.(bundleID) ?? false,
+  };
+}
+const fileViewer = new FileViewer(fileViewerPort());
+/** The app behind the request being handled: known only while macOS delivers it. */
+function openSender(): string | null {
+  return process.platform === 'darwin' ? (macFiles()?.openSender?.() ?? null) : null;
+}
+async function showPending(): Promise<void> {
+  while (acceptsLaunches && pendingShown.length)
+    await launch({
+      paths: pendingShown.splice(0, 100),
+      newWindow: false,
+      terminal: false,
+      show: true,
+    });
+}
 let updates: Updates | undefined;
 let licenseStatus: LicenseStatus | undefined;
 const reports = new ReportWindow(
@@ -876,6 +902,11 @@ app.on('second-instance', (_event, _argv, _cwd, additionalData) => {
 });
 app.on('open-file', (event, file) => {
   event.preventDefault();
+  if (!headless && fileViewer.shows(openSender())) {
+    pendingShown.push(file);
+    setImmediate(() => void showPending().catch(reportApplicationCommandFailure));
+    return;
+  }
   if (desktop) desktop.open([file]);
   else pendingPaths.push(file);
   // with every window closed, the file waited for a later Dock click; a window opens
@@ -954,6 +985,7 @@ app
     desktop = new Desktop(app.getPath('userData'), trusted, {
       license,
       shellCommandHome,
+      fileViewer,
       qaRuntime: backgroundTest,
       visibleTest,
       release: installedRelease(),
@@ -1000,8 +1032,10 @@ app
       remoteSSH: backgroundTest || visibleTest ? testSSH(process.env.VIEWER_TEST_SSH) : undefined,
       remoteWebDAV:
         backgroundTest || visibleTest
-          ? testWebDAV(process.env.VIEWER_TEST_WEBDAV_MOUNT)
+          ? testHelper(process.env.VIEWER_TEST_WEBDAV_MOUNT)
           : undefined,
+      cameraHelper:
+        backgroundTest || visibleTest ? testHelper(process.env.VIEWER_TEST_CAMERAS) : undefined,
       terminalWorker: path.join(__dirname, 'terminal-worker.cjs'),
       ocr: assetPath('viewer-ocr'),
       applications: assetPath('viewer-applications'),
@@ -1117,6 +1151,8 @@ app
       for (const workspaceID of restoreWindows.slice(1)) await createWindow(workspaceID);
     }
     if (initialLaunch) await launch(initialLaunch);
+    acceptsLaunches = true;
+    await showPending();
     // After the first windows, so that a service that started Viewer opens in one of them. A hidden
     // test run must not answer for the person's Viewer.
     if (app.isPackaged && !backgroundTest)

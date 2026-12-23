@@ -1,3 +1,4 @@
+import { pathText } from '@/domain/files/path-label';
 import { tr } from '@/domain/language/text';
 import { useSyncExternalStore } from 'react';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
@@ -19,6 +20,7 @@ export function RelatedPlanes({ id, parentShown }: { id: string; parentShown: bo
   );
   const panes = useViewer((state) => activeWorkspace(state).panes);
   const collections = useViewer((state) => activeWorkspace(state).collections);
+  const home = useViewer((state) => state.bootstrap.home);
   const parent = workspace.parentPaneID(id);
   const ids = [...(parent ? [parent] : []), ...related.split('\n').filter(Boolean)];
   const choices = ids.flatMap((value) => {
@@ -28,7 +30,7 @@ export function RelatedPlanes({ id, parentShown }: { id: string; parentShown: bo
           {
             value,
             label: `${value === parent ? tr('Parent') : tr('Child')} · ${paneTitle(pane, pane.type === 'collection' ? collections?.find((item) => item.id === pane.collectionID)?.name : undefined)}`,
-            detail: pane.type === 'browser' ? pane.url : pane.path,
+            detail: pane.type === 'browser' ? pane.url : pane.path && pathText(pane.path, home),
           },
         ]
       : [];

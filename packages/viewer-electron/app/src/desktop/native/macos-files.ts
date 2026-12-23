@@ -98,6 +98,11 @@ export interface MacFiles {
   fileFlags?(file: string): Promise<ItemFlags>;
   /** Answers the Services menu: chosen files, or a selected text (tools/services.h). */
   provideServices?(chosen: (files: string[], text: string | null) => void): void;
+  /** The bundle ID that gets other apps' Show in Finder, or null (tools/file-viewer.h). */
+  fileViewer?(): string | null;
+  setFileViewer?(bundleID: string | null): boolean;
+  /** The executable of the app whose request is being handled, while its event is. */
+  openSender?(): string | null;
   /** Draws texts as a PDF with their fonts, a page for each (tools/pdf-letters.h). */
   pdfLetters?(items: Buffer): Promise<Buffer>;
   /** What a folder's own items take on disk; `detailed` lists its files. Never downloads. */

@@ -36,7 +36,7 @@ export const situations: readonly Situation[] = [
     title: 'Copy, rename, select and find files',
     checks: [
       101, 102, 103, 104, 107, 108, 109, 110, 111, 112, 113, 121, 122, 123, 124, 125, 126, 127, 128,
-      129, 130, 131, 132, 133, 134, 135,
+      129, 130, 131, 132, 133, 134, 135, 137, 138, 139, 140,
     ],
     open: 'files',
   },
@@ -50,7 +50,7 @@ export const situations: readonly Situation[] = [
   {
     id: 'everyday-work',
     title: 'Read, edit, change and arrange',
-    checks: [114, 115, 116, 117, 118, 119, 120],
+    checks: [114, 115, 116, 117, 118, 119, 120, 141],
     open: 'files',
   },
   {

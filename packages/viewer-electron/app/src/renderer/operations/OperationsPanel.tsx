@@ -1,4 +1,4 @@
-import { currentLanguage, tr } from '@/domain/language/text';
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { OperationJob } from '@/domain/contracts';
 import { ConflictPrompt } from './ConflictPrompt';
@@ -40,6 +40,18 @@ function shownPlace(job: OperationJob): string {
   const first = job.sources[0] ?? '';
   const ended = job.destination || first;
   return job.current || (isActiveJob(job) ? first || ended : ended);
+}
+
+/** A copy its folder refused can be asked for once more, until that has been done or is running. */
+function canCopyAsAdministrator(job: OperationJob, jobs: readonly OperationJob[]): boolean {
+  if (!job.refused?.length || isActiveJob(job)) return false;
+  return !jobs.some(
+    (other) =>
+      other.kind === 'admin-copy' &&
+      other.destination === job.destination &&
+      (isActiveJob(other) || other.status === 'completed') &&
+      job.refused!.every((file) => other.sources.includes(file)),
+  );
 }
 
 /** How far a job is: of its whole size once that is known, or by its items. */
@@ -214,9 +226,24 @@ export function OperationsPanel() {
           )}
           {job.errors.map((error, index) => (
             <p className="error" key={index}>
-              {baseName(error.path)}: {homeText(error.message, home)}
+              {baseName(error.path)}: {homeText(trMessage(error.message), home)}
             </p>
           ))}
+          {canCopyAsAdministrator(job, jobs) && (
+            <button
+              onClick={() => {
+                void window.viewer
+                  .operate({
+                    kind: 'admin-copy',
+                    sources: job.refused!,
+                    destination: job.destination,
+                  })
+                  .catch(report);
+              }}
+            >
+              {tr('Copy as Administrator…')}
+            </button>
+          )}
           {job.recovery && (
             <div className="operation-recovery">
               <strong>{tr('Recovery paths')}</strong>

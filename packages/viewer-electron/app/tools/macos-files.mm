@@ -169,32 +169,37 @@ struct Work {
   NSArray<NSDictionary *> *volumes = nil;
   NSArray<NSString *> *files = nil;
   NSArray<NSString *> *undownloaded = nil;
+  NSArray<NSString *> *customIcons = nil;
   NSArray<NSArray<NSString *> *> *tagged = nil;
   NSArray<NSDictionary *> *dates = nil;
   std::optional<ReviewedFileVersion> reviewed;
 };
 // One bulk walk avoids a second per-item syscall from JavaScript during a large listing. It answers
-// two flags: hidden, and dataless, an item whose contents iCloud or another provider still holds.
+// three marks: hidden; dataless, an item whose contents iCloud or another provider still holds; and
+// a custom icon, which Finder keeps in the item's Finder information.
 // Reading a flag never downloads the item.
-static bool folderFlags(NSString *folder, NSArray<NSString *> **hidden, NSArray<NSString *> **undownloaded, int *failure) {
+static bool folderFlags(NSString *folder, NSArray<NSString *> **hidden, NSArray<NSString *> **undownloaded, NSArray<NSString *> **custom, int *failure) {
   NSMutableArray<NSString *> *names = [NSMutableArray array];
   NSMutableArray<NSString *> *absent = [NSMutableArray array];
-  auto note = [&](uint32_t flags, const char *name, size_t length) {
-    if (!(flags & (UF_HIDDEN | SF_DATALESS))) return;
+  NSMutableArray<NSString *> *icons = [NSMutableArray array];
+  auto note = [&](uint32_t flags, const char *name, size_t length, bool icon = false) {
+    if (!icon && !(flags & (UF_HIDDEN | SF_DATALESS))) return;
     NSString *value = [NSFileManager.defaultManager stringWithFileSystemRepresentation:name length:length];
     if (!value) return;
     if (flags & UF_HIDDEN) [names addObject:value];
     if (flags & SF_DATALESS) [absent addObject:value];
+    if (icon) [icons addObject:value];
   };
   int descriptor = open(folder.fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
   if (descriptor < 0) { *failure = errno; return false; }
   struct attrlist attributes{};
   attributes.bitmapcount = ATTR_BIT_MAP_COUNT;
-  attributes.commonattr = ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_NAME | ATTR_CMN_FLAGS;
+  attributes.commonattr = ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_NAME | ATTR_CMN_FNDRINFO | ATTR_CMN_FLAGS;
   struct __attribute__((packed, aligned(4))) Record {
     uint32_t length;
     attribute_set_t returned;
     attrreference_t name;
+    uint8_t finder[32];
     uint32_t flags;
   };
   alignas(8) char buffer[64 * 1024];
@@ -227,7 +232,9 @@ static bool folderFlags(NSString *folder, NSArray<NSString *> **hidden, NSArray<
         }
         flags = info.st_flags;
       }
-      note(flags, name, nameLength - 1);
+      // kHasCustomIcon, 0x0400, in the flags Finder keeps big-endian at byte 8
+      bool icon = (record->returned.commonattr & ATTR_CMN_FNDRINFO) && (record->finder[8] & 0x04);
+      note(flags, name, nameLength - 1, icon);
       offset += record->length;
     }
     if (*failure) break;
@@ -239,6 +246,7 @@ static bool folderFlags(NSString *folder, NSArray<NSString *> **hidden, NSArray<
     if (!directory) { *failure = errno; return false; }
     [names removeAllObjects];
     [absent removeAllObjects];
+    [icons removeAllObjects];
     for (;;) {
       errno = 0;
       struct dirent *item = readdir(directory);
@@ -255,6 +263,7 @@ static bool folderFlags(NSString *folder, NSArray<NSString *> **hidden, NSArray<
   if (*failure) return false;
   *hidden = names;
   *undownloaded = absent;
+  *custom = icons;
   return true;
 }
 // The Finder tags of a folder's items, as Finder stores them ("Name\n6"): one array for each tagged
@@ -302,9 +311,9 @@ static void execute(napi_env, void *data) {
     if (task->kind == Kind::GuestACL) {
       task->result = guestACLState(task->file);
     } else if (task->kind == Kind::FolderFlags) {
-      NSArray<NSString *> *hidden = nil, *undownloaded = nil;
-      if (folderFlags(task->file, &hidden, &undownloaded, &task->errorNumber)) {
-        task->files = hidden; task->undownloaded = undownloaded;
+      NSArray<NSString *> *hidden = nil, *undownloaded = nil, *custom = nil;
+      if (folderFlags(task->file, &hidden, &undownloaded, &custom, &task->errorNumber)) {
+        task->files = hidden; task->undownloaded = undownloaded; task->customIcons = custom;
       } else task->error = @"Could not read the folder's file flags.";
     } else if (task->kind == Kind::FolderTags) {
       task->tagged = folderTags(task->file, &task->errorNumber);
@@ -599,6 +608,7 @@ static void complete(napi_env env, napi_status status, void *data) {
       napi_create_object(env, &result);
       property(env, result, "hidden", texts(env, task->files));
       property(env, result, "notDownloaded", texts(env, task->undownloaded));
+      property(env, result, "customIcon", texts(env, task->customIcons));
     }
     if (task->kind == Kind::FolderTags) {
       napi_create_array(env, &result); uint32_t index = 0;
@@ -737,6 +747,7 @@ static napi_value volumes(napi_env env, napi_callback_info) { Work *task = new W
 #include "folder-usage.h"
 #include "pdf-letters.h"
 #include "services.h"
+#include "file-viewer.h"
 static napi_value init(napi_env env, napi_value exports) {
   registerFileCoordination(env, exports);
   registerFileInformation(env, exports);
@@ -749,6 +760,7 @@ static napi_value init(napi_env env, napi_value exports) {
   registerFolderUsage(env, exports);
   registerPDFLetters(env, exports);
   registerServices(env, exports);
+  registerFileViewer(env, exports);
   napi_property_descriptor methods[] = {
     {"renameRecoveryVersion", nullptr, nullptr, nullptr, nullptr, number(env, 1), napi_default, nullptr},
     {"cloneStageVersion", nullptr, nullptr, nullptr, nullptr, number(env, 1), napi_default, nullptr},

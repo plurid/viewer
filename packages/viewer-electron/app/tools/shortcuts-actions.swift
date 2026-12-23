@@ -1,8 +1,9 @@
-// Viewer's actions in the Shortcuts app, as an extension inside Viewer.app. Each hands Viewer what
-// the shortcut gives it, and none returns, changes or removes a file. The extension runs in the
-// macOS sandbox, apart from Viewer.
+// Viewer's actions in the Shortcuts app, as an extension inside Viewer.app. Two hand Viewer what the
+// shortcut gives them; two give a result back, read by the extension itself, with Viewer closed or
+// open. None changes or removes a file. The extension runs in the macOS sandbox, apart from Viewer.
 import AppIntents
 import AppKit
+import UniformTypeIdentifiers
 
 enum ActionProblem: Error, CustomLocalizedStringResourceConvertible {
   case noFiles
@@ -11,6 +12,12 @@ enum ActionProblem: Error, CustomLocalizedStringResourceConvertible {
   case textTooLong
   case noViewer
   case refused
+  case unreadable
+  case locked
+  case fileTooLarge
+  case emptyFile
+  case noFolder
+  case noWords
 
   var localizedStringResource: LocalizedStringResource {
     switch self {
@@ -20,6 +27,12 @@ enum ActionProblem: Error, CustomLocalizedStringResourceConvertible {
     case .textTooLong: "The text is too long for a new text in Viewer."
     case .noViewer: "The Viewer app could not be found."
     case .refused: "Viewer could not open the text."
+    case .unreadable: "This kind of file has no text Viewer can read."
+    case .locked: "This PDF needs a password. Open it in Viewer instead."
+    case .fileTooLarge: "The file has too much text for a shortcut."
+    case .emptyFile: "No text was found in the file."
+    case .noFolder: "Choose a folder on this Mac."
+    case .noWords: "Type what to look for."
     }
   }
 }
@@ -79,6 +92,76 @@ struct NewTextInViewer: AppIntent {
     pasteboard.setString(text, forType: .string)
     guard NSPerformService("New Text in Viewer", pasteboard) else { throw ActionProblem.refused }
     return .result()
+  }
+}
+
+struct GetTextWithViewer: AppIntent {
+  static let title: LocalizedStringResource = "Get Text with Viewer"
+  static let description = IntentDescription(
+    "Gets the text of a file: a text or code file, a PDF, a Word, RTF or OpenDocument file, or a picture or scan, which is read on this Mac."
+  )
+
+  @Parameter(title: "File", supportedTypeIdentifiers: ["public.item"])
+  var file: IntentFile
+
+  static var parameterSummary: some ParameterSummary {
+    Summary("Get the text of \(\.$file)")
+  }
+
+  func perform() async throws -> some IntentResult & ReturnsValue<String> {
+    let url = file.fileURL
+    let scoped = url?.startAccessingSecurityScopedResource() ?? false
+    defer { if scoped { url?.stopAccessingSecurityScopedResource() } }
+    let type = file.type ?? UTType(filenameExtension: (file.filename as NSString).pathExtension)
+    do {
+      return .result(value: try fileText(file.data, type: type))
+    } catch let problem as TextProblem {
+      switch problem {
+      case .tooLarge: throw ActionProblem.fileTooLarge
+      case .unreadable: throw ActionProblem.unreadable
+      case .locked: throw ActionProblem.locked
+      case .noText: throw ActionProblem.emptyFile
+      }
+    }
+  }
+}
+
+struct FindFilesWithViewer: AppIntent {
+  static let title: LocalizedStringResource = "Find Files with Viewer"
+  static let description = IntentDescription(
+    "Finds files in a folder and the folders inside it, by their name or also by the text in them.")
+
+  @Parameter(title: "Folder", supportedTypeIdentifiers: ["public.folder"])
+  var folder: IntentFile
+
+  @Parameter(title: "Words")
+  var words: String
+
+  @Parameter(title: "Look Inside Files", default: false)
+  var contents: Bool
+
+  @Parameter(title: "Limit", default: 100, inclusiveRange: (1, 1000))
+  var limit: Int
+
+  static var parameterSummary: some ParameterSummary {
+    Summary("Find files with \(\.$words) in \(\.$folder)") {
+      \.$contents
+      \.$limit
+    }
+  }
+
+  func perform() async throws -> some IntentResult & ReturnsValue<[IntentFile]> {
+    guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      throw ActionProblem.noWords
+    }
+    guard let url = folder.fileURL else { throw ActionProblem.noFolder }
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+    guard (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true else {
+      throw ActionProblem.noFolder
+    }
+    let found = findFiles(in: url, words: words, contents: contents, limit: limit)
+    return .result(value: found.map { IntentFile(fileURL: $0) })
   }
 }
 

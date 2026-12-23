@@ -22,6 +22,23 @@ action beside the filename; long lists scroll within the details area. Opening a
 section closes the previous one and leaves the canvas visible. Press **Escape** while working in an
 open section to close it and return focus to its heading.
 
+## Add a ready-made tool
+
+1. Choose **Tool Library** in **⌘K**, then **Gallery**.
+2. Choose **Add** beside a tool. It opens in its own plane as a copy of yours.
+3. Drop the files it asks for on it. It reads only those, and needs no model and no network.
+
+| Tool                     | What it does                                                       |
+| ------------------------ | ------------------------------------------------------------------ |
+| **Chart a Table**        | Draws a CSV or TSV file and sums up its columns; saves the sums    |
+| **Compare Two Pictures** | A divider, side by side, or the difference between two pictures    |
+| **Plan a Cut List**      | Fits pieces into boards or bars, counting the saw cut; saves a CSV |
+| **Make a Box**           | A finger-jointed box for a laser cutter; saves a DXF               |
+| **Keep a Checklist**     | Steps to tick off, from a text file or typed; saves Markdown       |
+
+To change one, choose **Conversation** and describe what you want. You can also
+[write a tool by hand](../reference/canvases.md#write-a-tool-by-hand).
+
 ## Manage your tools
 
 1. Choose **Tool Library** from commands, Chat or the canvas toolbar. It opens in its own plane.
@@ -42,8 +59,9 @@ revision** to restore the preceding design.
 To try a complete saved tool without configuring a model, follow
 [Try the demo project](demo-project.md).
 
-1. Choose **More → Open Canvas…** in Chat to import an exported plugin folder, or find an existing
-   tool in **Tool Library**. While a reply runs, **Open Canvas…** waits and says so.
+1. Choose **More → Open Canvas…** in Chat to open the folder of an exported or hand-written tool, or
+   find an existing tool in **Tool Library**. While a reply runs, **Open Canvas…** waits and says
+   so.
 2. Choose **Duplicate** when you want a separate version for a new task.
 3. Open **Conversation** and describe what to change. Keep the working calculations and controls
    that already fit the task.

@@ -1,4 +1,5 @@
 import type { Canvases } from '@/desktop/canvases/service';
+import { assetPath } from '@/desktop/native/assets';
 import { modelCommandLabel } from '@/domain/files/network-sharing';
 import { canvasInstructions } from '@/desktop/canvases/runtime';
 import { canvasInvocationSchema } from '@/domain/canvases/actions';
@@ -318,6 +319,37 @@ export class Chats {
           this.principals.set(document.id, { ...structuredClone(origin), owner, document });
           await this.save(document);
           return structuredClone(this.documents.get(document.id)!);
+        }
+        if (request.kind === 'add-tool') {
+          if (!origin || !this.ports.canvases)
+            throw new Error('Open tools from a workspace window.');
+          const id = randomUUID();
+          const project = origin.target.directory;
+          const canvas = await this.ports.canvases.importTool(
+            owner,
+            assetPath('gallery', request.tool),
+            id,
+            project,
+          );
+          const document: ChatDocument = {
+            version: 4,
+            id,
+            title: canvas.title,
+            path: project,
+            providerID: this.ports.settings().prompts.providerID,
+            scopes: [],
+            messages: [],
+            draft: '',
+            draftRevision: 0,
+            revision: 0,
+            updated: Date.now(),
+            status: 'idle',
+            level: 'names',
+            canvasID: canvas.id,
+          };
+          this.principals.set(id, { ...structuredClone(origin), owner, document });
+          await this.save(document);
+          return structuredClone(this.documents.get(id)!);
         }
         if (request.kind === 'open') {
           if (!origin) throw new Error('Open conversations from a workspace window.');

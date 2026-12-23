@@ -218,6 +218,25 @@ operations stay visible. Undo and recovery receipts remain available.
 items it finished, even when another item failed. Undo first checks that the files are still as the
 operation left them.
 
+### Copy into a folder that needs an administrator
+
+When a copy fails because the folder belongs to an administrator, such as `/Library/Fonts`, the
+failed job in **File operations** offers **Copy as Administrator…**. macOS asks for the password;
+Viewer never sees it. The copy never replaces an item: if the name is taken, it gets a free one. It
+has no **Undo**, because removing it needs the administrator again.
+
+## Import from a phone or camera
+
+1. Connect an iPhone, an iPad or a camera with its cable, and enter the phone's code. It may ask
+   whether to trust this computer.
+2. Choose **Import from Phone or Camera…** in **⌘K**. The newest photos and videos come first.
+3. Click the ones you want, hold **Shift** for a range, or choose **Select All**.
+4. Check the folder under **Import into**, then choose **Import**.
+
+Each item keeps the date it was taken. An item the folder already has is skipped, and nothing there
+is replaced. Viewer only copies: it never deletes from the device. Android phones do not share their
+photos with a Mac this way.
+
 ## Let Viewer suggest
 
 Right-click a shortcut in **Favorites** for **Suggested → Remove from Favorites**. This removes the

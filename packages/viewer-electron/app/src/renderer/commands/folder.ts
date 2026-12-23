@@ -23,6 +23,7 @@ import { copyChecksums } from '@/renderer/explorer/checksum';
 import { downloadItems } from '@/renderer/explorer/downloads';
 import { lockItems } from '@/renderer/explorer/locking';
 import {
+  activeWorkspace,
   favorite,
   getState,
   historyNavigate,
@@ -38,6 +39,7 @@ import {
   updatePane,
   writeFileClipboard,
 } from '@/renderer/state/store';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import type { CommandContext, CommandDefinition } from './registry';
 import { addableArchive, extractableArchive } from '@/domain/operations/extract';
 import { archiveLockedMessage } from '@/domain/operations/archives';
@@ -49,6 +51,73 @@ import { networkSharingEnabled, sharedFolder } from '@/renderer/explorer/network
 import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
 import { pasteServerCopy, serverCopyOffered } from '@/renderer/remote/clipboard';
 export { parentPath } from '@/domain/workspaces/planes';
+
+/**
+ * What selects the items an operation makes, once it ends, as Finder does. It is asked for before
+ * the operation starts: a selection the person changes meanwhile, or another folder, stays as is.
+ */
+function selectionOfMade(context: CommandContext): (jobID: string, directory: string) => void {
+  const origin =
+    context.paneID && context.folder
+      ? browseSession(context.paneID, context.folder.path)
+      : undefined;
+  const selection = origin?.selection;
+  const cursor = origin?.cursor;
+  const unchanged = () => {
+    const space = getState().saved.workspaces.find((space) => space.id === context.workspaceID);
+    const pane = space?.panes.find((pane) => pane.id === context.paneID);
+    if (!origin || pane?.type !== 'folder' || pane.path !== context.folder?.path) return false;
+    return (
+      browseSession(pane.id, pane.path) === origin &&
+      origin.selection === selection &&
+      origin.cursor === cursor &&
+      (!showsColumns(pane) || origin.columnDirectory === context.directory)
+    );
+  };
+  return (jobID, directory) => {
+    if (!origin) return;
+    // A queued job must not hold the command open or replace a later selection.
+    void settledJob(jobID)
+      .then(async (job) => {
+        if (job.status !== 'completed' || !unchanged()) return;
+        const outputs = new Set(job.completed.map((item) => item.destination));
+        const made = (await reloadFolder(directory)).filter((entry) => outputs.has(entry.path));
+        const [first] = made;
+        if (!first || !unchanged()) return;
+        for (const entry of made) origin.cache.set(entry.path, entry);
+        updateBrowseSession(context.paneID!, origin.path, {
+          selection: made.map((entry) => entry.path),
+          anchor: first.path,
+          cursor: first.path,
+          ...(context.folder && showsColumns(context.folder) ? { columnScope: directory } : {}),
+        });
+      })
+      .catch(report);
+  };
+}
+
+/** The folder above, with the one it came from selected unless that folder has a selection. */
+function goToParent(paneID: string, folder: string): void {
+  const parent = parentPath(folder);
+  navigate(paneID, parent);
+  if (hasRemoteLocationScheme(folder) || browseSession(paneID, parent).selection.length) return;
+  void window.viewer
+    .stat(folder)
+    .then((entry) => {
+      const shown = activeWorkspace().panes.find((pane) => pane.id === paneID);
+      if (shown?.type !== 'folder' || shown.path !== parent) return;
+      const session = browseSession(paneID, parent);
+      if (session.selection.length) return;
+      session.cache.set(entry.path, entry);
+      updateBrowseSession(paneID, parent, {
+        selection: [entry.path],
+        anchor: entry.path,
+        cursor: entry.path,
+      });
+    })
+    // the folder is gone or closed to Viewer: its parent shows with nothing selected
+    .catch(() => {});
+}
 
 export interface FolderActions {
   open(entries: readonly FileEntry[], linked: boolean, another?: boolean): void;
@@ -580,49 +649,11 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
         (!!(context.clipboard?.paths.length || context.clipboard?.image) ||
           serverCopyOffered(context)),
       run: async (context) => {
-        const origin =
-          context.paneID && context.folder
-            ? browseSession(context.paneID, context.folder.path)
-            : undefined;
-        const selection = origin?.selection;
-        const cursor = origin?.cursor;
-        const unchanged = () => {
-          const space = getState().saved.workspaces.find(
-            (space) => space.id === context.workspaceID,
-          );
-          const pane = space?.panes.find((pane) => pane.id === context.paneID);
-          if (!origin || pane?.type !== 'folder' || pane.path !== context.folder?.path)
-            return false;
-          return (
-            browseSession(pane.id, pane.path) === origin &&
-            origin.selection === selection &&
-            origin.cursor === cursor &&
-            (!showsColumns(pane) || origin.columnDirectory === context.directory)
-          );
-        };
+        const select = selectionOfMade(context);
         // an item copied on a server is downloaded: it is what the person copied last
         if (await pasteServerCopy(context, context.directory!, false)) return;
         const pasted = await pasteClipboard(context.directory!);
-        if (!pasted?.image || !origin) return;
-        // A queued job must not hold the command open or replace a later selection.
-        void settledJob(pasted.id)
-          .then(async (job) => {
-            const output = job.status === 'completed' ? job.completed[0]?.destination : undefined;
-            if (!output || !unchanged()) return;
-            const entries = await reloadFolder(context.directory!);
-            const created = entries.find((entry) => entry.path === output);
-            if (!created || !unchanged()) return;
-            origin.cache.set(created.path, created);
-            updateBrowseSession(context.paneID!, origin.path, {
-              selection: [created.path],
-              anchor: created.path,
-              cursor: created.path,
-              ...(context.folder && showsColumns(context.folder)
-                ? { columnScope: context.directory }
-                : {}),
-            });
-          })
-          .catch(report);
+        if (pasted?.image) select(pasted.id, context.directory!);
       },
     },
     {
@@ -674,7 +705,10 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       shortcut: '⌘D',
       when: selected,
       run: async (context) => {
-        await window.viewer.operate({ kind: 'duplicate', sources: paths(context) });
+        const select = selectionOfMade(context);
+        const [first] = context.selection;
+        const job = await window.viewer.operate({ kind: 'duplicate', sources: paths(context) });
+        if (first) select(job, parentPath(first.path));
       },
     },
     {
@@ -844,7 +878,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       shortcut: '⌘↑',
       when: (context) =>
         folder(context) && folderCommandPath(context)! !== parentPath(folderCommandPath(context)!),
-      run: (context) => navigate(context.paneID!, parentPath(folderCommandPath(context)!)),
+      run: (context) => goToParent(context.paneID!, folderCommandPath(context)!),
     },
     {
       id: 'select-all',

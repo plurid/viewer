@@ -115,3 +115,32 @@
   order: -1;
   flex-shrink: 0;
 }
+.tool-gallery {
+  min-height: 0;
+  overflow: auto;
+}
+.tool-gallery ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tool-gallery li {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-panel);
+  padding: var(--gap-content) var(--gap-panel);
+  border-top: 1px solid var(--line);
+}
+.tool-gallery li > div {
+  flex: 1;
+  min-width: 0;
+}
+.tool-gallery h2 {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.tool-gallery li p {
+  margin: var(--gap-tight) 0;
+  font-size: var(--text-compact);
+}

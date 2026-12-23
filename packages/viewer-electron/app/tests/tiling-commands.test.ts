@@ -91,3 +91,14 @@ it('steps layouts, swaps, promotes, sizes the main tile and untiles', async () =
       .when(context),
   ).toBe(false);
 });
+
+it('grows the first of equal tiles by making it the main one, on the side it is on', async () => {
+  await run('tile-split-right');
+  await run('tile-main-grow');
+  expect(activeWorkspace().tiling).toMatchObject({ layout: 'main-vertical' });
+  expect(activeWorkspace().tiling!.main).toBeCloseTo(0.5 + 1 / 12);
+  await run('tile-layout-even-vertical');
+  await run('tile-main-shrink');
+  expect(activeWorkspace().tiling).toMatchObject({ layout: 'main-horizontal' });
+  expect(activeWorkspace().tiling!.main).toBeCloseTo(0.5 - 1 / 12);
+});

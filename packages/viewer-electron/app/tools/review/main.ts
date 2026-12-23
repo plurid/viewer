@@ -17,6 +17,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { pageCall } from '@tests/native/runtime/page-function';
 import { buildFakeSSH, fakeSSHExecutable } from '@tests/support/remote-transport';
 import type { FakeSSHFixture } from '@tests/support/remote-transport';
+import { sampleCameras } from './sample-camera';
 import { answersByAddress, fakeWebDAVHelper } from '@tests/support/fake-webdav-mount';
 import { screenshot } from '@tools/docs/record';
 import { temporaryRoot } from '@tools/temporary';
@@ -293,6 +294,11 @@ async function captureVariant(
   const profile = path.join(context.root, 'Profiles', scene.id, variant.id);
   await writeProfile(profile, context.home, scene.setup, variant, context.template);
   const app = await launchHidden(context.binary, profile, context.home, {
+    ...(scene.setup.cameras
+      ? {
+          VIEWER_TEST_CAMERAS: await sampleCameras(path.join(profile, 'cameras'), repositoryRoot),
+        }
+      : {}),
     ...(scene.setup.servers
       ? await serverEnvironment(context, profile, scene.setup.serverLatency)
       : {}),

@@ -1,0 +1,244 @@
+<style>
+  :root {
+    color-scheme: light dark;
+    font:
+      14px system-ui,
+      sans-serif;
+    --ink: light-dark(#202428, #e5e8eb);
+    --muted: light-dark(#5c6670, #a3adb8);
+    --surface: light-dark(#ffffff, #30343a);
+    --space: light-dark(#f3f5f7, #272b30);
+    --line: light-dark(#d5dadf, #474e57);
+    --accent: light-dark(#1f6f8f, #7fb9d6);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--surface);
+  }
+  main {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    max-width: 64ch;
+    line-height: 1.5;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .problem {
+    color: light-dark(#a3352c, #ff9d94);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  label.check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+    font-size: 14px;
+  }
+  input,
+  select,
+  button {
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--space);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-height: 32px;
+    padding: 6px 10px;
+  }
+  input[type='checkbox'],
+  input[type='range'] {
+    min-height: 0;
+  }
+  input[type='number'] {
+    width: 96px;
+  }
+  button:disabled {
+    opacity: 0.5;
+  }
+  table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: end;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  th:first-child,
+  td:first-child {
+    text-align: start;
+  }
+  .scroll {
+    overflow: auto;
+  }
+  ol {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--line);
+    padding-block: 6px;
+  }
+  li button {
+    padding: 2px 8px;
+    font-size: 12px;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .grow input[type='text'] {
+    width: 100%;
+  }
+  .ticked {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+</style>
+<main>
+  <h1>Checklist</h1>
+  <p class="muted">Drop a Markdown or text file to take its lines, or type your own.</p>
+  <div id="files" class="controls"></div>
+  <p id="done" role="status"></p>
+  <ol id="list"></ol>
+  <form id="form" class="controls">
+    <label class="grow"
+      >New step <input id="text" type="text" maxlength="500" autocomplete="off"
+    /></label>
+    <button>Add</button>
+  </form>
+  <div class="controls">
+    <button id="reset" type="button">Untick All</button>
+    <button id="save" type="button">Save as Markdown…</button>
+  </div>
+</main>
+<script type="module">
+  const api = window.viewerCanvas;
+  const $ = (id) => document.getElementById(id);
+  let steps = api.getState().steps ?? [];
+  const keep = (next) => {
+    steps = next.slice(0, 500);
+    api.setState({ steps });
+    draw();
+  };
+  function draw() {
+    const ticked = steps.filter((step) => step.done).length;
+    $('done').textContent = !steps.length ? 'No steps yet.' : `${ticked} of ${steps.length} done`;
+    $('reset').disabled = !ticked;
+    $('save').disabled = !steps.length;
+    $('list').replaceChildren(
+      ...steps.map((step, index) => {
+        const row = document.createElement('li');
+        const label = document.createElement('label');
+        label.className = 'check grow';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = step.done;
+        box.onchange = () =>
+          keep(
+            steps.map((item, place) => (place === index ? { ...item, done: box.checked } : item)),
+          );
+        const text = Object.assign(document.createElement('span'), { textContent: step.text });
+        text.classList.toggle('ticked', step.done);
+        label.append(box, text);
+        const move = (name, to) => {
+          const button = Object.assign(document.createElement('button'), {
+            type: 'button',
+            textContent: name,
+          });
+          button.disabled = to < 0 || to >= steps.length;
+          button.onclick = () => {
+            const next = [...steps];
+            next.splice(to, 0, ...next.splice(index, 1));
+            keep(next);
+          };
+          return button;
+        };
+        const remove = Object.assign(document.createElement('button'), {
+          type: 'button',
+          textContent: 'Remove',
+        });
+        remove.onclick = () => keep(steps.filter((_, place) => place !== index));
+        row.append(label, move('Up', index - 1), move('Down', index + 1), remove);
+        return row;
+      }),
+    );
+  }
+  /** Each line is a step; headings, rules and empty lines are not. */
+  const read = (text) =>
+    text
+      .split(/\r?\n/)
+      .filter((line) => line.trim() && !/^\s*(#|---|===|```)/.test(line))
+      .map((line) => ({
+        done: /^\s*[-*+]?\s*\[x\]/i.test(line),
+        text: line
+          .replace(/^\s*(?:[-*+]|\d+[.)])?\s*(?:\[[ x]\])?\s*/i, '')
+          .trim()
+          .slice(0, 500),
+      }))
+      .filter((step) => step.text);
+  $('files').replaceChildren(
+    ...api.assets
+      .filter(({ name }) => /\.(md|markdown|txt)$/i.test(name))
+      .map((asset) => {
+        const button = Object.assign(document.createElement('button'), {
+          type: 'button',
+          textContent: `Add the lines of ${asset.name}`,
+        });
+        button.onclick = async () =>
+          keep([...steps, ...read(await (await fetch(asset.url)).text())]);
+        return button;
+      }),
+  );
+  $('form').onsubmit = (event) => {
+    event.preventDefault();
+    const text = $('text').value.trim();
+    if (text) keep([...steps, { text, done: false }]);
+    $('text').value = '';
+  };
+  $('reset').onclick = () => keep(steps.map((step) => ({ ...step, done: false })));
+  $('save').onclick = () =>
+    api.requestExport({
+      format: 'markdown',
+      name: 'Checklist',
+      content: steps.map((step) => `- [${step.done ? 'x' : ' '}] ${step.text}`).join('\n') + '\n',
+    });
+  draw();
+</script>

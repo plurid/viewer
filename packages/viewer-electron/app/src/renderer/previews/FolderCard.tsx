@@ -10,7 +10,7 @@ import { hasRemoteLocationScheme, parseRemoteLocation } from '@/domain/remote/lo
 import { parentPath } from '@/domain/workspaces/planes';
 import { CommandsContext } from '@/renderer/commands/context';
 import { quickPreviewSource } from '@/renderer/commands/registry';
-import { AppIcon, hasBundleIcon } from '@/renderer/explorer/app-icon';
+import { AppIcon, hasOwnIcon } from '@/renderer/explorer/app-icon';
 import {
   calculateSize,
   measuredSize,
@@ -134,7 +134,7 @@ function Card({ entry, size, listing, showHidden }: CardProps & { listing?: List
   return (
     <div className="folder-card">
       <div className="folder-card-icon" aria-hidden="true">
-        {hasBundleIcon(entry) ? (
+        {hasOwnIcon(entry) ? (
           <AppIcon entry={entry} size={112} fallback={<Icon name="folder" size={96} />} />
         ) : (
           <Icon name="folder" size={96} />

@@ -26,6 +26,7 @@ import type { LaunchRequest } from '@/domain/workspaces/launch';
 import { parentPath } from '@/domain/workspaces/planes';
 import { useWorkspaceController } from './workspace/controller';
 import { executeAgentNavigation } from './workspace/agent-navigation';
+import { showInFolder } from './workspace/show-in-folder';
 import { programCommands } from './commands/programs';
 import { ExecutionPanel } from './terminals/ExecutionPanel';
 import { agentTerminalWork, receiveTerminalAuthority } from './terminals/start-authority';
@@ -393,6 +394,7 @@ function AppWindow() {
           spatialTool,
           goTo: () => setWindowDialog({ type: 'go-to' }),
           connectServer: () => setWindowDialog({ type: 'connect' }),
+          importFromCamera: (folder) => setWindowDialog({ type: 'camera', folder }),
           findTagged: () => setWindowDialog({ type: 'tag' }),
           openWith: setOpenWithPaths,
           saveMacro: (commands) => setWindowDialog({ type: 'macro', commands }),
@@ -553,7 +555,8 @@ function AppWindow() {
           });
         }
       } else {
-        for (const file of request.paths) await controller.openPath(file);
+        if (request.show) await showInFolder(request.paths, controller);
+        else for (const file of request.paths) await controller.openPath(file);
       }
     },
     [controller, windowContext, openPalette, transitionWorkspace],

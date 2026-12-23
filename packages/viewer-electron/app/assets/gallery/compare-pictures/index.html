@@ -1,0 +1,274 @@
+<style>
+  :root {
+    color-scheme: light dark;
+    font:
+      14px system-ui,
+      sans-serif;
+    --ink: light-dark(#202428, #e5e8eb);
+    --muted: light-dark(#5c6670, #a3adb8);
+    --surface: light-dark(#ffffff, #30343a);
+    --space: light-dark(#f3f5f7, #272b30);
+    --line: light-dark(#d5dadf, #474e57);
+    --accent: light-dark(#1f6f8f, #7fb9d6);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--surface);
+  }
+  main {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    max-width: 64ch;
+    line-height: 1.5;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .problem {
+    color: light-dark(#a3352c, #ff9d94);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  label.check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+    font-size: 14px;
+  }
+  input,
+  select,
+  button {
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--space);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-height: 32px;
+    padding: 6px 10px;
+  }
+  input[type='checkbox'],
+  input[type='range'] {
+    min-height: 0;
+  }
+  input[type='number'] {
+    width: 96px;
+  }
+  button:disabled {
+    opacity: 0.5;
+  }
+  table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: end;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  th:first-child,
+  td:first-child {
+    text-align: start;
+  }
+  .scroll {
+    overflow: auto;
+  }
+  #stage {
+    position: relative;
+    justify-self: start;
+    max-width: 100%;
+    touch-action: none;
+    user-select: none;
+  }
+  #stage[hidden] {
+    display: none;
+  }
+  #stage img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 190px);
+  }
+  #second {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  #line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: #fff;
+    box-shadow: 0 0 3px #000;
+  }
+  #stage[data-mode='beside'] {
+    display: flex;
+    gap: 8px;
+  }
+  #stage[data-mode='beside'] img {
+    position: static;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    max-width: calc(50% - 4px);
+    object-fit: contain;
+  }
+  #stage[data-mode='difference'] #second {
+    mix-blend-mode: difference;
+  }
+  #stage:not([data-mode='divider']) #line {
+    display: none;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
+<main>
+  <h1>Compare Two Pictures</h1>
+  <p id="hint" class="muted">Drop two pictures here: the one before, then the one after.</p>
+  <div id="controls" class="controls" hidden>
+    <label
+      >Before
+      <select id="before"></select
+    ></label>
+    <label
+      >After
+      <select id="after"></select
+    ></label>
+    <button id="swap" type="button">Swap</button>
+    <label
+      >Show as
+      <select id="mode">
+        <option value="divider">Divider</option>
+        <option value="beside">Side by side</option>
+        <option value="difference">Difference</option>
+      </select>
+    </label>
+    <label id="place">Divider <input id="split" type="range" min="0" max="100" step="0.5" /></label>
+  </div>
+  <div id="stage" hidden>
+    <img id="first" alt="Before" draggable="false" />
+    <img id="second" alt="After" draggable="false" />
+    <span id="line" aria-hidden="true"></span>
+  </div>
+  <p id="sizes" class="muted"></p>
+</main>
+<script type="module">
+  const api = window.viewerCanvas;
+  const $ = (id) => document.getElementById(id);
+  const pictures = api.assets.filter(
+    ({ mime, name }) =>
+      /^image\/(png|jpeg|gif|webp|avif|svg)/.test(mime) ||
+      /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(name),
+  );
+  const find = (id) => pictures.find((picture) => picture.id === id);
+
+  function place() {
+    const split = Number($('split').value);
+    const mode = $('mode').value;
+    $('stage').dataset.mode = mode;
+    $('place').hidden = mode !== 'divider';
+    $('second').style.clipPath = mode === 'divider' ? `inset(0 0 0 ${split}%)` : '';
+    $('line').style.left = split + '%';
+  }
+  function sizes() {
+    const [first, second] = [$('first'), $('second')].map(
+      (image) => `${image.naturalWidth} × ${image.naturalHeight}`,
+    );
+    $('sizes').textContent =
+      first === second
+        ? `Both are ${first} pixels.`
+        : `Before is ${first} pixels and after is ${second}: the second is drawn at the size of the first.`;
+  }
+  async function show() {
+    $('first').src = find($('before').value).url;
+    $('second').src = find($('after').value).url;
+    place();
+    try {
+      await Promise.all([$('first').decode(), $('second').decode()]);
+      sizes();
+    } catch {
+      $('sizes').textContent = 'One of these pictures could not be shown.';
+    }
+  }
+  const remember = () =>
+    api.setState({
+      before: $('before').value,
+      after: $('after').value,
+      mode: $('mode').value,
+      split: Number($('split').value),
+    });
+  if (pictures.length === 1)
+    $('hint').textContent = `${pictures[0].name} is here. Drop the second picture.`;
+  if (pictures.length > 1) {
+    const state = api.getState();
+    $('hint').hidden = true;
+    $('controls').hidden = $('stage').hidden = false;
+    for (const id of ['before', 'after'])
+      $(id).replaceChildren(...pictures.map((picture) => new Option(picture.name, picture.id)));
+    $('before').value = find(state.before)?.id ?? pictures.at(-2).id;
+    $('after').value = find(state.after)?.id ?? pictures.at(-1).id;
+    $('mode').value = state.mode ?? 'divider';
+    $('split').value = state.split ?? 50;
+    for (const id of ['before', 'after'])
+      $(id).onchange = () => {
+        remember();
+        void show();
+      };
+    $('mode').onchange = () => {
+      remember();
+      place();
+    };
+    $('split').oninput = place;
+    $('split').onchange = remember;
+    $('swap').onclick = () => {
+      [$('before').value, $('after').value] = [$('after').value, $('before').value];
+      remember();
+      void show();
+    };
+    const follow = (event) => {
+      if ($('mode').value !== 'divider' || !(event.buttons & 1)) return;
+      const box = $('stage').getBoundingClientRect();
+      $('split').value = Math.min(100, Math.max(0, ((event.clientX - box.left) / box.width) * 100));
+      place();
+    };
+    $('stage').onpointerdown = (event) => {
+      $('stage').setPointerCapture(event.pointerId);
+      follow(event);
+    };
+    $('stage').onpointermove = follow;
+    $('stage').onpointerup = remember;
+    await show();
+  }
+</script>

@@ -8,10 +8,21 @@ overrides:
   # semver < 7.8.6 and < 6.3.2 take too long over a crafted range (GHSA-rfgr-cjwv-66j6)
   'semver@7.8.5': 7.8.6
   'semver@6.3.1': 6.3.2
+  # build and test tools only: crafted surrogate pairs (GHSA-wp8c-jm64-5g84) and options compiled
+  # as code (GHSA-mc5p-3gj7-h877)
+  'parse5@8.0.1': 8.1.1
+  'es-toolkit@1.52.0': 1.53.1
   # node-gyp 12, which @electron/rebuild 4.2.1 asks for, depends on tar 7; every tar before 8 has
   # open advisories. node-gyp 13.2.0 is the first on tar 8. Remove this once @electron/rebuild
   # asks for node-gyp 13 itself.
   node-gyp: 13.2.0
+auditConfig:
+  ignoreGhsas:
+    # 2026-12-23, through @electron-forge/cli: plist's parser of binary property lists. The plist
+    # 3.1.1 that @electron/packager asks for has no such parser: it reads XML only. The fixed 5.0.1
+    # has no default export, which the packager imports. Only the build uses it, never the app.
+    # Remove this once @electron/packager and @electron/universal ask for plist 5 themselves.
+    - GHSA-rwwr-mcmf-whxp
 allowBuilds:
   electron: true
   esbuild: true

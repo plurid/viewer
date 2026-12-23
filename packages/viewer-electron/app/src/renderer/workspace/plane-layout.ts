@@ -25,6 +25,36 @@ export function frontPlaneDepth(nodes: TreePlane[]) {
   );
 }
 
+/** Room between planes lined up in the space, where the line that links two of them shows. */
+const lineGap = 48;
+
+/**
+ * Where each plane goes in one row (`x`) or column (`y`), by plane ID: face-on, at its own size, in
+ * the order the planes have along that axis now, level with the first corner any of them has.
+ */
+export function lineLocations(
+  planes: readonly Pick<TreePlane, 'planeID' | 'width' | 'height' | 'location'>[],
+  axis: 'x' | 'y',
+): Map<string, TreePlaneLocation> {
+  const along = axis === 'x' ? 'translateX' : 'translateY';
+  const across = axis === 'x' ? 'translateY' : 'translateX';
+  const length = axis === 'x' ? 'width' : 'height';
+  const ordered = [...planes].sort(
+    (a, b) => a.location[along] - b.location[along] || a.location[across] - b.location[across],
+  );
+  const level = Math.min(...planes.map((plane) => plane.location[across]));
+  let next = Math.min(...planes.map((plane) => plane.location[along]));
+  return new Map(
+    ordered.map((plane) => {
+      const start = next;
+      next += plane[length] + lineGap;
+      const [translateX, translateY] = axis === 'x' ? [start, level] : [level, start];
+      const location = { translateX, translateY, translateZ: 0, rotateX: 0, rotateY: 0 };
+      return [plane.planeID, location];
+    }),
+  );
+}
+
 /** Author one plane in the viewport's tiling grid; other planes retain their geometry. */
 export function planeLayoutGeometry(
   view: { width: number; height: number },
@@ -72,4 +102,19 @@ export function planeLayoutGeometry(
     },
   };
   return { width, height, location, camera: framing };
+}
+
+/**
+ * The spot a child's line starts from, once its parent has another size: a link sits at its row's
+ * end, so it moves with the width and stays inside the height.
+ */
+export function resizedLink(
+  link: { x: number; y: number },
+  from: { width: number; height: number },
+  to: { width: number; height: number },
+): { x: number; y: number } {
+  return {
+    x: from.width > 0 ? (link.x * to.width) / from.width : link.x,
+    y: Math.min(link.y, to.height),
+  };
 }

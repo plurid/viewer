@@ -257,6 +257,27 @@ export function navigationCommands({
       },
     },
     {
+      id: 'show-in-finder-here',
+      label: 'Show in Finder Opens Viewer',
+      group: 'App',
+      icon: 'folder',
+      aliases: ['file viewer', 'default file manager', 'replace finder', 'reveal in finder'],
+      detail: 'Files other apps show in Finder are shown in Viewer instead. Run it again to undo.',
+      humanOnly: true,
+      when: windowScope,
+      run: async () => {
+        const before = await window.viewer.fileViewer('status');
+        if (!before.available)
+          throw new Error(tr('This build of Viewer can’t take over Show in Finder.'));
+        const after = await window.viewer.fileViewer(before.active ? 'off' : 'on');
+        announce(
+          after.active
+            ? tr('Show in Finder in other apps now opens Viewer.')
+            : tr('Show in Finder in other apps opens Finder again.'),
+        );
+      },
+    },
+    {
       id: 'toggle-sidebar',
       label: () =>
         ui.sidebar.visible ? tr('Hide Window Navigation') : tr('Show Window Navigation'),
@@ -317,6 +338,19 @@ export function navigationCommands({
     aliases: ['smb', 'network share', 'mount server'],
     when: windowScope,
     run: actions.connectServer,
+  });
+  commands.push({
+    id: 'import-from-camera',
+    label: 'Import from Phone or Camera…',
+    group: 'Files',
+    icon: 'image',
+    aliases: ['iphone', 'ipad', 'import photos', 'image capture', 'sd card', 'camera roll'],
+    humanOnly: true,
+    when: (context) =>
+      windowScope(context) &&
+      getState().bootstrap.platform === 'darwin' &&
+      !getState().settings.appStore,
+    run: (context) => actions.importFromCamera(context.directory),
   });
   commands.push({
     id: 'find-tagged',

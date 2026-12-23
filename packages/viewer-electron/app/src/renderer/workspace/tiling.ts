@@ -8,7 +8,7 @@ import { setTiling } from '@/renderer/state/workspaces';
 import { flattenTree, hostID } from './tree';
 import { cancelWorkspaceFraming, frameWorkspace } from './framing';
 import { folderPairArea } from './folder-pair';
-import { frontPlaneDepth } from './plane-layout';
+import { frontPlaneDepth, lineLocations, resizedLink } from './plane-layout';
 import { rememberTiling, tilingIsPlaced } from './tiling-history';
 
 /** Reconcile a mounted workspace or changed tile membership with its saved tiling policy. */
@@ -81,6 +81,11 @@ export function applyTiling(
       return rect
         ? {
             ...next,
+            children: next.children?.map((child) =>
+              child.linkCoordinates
+                ? { ...child, linkCoordinates: resizedLink(child.linkCoordinates, node, rect) }
+                : child,
+            ),
             width: rect.width,
             height: rect.height,
             location: {
@@ -126,4 +131,44 @@ export function applyTiling(
       },
     },
   });
+}
+
+/** Every plane in the space in one row or column, none over another, as one arrangement step. */
+export function lineUpPlanes(
+  engine: RefObject<PluridApplicationHandle | null>,
+  surface: RefObject<HTMLDivElement | null>,
+  axis: 'x' | 'y',
+): void {
+  const api = engine.current;
+  if (!api) return;
+  const planes = flattenTree(api.tree.get()).filter((node) => node.show && !node.pinned);
+  if (planes.length < 2) return;
+  const locations = lineLocations(planes, axis);
+  const place = (tree: TreePlane[]): TreePlane[] =>
+    tree.map((node) => {
+      const location = locations.get(node.planeID);
+      return {
+        ...node,
+        ...(node.children?.length ? { children: place(node.children) } : {}),
+        ...(location ? { location, manuallyPositioned: true } : {}),
+      };
+    });
+  rememberTiling(api.tree.get(), activeWorkspace().tiling);
+  cancelWorkspaceFraming(api);
+  const { actions } = pluridStateModules.space;
+  api.store.dispatch(actions.historyBegin());
+  try {
+    api.planes.unstack([...locations.keys()], { animate: false });
+    api.store.dispatch(
+      actions.restoreArrangement({
+        tree: place(api.tree.get()),
+        links: api.getSnapshot().space.links,
+      }),
+    );
+  } finally {
+    api.store.dispatch(actions.historyEnd());
+  }
+  setTiling(undefined);
+  rememberTiling(api.tree.get(), undefined);
+  frameWorkspace(engine, surface);
 }

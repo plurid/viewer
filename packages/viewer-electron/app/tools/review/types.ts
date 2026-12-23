@@ -111,6 +111,8 @@ export interface SceneSetup {
    * stand-in for ssh that serves a sample folder and touches no network (samples.ts).
    */
   servers?: boolean;
+  /** A stand-in phone and camera are connected (sample-camera.ts). */
+  cameras?: boolean;
   /** How long the stand-in server takes over each reply, in ms: a copy to catch under way. */
   serverLatency?: number;
   /**

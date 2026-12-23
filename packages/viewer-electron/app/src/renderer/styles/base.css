@@ -173,6 +173,11 @@ button[aria-pressed='true'] {
   outline: none;
   box-shadow: none;
 }
+/* Plurid rings the pinned plane that has the keyboard; its shadow alone stays */
+#viewer [data-plurid-entity='PluridPinnedPlane']:focus-within {
+  outline: none;
+  box-shadow: var(--plurid-shadow);
+}
 /* Keyboard focus uses surface/text feedback, preserving the ring-free design. */
 #viewer
   :is(

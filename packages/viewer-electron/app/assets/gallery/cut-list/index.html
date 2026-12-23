@@ -1,0 +1,335 @@
+<style>
+  :root {
+    color-scheme: light dark;
+    font:
+      14px system-ui,
+      sans-serif;
+    --ink: light-dark(#202428, #e5e8eb);
+    --muted: light-dark(#5c6670, #a3adb8);
+    --surface: light-dark(#ffffff, #30343a);
+    --space: light-dark(#f3f5f7, #272b30);
+    --line: light-dark(#d5dadf, #474e57);
+    --accent: light-dark(#1f6f8f, #7fb9d6);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--surface);
+  }
+  main {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    max-width: 64ch;
+    line-height: 1.5;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .problem {
+    color: light-dark(#a3352c, #ff9d94);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  label.check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+    font-size: 14px;
+  }
+  input,
+  select,
+  button {
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--space);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-height: 32px;
+    padding: 6px 10px;
+  }
+  input[type='checkbox'],
+  input[type='range'] {
+    min-height: 0;
+  }
+  input[type='number'] {
+    width: 96px;
+  }
+  button:disabled {
+    opacity: 0.5;
+  }
+  table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: end;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  th:first-child,
+  td:first-child {
+    text-align: start;
+  }
+  .scroll {
+    overflow: auto;
+  }
+  td input[type='text'] {
+    width: 180px;
+  }
+  th,
+  td {
+    text-align: start;
+  }
+  #bars {
+    display: grid;
+    gap: 10px;
+  }
+  .bar {
+    display: flex;
+    gap: 2px;
+    height: 30px;
+    background: var(--space);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar span {
+    flex: none;
+    overflow: hidden;
+    background: light-dark(#bfdcea, #3d6579);
+    text-align: center;
+    line-height: 30px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  small {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+</style>
+<main>
+  <h1>Plan a Cut List</h1>
+  <p class="muted">Type each length once with how many you need. All lengths use the same unit.</p>
+  <div class="controls">
+    <label>Stock length <input id="stock" type="number" min="1" max="100000" step="any" /></label>
+    <label>Saw cut <input id="kerf" type="number" min="0" max="100" step="any" /></label>
+    <label
+      >Unit
+      <select id="unit">
+        <option>mm</option>
+        <option>cm</option>
+        <option>in</option>
+      </select>
+    </label>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Piece</th>
+          <th>Length</th>
+          <th>Count</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="pieces"></tbody>
+    </table>
+  </div>
+  <div class="controls">
+    <button id="add" type="button">Add Piece</button>
+    <button id="save" type="button">Save Cut List…</button>
+  </div>
+  <p id="result" role="status"></p>
+  <div id="bars"></div>
+</main>
+<script type="module">
+  const api = window.viewerCanvas;
+  const $ = (id) => document.getElementById(id);
+  const start = api.getState();
+  let pieces = start.pieces ?? [
+    { name: 'Leg', length: 720, count: 4 },
+    { name: 'Long rail', length: 1100, count: 2 },
+    { name: 'Short rail', length: 540, count: 2 },
+  ];
+  $('stock').value = start.stock ?? 2400;
+  $('kerf').value = start.kerf ?? 3;
+  $('unit').value = start.unit ?? 'mm';
+
+  /** Longest first, each into the fullest stock it still fits: close to the best, and never wrong. */
+  function plan(stock, kerf, wanted) {
+    const items = wanted
+      .flatMap((piece) => Array.from({ length: piece.count }, () => piece))
+      .sort((a, b) => b.length - a.length);
+    const bars = [];
+    for (const item of items) {
+      let best;
+      for (const bar of bars) {
+        const left = bar.left - item.length - kerf;
+        // a last piece that ends at the end of the stock needs no cut after it
+        if ((left >= 0 || bar.left - item.length >= 0) && (!best || bar.left < best.left))
+          best = bar;
+      }
+      if (!best) bars.push((best = { left: stock, cuts: [] }));
+      best.cuts.push(item);
+      best.left = Math.max(0, best.left - item.length - kerf);
+    }
+    return bars;
+  }
+  const show = (value) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  let bars = [];
+  function calculate() {
+    const stock = Number($('stock').value);
+    const kerf = Number($('kerf').value);
+    const unit = $('unit').value;
+    const wanted = pieces.filter((piece) => piece.length > 0 && piece.count > 0);
+    const long = wanted.find((piece) => piece.length > stock);
+    const count = wanted.reduce((sum, piece) => sum + piece.count, 0);
+    const problem = !(stock > 0)
+      ? 'Type the length of the stock you buy.'
+      : !(kerf >= 0)
+        ? 'Type the width of the saw cut, or 0.'
+        : long
+          ? `${long.name || 'A piece'} is longer than the stock.`
+          : count > 2000
+            ? 'Plan up to 2,000 pieces at a time.'
+            : '';
+    bars = problem ? [] : plan(stock, kerf, wanted);
+    const used = wanted.reduce((sum, piece) => sum + piece.length * piece.count, 0);
+    $('result').className = problem ? 'problem' : '';
+    $('result').textContent =
+      problem ||
+      (!bars.length
+        ? 'Add a piece to plan its cuts.'
+        : `Buy ${bars.length} × ${show(stock)} ${unit}. ${show((used / (bars.length * stock)) * 100)}% is used; ${show(bars.length * stock - used)} ${unit} is cuts and offcuts.`);
+    $('save').disabled = !bars.length;
+    $('bars').replaceChildren(
+      ...bars.map((bar, index) => {
+        const row = document.createElement('div');
+        row.className = 'bar';
+        for (const cut of bar.cuts) {
+          const part = document.createElement('span');
+          part.style.width = (cut.length / stock) * 100 + '%';
+          part.textContent = show(cut.length);
+          part.title = `${cut.name}: ${show(cut.length)} ${unit}`;
+          row.append(part);
+        }
+        const line = document.createElement('div');
+        line.append(
+          Object.assign(document.createElement('small'), {
+            textContent: `${index + 1}. ${show(bar.left)} ${unit} left`,
+          }),
+          row,
+        );
+        return line;
+      }),
+    );
+  }
+  const save = () =>
+    api.setState({
+      pieces,
+      stock: Number($('stock').value),
+      kerf: Number($('kerf').value),
+      unit: $('unit').value,
+    });
+  function list() {
+    $('pieces').replaceChildren(
+      ...pieces.map((piece, index) => {
+        const row = document.createElement('tr');
+        const field = (key, attributes) => {
+          const input = Object.assign(document.createElement('input'), {
+            value: piece[key],
+            ...attributes,
+          });
+          input.oninput = () => {
+            piece[key] = key === 'name' ? input.value : Math.max(0, Number(input.value) || 0);
+            if (key === 'count') piece.count = Math.floor(piece.count);
+            calculate();
+          };
+          input.onchange = save;
+          const cell = document.createElement('td');
+          cell.append(input);
+          return cell;
+        };
+        const remove = Object.assign(document.createElement('button'), {
+          type: 'button',
+          textContent: 'Remove',
+        });
+        remove.onclick = () => {
+          pieces = pieces.filter((_, place) => place !== index);
+          save();
+          list();
+          calculate();
+        };
+        const last = document.createElement('td');
+        last.append(remove);
+        row.append(
+          field('name', { type: 'text', ariaLabel: 'Piece', maxLength: 80 }),
+          field('length', { type: 'number', ariaLabel: 'Length', min: 0, step: 'any' }),
+          field('count', { type: 'number', ariaLabel: 'Count', min: 0, step: 1 }),
+          last,
+        );
+        return row;
+      }),
+    );
+  }
+  $('add').onclick = () => {
+    if (pieces.length >= 100) return;
+    pieces = [...pieces, { name: '', length: 0, count: 1 }];
+    save();
+    list();
+    $('pieces').lastElementChild.querySelector('input').focus();
+  };
+  for (const id of ['stock', 'kerf', 'unit']) {
+    $(id).oninput = calculate;
+    $(id).onchange = () => {
+      save();
+      calculate();
+    };
+  }
+  $('save').onclick = () => {
+    const quote = (cell) =>
+      /[",\n]/.test(String(cell)) ? `"${String(cell).replaceAll('"', '""')}"` : String(cell);
+    const unit = $('unit').value;
+    const lines = [['Stock', 'Cut', 'Piece', `Length (${unit})`]];
+    bars.forEach((bar, index) =>
+      bar.cuts.forEach((cut, order) => lines.push([index + 1, order + 1, cut.name, cut.length])),
+    );
+    api.requestExport({
+      format: 'csv',
+      name: 'Cut list',
+      content: lines.map((line) => line.map(quote).join(',')).join('\n') + '\n',
+    });
+  };
+  list();
+  calculate();
+</script>

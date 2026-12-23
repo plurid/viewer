@@ -209,6 +209,30 @@ export const transferSamples = {
   dropped: (variant: string) =>
     path.join(sampleFolders.projects, 'Dropped by capture', variant, 'Dropped'),
 } as const;
+/** The scenes that change the files of their folder: each capture has a folder of its own. */
+export const changingScenes = [
+  'file-duplicated',
+  'files-in-new-folder',
+  'file-alias',
+  'zip-made',
+  'picture-turned',
+  'picture-as-png',
+  'pictures-as-pdf',
+  'operation-undone',
+  'file-locked',
+  'file-moved-away',
+  'sound-kept',
+] as const;
+export type ChangingScene = (typeof changingScenes)[number];
+export const changingSample = (scene: ChangingScene, variant: string) =>
+  path.join(sampleFolders.projects, 'Changed by capture', scene, variant, 'Trip');
+/** A folder given an icon in Finder, beside one without. */
+export const iconSample = {
+  folder: path.join(sampleFolders.projects, 'Icon sample'),
+  name: 'Coast trips',
+  /** A document that is a folder inside: its contents can be browsed. */
+  package: 'Tides.rtfd',
+} as const;
 /** A folder that declares commands, for the terminal that starts with one. */
 /** A folder whose items carry Finder tags, for the dots in folder views and the menu's colors. */
 export const tagSample = {
@@ -641,6 +665,26 @@ export const deepLevels: readonly string[] = [
 /** The deepest folder, relative to the sample home. */
 export const deepFolder = path.join(sampleFolders.samples, ...deepLevels);
 
+/** Two folders, one with a picture as its icon, set as Finder sets it. */
+async function iconFolders(folder: string, picture: Uint8Array): Promise<void> {
+  const icon = path.join(folder, 'Icon source.jpg');
+  const marked = path.join(folder, iconSample.name);
+  await mkdir(marked, { recursive: true });
+  await mkdir(path.join(folder, 'Plain folder'));
+  await mkdir(path.join(folder, iconSample.package));
+  await writeFile(
+    path.join(folder, iconSample.package, 'TXT.rtf'),
+    '{\\rtf1\\ansi Tides at the north bank.}',
+    { flag: 'wx' },
+  );
+  await writeFile(icon, picture, { flag: 'wx' });
+  const script =
+    'ObjC.import("AppKit"); function run(argv) { const image = ' +
+    '$.NSImage.alloc.initWithContentsOfFile(argv[0]); if (!$.NSWorkspace.sharedWorkspace' +
+    '.setIconForFileOptions(image, argv[1], 0)) throw new Error("The icon was not set."); }';
+  execFileSync('/usr/bin/osascript', ['-l', 'JavaScript', '-e', script, icon, marked]);
+}
+
 /** The everyday files of one folder: one per preview kind the scenes open, plus names that are
  * long, spaced or in other scripts. */
 async function fill(folder: string, sources: SampleSources): Promise<void> {
@@ -846,6 +890,15 @@ export async function createSamples(home: string, appRoot: string): Promise<void
   await writeFile(path.join(home, transferSamples.taken, 'robots.txt'), 'User-agent: *\n', {
     flag: 'wx',
   });
+  for (const scene of changingScenes)
+    for (const variant of standardVariants) {
+      const folder = path.join(home, changingSample(scene, variant.id));
+      await mkdir(folder, { recursive: true });
+      await writeFile(path.join(folder, sampleFiles.text), sources.text, { flag: 'wx' });
+      await writeFile(path.join(folder, sampleFiles.picture), sources.picture, { flag: 'wx' });
+      await writeFile(path.join(folder, 'Harbor.jpg'), sources.picture, { flag: 'wx' });
+    }
+  await iconFolders(path.join(home, iconSample.folder), sources.picture);
   const cloud = path.join(home, cloudSample);
   await mkdir(cloud);
   await writeFile(path.join(cloud, 'Budget 2027.txt'), sources.text, { flag: 'wx' });

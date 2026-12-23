@@ -43,7 +43,7 @@ import { choosePreview } from '@/renderer/previews/registry';
 import { repeatedPreviews } from './recovery';
 import { flattenTree, hostID, paneRoute, parentPaneID, linkedPaneID } from './tree';
 import { cancelWorkspaceFraming, frameWorkspace, whenWorkspaceAtRest } from './framing';
-import { applyTiling } from './tiling';
+import { applyTiling, lineUpPlanes } from './tiling';
 import { explodePlan } from '@/domain/workspaces/explode';
 import { folderPairArea, folderPairGeometry } from './folder-pair';
 import { frontPlaneDepth, planeLayoutGeometry } from './plane-layout';
@@ -1286,19 +1286,7 @@ export function useWorkspaceController({
         api.selection.set([node.planeID]);
         setActivePane(target.paneID);
       },
-      arrange: (axis) => {
-        const api = engine.current;
-        if (!api) return;
-        api.selection.set(
-          flattenTree(api.tree.get())
-            .filter((node) => node.show)
-            .map((node) => node.planeID),
-        );
-        api.selection.align(axis === 'x' ? 'top' : 'left');
-        api.selection.distribute(axis);
-        api.selection.clear();
-        frameWorkspace(engine, surface);
-      },
+      arrange: (axis) => lineUpPlanes(engine, surface, axis),
       arrangementHistory: () => {
         const history = engine.current?.history.get();
         return { canUndo: !!history?.canUndo, canRedo: !!history?.canRedo };

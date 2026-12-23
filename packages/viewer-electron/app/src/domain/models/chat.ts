@@ -1,3 +1,4 @@
+import { galleryToolSchema } from '@/domain/canvases/gallery';
 import { z } from 'zod';
 import { sessionLinkSchema } from '@/domain/agents/sessions';
 import { canvasLimits } from '@/domain/canvases/document';
@@ -218,6 +219,8 @@ export const chatRequestSchema = z.discriminatedUnion('kind', [
     .strict(),
   z.object({ kind: z.literal('canvas'), id: z.uuid() }).strict(),
   z.object({ kind: z.literal('duplicate-canvas'), id: z.uuid() }).strict(),
+  /** A new conversation with a copy of a gallery tool. */
+  z.object({ kind: z.literal('add-tool'), tool: galleryToolSchema }).strict(),
   z
     .object({
       kind: z.literal('branch'),

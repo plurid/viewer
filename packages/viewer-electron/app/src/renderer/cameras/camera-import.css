@@ -1,0 +1,91 @@
+.dialog.camera-import {
+  width: 780px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+}
+.camera-import[open] {
+  display: flex;
+  flex-direction: column;
+}
+.camera-import-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-content);
+  padding: var(--gap-content) var(--gap-panel);
+  border-bottom: 1px solid var(--line);
+}
+.camera-import-bar > .muted {
+  flex: 1;
+  min-width: 0;
+}
+.camera-import-items,
+.camera-import-empty {
+  flex: 1 1 auto;
+  height: min(420px, 46vh);
+  min-height: 140px;
+}
+.camera-import-items {
+  position: relative;
+  overflow: auto;
+  margin: var(--gap-content);
+}
+.camera-import-items > div {
+  position: relative;
+}
+.camera-import-empty {
+  display: grid;
+  place-items: center;
+}
+.camera-import-row {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+}
+.camera-import .camera-import-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-inline);
+  height: calc(100% - 4px);
+  min-height: 0;
+  padding: var(--gap-inline);
+  border: 0;
+  background: none;
+}
+.camera-import-item > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-label);
+}
+.camera-import-picture {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  color: var(--muted);
+}
+.camera-import-picture img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.camera-import .camera-import-item[aria-selected='true'] {
+  background: var(--selection);
+}
+.camera-import-options {
+  display: grid;
+  gap: var(--gap-content);
+  padding: var(--gap-content) var(--gap-panel);
+  border-top: 1px solid var(--line);
+}
+.camera-import-check,
+.camera-import-result {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-small);
+}
+.camera-import-options p {
+  margin: 0;
+}

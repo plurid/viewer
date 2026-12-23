@@ -716,6 +716,8 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
           return license?.status();
       }
     }
+    case 'camera':
+      return undefined;
     case 'networkSharing': {
       const [request] = schemas.networkSharing.parse(args);
       const share = {
@@ -954,6 +956,8 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
       return { applications: [], supported: false };
     case 'applicationIcon':
       return '';
+    case 'fileViewer':
+      return { available: false, active: false };
     case 'windowButtons':
       return undefined;
     case 'chooseApplication':

@@ -84,7 +84,7 @@ lists every command.
 
 ## Open things in Viewer from other apps
 
-On macOS, other apps can hand Viewer a file or a text. Neither way changes or removes a file.
+On macOS, other apps can hand Viewer a file or a text. None of these ways changes or removes a file.
 
 - **Services:** select files in Finder, or text in an app, then choose **Services** in the
   right-click menu or the app's own menu. **Open in Viewer** opens the files and folders; **New Text
@@ -93,8 +93,16 @@ On macOS, other apps can hand Viewer a file or a text. Neither way changes or re
   it a shortcut.
 - **Shortcuts:** in the Shortcuts app, search the actions for **Viewer**. **Open in Viewer** takes
   files and folders, and **New Text in Viewer** takes text, so either can end a shortcut of yours.
+  **Get Text with Viewer** gives the text of a document or a PDF, or the words in a picture. **Find
+  Files with Viewer** gives the files in a folder that have your words in their names, or also in
+  their text. Both work on this Mac without a model.
+- **Show in Finder:** turn on **Settings → Navigation → Show in Finder opens Viewer**, and that
+  command in a browser, a chat app or an editor shows the file selected in its folder in Viewer.
+  Files you open from Finder open as before. Turn it off to give the command back to Finder. An app
+  that was already running may need to be reopened, and some apps always ask Finder.
 
-macOS finds both after Viewer has been opened once from the Applications folder.
+macOS finds the Services and Shortcuts items after Viewer has been opened once from the Applications
+folder.
 
 ## Prepare reviews automatically
 

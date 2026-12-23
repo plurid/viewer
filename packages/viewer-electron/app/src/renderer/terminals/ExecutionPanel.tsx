@@ -1,7 +1,7 @@
 import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ExecutionTask } from '@/domain/automation/actions';
-import { report } from '@/renderer/state/store';
+import { announce, report } from '@/renderer/state/store';
 import { followSnapshot } from '@/renderer/state/requests';
 import type { DesktopEvent } from '@/domain/contracts';
 import { Panel, PanelSection } from '@/renderer/ui/Panel';
@@ -20,6 +20,7 @@ export function ExecutionPanel() {
   const [dismissed, setDismissed] = useState(false);
   const [now, setNow] = useState(Date.now);
   useWindowEvent('viewer:command-progress', () => {
+    if (!tasks.length) return announce(tr('No command has run since Viewer opened.'));
     setDismissed(false);
     setExpanded(true);
   });

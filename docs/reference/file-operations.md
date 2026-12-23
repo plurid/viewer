@@ -46,7 +46,7 @@ available when the button is hidden.
 | **Move Copied Items Here**                       | ⌥⌘V      | Moves the clipboard's items here                                                        |
 | **Copy To…**, **Move To…**                       |          | Asks for a folder, then copies or moves                                                 |
 | **Copy to** _folder_, **Move to** _folder_       | ⌃⌘C, ⌃⌘X | Copies or moves to the other folder of a pair                                           |
-| **Duplicate**                                    | ⌘D       | Makes `Name copy.ext` beside each item                                                  |
+| **Duplicate**                                    | ⌘D       | Makes `Name copy.ext` beside each item and selects the copies                           |
 | **Make Alias**                                   |          | Makes a Finder alias, such as `Report.pdf alias`, beside each item                      |
 | **New Folder…**                                  | ⇧⌘N      | Creates an empty folder; it never replaces an existing item                             |
 | **New File…**                                    |          | Creates an empty file; it never replaces an existing item                               |
@@ -138,6 +138,26 @@ final name, so a failed or canceled write leaves no partial picture there.
   reported.
 - After a power failure, a copy made in the seconds before it can be incomplete even when it shows
   as finished; copy it again.
+
+### Copies as administrator
+
+A person's copy that fails because its destination folder is not theirs to change offers **Copy as
+Administrator…** in the direct build. A folder macOS keeps private is different: a password does not
+open it, so nothing is offered there.
+
+- The authorization prompt is macOS's own. Viewer passes the source, the folder and a free name to
+  `cp`, `mv` and `mktemp` from the system, and receives neither the password nor a lasting right.
+- The item is copied into a new private folder beside the destination, then renamed without
+  replacing. A failure can leave that `.viewer-copy-` folder; its path is in the error.
+- The copy keeps the original's owner, dates and permissions. The job has no Undo.
+- Agents, workflows and scripts cannot ask for it. A move is not offered.
+
+### Imports from phones and cameras
+
+**Import from Phone or Camera…** reads devices through macOS's ImageCaptureCore, in a helper with no
+request to delete, rename or add anything on a device. Each item is saved into a private folder
+beside the destination, its size is checked, and it is published under a free name. **Skip items the
+folder already has** compares name and size. Canceling keeps the items already whole.
 
 ### Volumes without exclusive rename
 
@@ -352,6 +372,12 @@ is typed stays when the format changes.
 Measured on macOS 15.1: the volume's file system is APFS, and the smallest image takes about 10 MB
 before compression. Encrypted images, other file systems and blank images of a chosen size stay with
 Disk Utility ([Disks](../research/disks.md)).
+
+## Folder icons
+
+A folder given an icon in Finder shows it in every view on this Mac, on a volume that keeps Finder
+information. Viewer only reads the icon; Finder's Get Info window sets and removes it. A folder on a
+server shows the usual icon.
 
 ## Finder tags
 

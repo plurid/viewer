@@ -18,7 +18,8 @@ import { isOfficeFormat } from '@/domain/previews/documents/layout';
 import type { TrashOrigin } from '@/domain/files/trash';
 import type { ObservedOperationLink } from '@/domain/files/relationships';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, open, readFile, readdir, realpath } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { access, mkdir, open, readFile, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import type {
   CollisionDecision,
@@ -35,6 +36,8 @@ import { addToArchive, createArchive, extractArchive } from './archive-jobs';
 import { ArchivePasswords } from './archive-passwords';
 import { archiveExtension } from '@/domain/operations/archives';
 import { addableArchive, extractedName } from '@/domain/operations/extract';
+import type { AdministratorCopy } from './administrator-copy';
+import { unavailableAdministratorCopy } from './administrator-copy';
 import type { DiskImageMaker } from './disk-images';
 import { unavailableDiskImages } from './disk-images';
 import { diskImageExtension, diskImageVolumeName } from '@/domain/operations/disk-images';
@@ -402,6 +405,7 @@ export class Operations {
     private images: ImageConverter = unavailableConverter,
     private transforms?: TransformExecutor,
     private diskImages: DiskImageMaker = unavailableDiskImages,
+    private administrator: AdministratorCopy = unavailableAdministratorCopy,
   ) {
     if (dataPath) {
       this.journal = new OperationLog(dataPath);
@@ -814,10 +818,17 @@ export class Operations {
         'archive-add',
         'extract',
         'disk-image',
+        'admin-copy',
       ].includes(request.kind) &&
       !request.destination
     )
       throw new Error('Choose a destination folder.');
+    if (request.kind === 'admin-copy') {
+      if (actor === 'agent' || agentOperation())
+        throw new Error('Only a person can copy as administrator.');
+      if (!this.administrator.available())
+        throw new Error('This build of Viewer can’t copy as administrator.');
+    }
     if (request.imageFormat !== undefined && request.kind !== 'disk-image')
       throw new Error('Only a disk image has an image format.');
     if (request.kind === 'disk-image') {
@@ -2019,6 +2030,9 @@ export class Operations {
     if (task.request.transform) return { path: await keepBothName(destination) };
     // A disk image takes a free name beside what is there and is never offered Replace.
     if (task.request.kind === 'disk-image') return { path: await keepBothName(destination) };
+    // so does an administrator's copy: with that right, nothing in place may be touched
+    if (task.request.kind === 'admin-copy')
+      return { path: await keepBothName(destination, existing.isDirectory()) };
     // Creating something new never replaces what is already there.
     const agent = task.actor === 'agent';
     let replaceable = !agent && !['mkdir', 'mkfile'].includes(task.request.kind);
@@ -2296,10 +2310,14 @@ export class Operations {
         }
         // Cleanup may already have reported retained partial content. Keep this item's
         // original failure before those details, without reordering earlier items.
+        const closed = await this.folderClosed(request, error);
         job.errors.splice(priorErrors, 0, {
           path: source || request.destination!,
-          message: errorMessage(error).slice(0, 4000),
+          message: closed
+            ? 'You don’t have permission to add items to this folder.'
+            : errorMessage(error).slice(0, 4000),
         });
+        if (source && closed && this.administratorMayCopy(task)) (job.refused ??= []).push(source);
         job.itemsDone++;
         failure = { intent: task.intent ?? failure?.intent };
       }
@@ -2307,6 +2325,30 @@ export class Operations {
       await this.checkpoint(task, false);
     }
     await this.settleJob(task, failure);
+  }
+  /** Whether a copy or a move failed only because its folder is not the person's to change. A folder
+   * macOS keeps private (EPERM) is not one: a password does not open it. */
+  private async folderClosed(request: OperationRequest, error: unknown): Promise<boolean> {
+    const { kind, destination } = request;
+    if (
+      (kind !== 'copy' && kind !== 'move') ||
+      !destination ||
+      (error as NodeJS.ErrnoException).code !== 'EACCES'
+    )
+      return false;
+    return access(destination, constants.W_OK).then(
+      () => false,
+      (reason: NodeJS.ErrnoException) => reason.code === 'EACCES',
+    );
+  }
+  /** A person's plain copy, where Copy as Administrator… can be offered. */
+  private administratorMayCopy({ request, actor }: Task): boolean {
+    return (
+      request.kind === 'copy' &&
+      !request.name &&
+      actor !== 'agent' &&
+      this.administrator.available()
+    );
   }
   /**
    * What the person chose for a name another item has on a server, asked as a job of this Mac asks
@@ -2860,6 +2902,12 @@ export class Operations {
         return this.buildArchive(task, source, destination, replaced);
       case 'disk-image':
         return this.buildDiskImage(task, source, destination);
+      case 'admin-copy':
+        // read first with the person's own rights: the password is for the folder, not the file
+        await access(source, constants.R_OK);
+        await this.administrator.copy(source, destination);
+        task.job.detail = 'Undo is not offered: only an administrator can change this folder.';
+        return {};
       case 'convert':
         return this.convertItem(task, source, destination, replaced);
       default:

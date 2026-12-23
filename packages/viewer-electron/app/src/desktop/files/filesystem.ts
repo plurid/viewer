@@ -148,9 +148,11 @@ export async function list(
   ]);
   const hidden = new Set(flags.hidden);
   const notDownloaded = new Set(flags.notDownloaded);
+  const customIcon = new Set(flags.customIcon);
   for (const item of entries) {
     item.hidden ||= hidden.has(item.name);
     if (notDownloaded.has(item.name)) item.notDownloaded = true;
+    if (item.directory && customIcon.has(item.name)) item.customIcon = true;
     const found = tagged.get(item.name);
     if (found) item.tags = found;
   }

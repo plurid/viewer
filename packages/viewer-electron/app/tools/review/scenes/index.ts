@@ -2,6 +2,8 @@
 import type { ReviewArea } from '@tools/review/types';
 import { checklists } from './checklists';
 import { commandScenes } from './commands';
+import { everydayScenes } from './everyday';
+import { moreFeatureScenes } from './more-features';
 import { dialogScenes } from './dialogs';
 import { exports } from './exports';
 import { files } from './files';
@@ -11,6 +13,8 @@ import { kinds } from './kinds';
 import { previews } from './previews';
 import { settings } from './settings';
 import { servers } from './servers';
+import { otherDevices } from './other-devices';
+import { toolScenes } from './tools';
 import { help } from './help';
 import { liveInput } from './live-input';
 import { subtitles } from './subtitles';
@@ -28,6 +32,8 @@ export const reviewAreas: readonly ReviewArea[] = [
   files,
   settings,
   servers,
+  otherDevices,
+  toolScenes,
   help,
   liveInput,
   subtitles,
@@ -35,5 +41,7 @@ export const reviewAreas: readonly ReviewArea[] = [
   dialogScenes,
   runtimeScenes,
   commandScenes,
+  everydayScenes,
+  moreFeatureScenes,
   kinds,
 ];

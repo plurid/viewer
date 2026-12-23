@@ -234,6 +234,7 @@ const api: ViewerAPI = {
   downloadCancel: (requestID) => invoke('downloadCancel', requestID),
   fileIdentity: (path) => invoke('fileIdentity', path),
   connectServer: (address) => invoke('connectServer', address),
+  camera: (request) => invoke('camera', request),
   remoteMount: async () => {
     throw new Error('Server connections are not available in this build.');
   },
@@ -247,6 +248,7 @@ const api: ViewerAPI = {
   nativeFilePanel: (kind, files) => invoke('nativeFilePanel', kind, files),
   applications: (paths) => invoke('applications', paths),
   applicationIcon: (id) => invoke('applicationIcon', id),
+  fileViewer: (action) => invoke('fileViewer', action),
   windowButtons: (visible) => invoke('windowButtons', visible),
   chooseApplication: () => invoke('chooseApplication'),
   openWith: (paths, id) => invoke('openWith', paths, id),

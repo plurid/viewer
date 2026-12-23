@@ -5,9 +5,9 @@ import { isPackage } from '@/domain/files/entries';
 const icons = new Map<string, string>();
 let reported = false;
 const limit = 600;
-/** An application or another bundle, shown by its own icon as Finder shows it. */
-export const hasBundleIcon = (entry: Pick<FileEntry, 'directory' | 'extension'>) =>
-  isPackage(entry);
+/** An application, another bundle or a folder given an icon in Finder: its own icon shows. */
+export const hasOwnIcon = (entry: Pick<FileEntry, 'directory' | 'extension' | 'customIcon'>) =>
+  isPackage(entry) || (entry.directory && !!entry.customIcon);
 
 /** An application's own icon, as Finder shows it; `fallback` shows while it loads or
  * when the bundle has none. Icons are cached for the session. */

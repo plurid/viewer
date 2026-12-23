@@ -36,10 +36,15 @@ import { DefinitionDialog } from '@/renderer/ui/workspace/DefinitionDialog';
 import type { DefinitionDialogKind } from '@/renderer/ui/workspace/DefinitionDialog';
 import type { WorkspaceTab } from '@/renderer/ui/workspace/WorkspacesDialog';
 import { connectToServer } from '@/renderer/remote/connect';
+import { importFolder } from '@/renderer/cameras/import-folder';
+import { showInFolder } from '@/renderer/workspace/show-in-folder';
 
 // each dialog's code loads the first time it opens
 const BackupDialog = lazyComponent(() =>
   import('@/renderer/persistence/BackupDialog').then((module) => module.BackupDialog),
+);
+const CameraImport = lazyComponent(() =>
+  import('@/renderer/cameras/CameraImport').then((module) => module.CameraImport),
 );
 const CapabilitiesDialog = lazyComponent(() =>
   import('@/renderer/commands/CapabilitiesDialog').then((module) => module.CapabilitiesDialog),
@@ -122,6 +127,7 @@ export type WindowDialog =
     }
   | { type: 'view'; kind: 'save' | 'manage' }
   | { type: 'profile' | 'template' | 'go-to' | 'connect' | 'tag' }
+  | { type: 'camera'; folder: string | undefined }
   | { type: 'macro'; commands: string[] }
   | { type: 'git-commit'; id: string; target: CapturedTarget }
   | { type: 'git-worktrees'; id: string; target: CapturedTarget }
@@ -459,6 +465,13 @@ export function WindowDialogs({
         )}
         {goTo && (
           <GoToFolderDialog onClose={onClose} onOpen={(path) => controller.openPath(path)} />
+        )}
+        {dialog?.type === 'camera' && (
+          <CameraImport
+            folder={importFolder(dialog.folder)}
+            onShow={(paths) => showInFolder(paths, controller).catch(report)}
+            onClose={onClose}
+          />
         )}
         {connecting && (
           <NameDialog

@@ -26,6 +26,7 @@ import type { CanvasActionEvent } from '@/domain/canvases/actions';
 import { errorMessage } from '@/domain/errors';
 import type { CanvasLibraryEntry, CanvasLibraryReply } from '@/domain/canvases/library';
 import { canvasScaffold } from '@/domain/canvases/scaffold';
+import { toolManifestName, toolManifestSchema } from '@/domain/canvases/tool-format';
 
 interface CanvasPorts {
   changed(owner: number, document: CanvasDocument): void;
@@ -575,10 +576,14 @@ export class Canvases<D extends CanvasDocument = CanvasDocument> {
     );
     return directory;
   }
+  /** Opens a tool's folder: an exported canvas, or a tool written by hand (`tool.json`). */
   async import(owner: number, file: string, conversationID: string): Promise<D> {
-    const imported = this.parseDocument(
-      JSON.parse((await readBounded(file, 16_000_000)).toString('utf8')),
-    );
+    const exported = await readBounded(file, 16_000_000).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return undefined;
+      throw error;
+    });
+    if (!exported) return this.importTool(owner, path.dirname(file), conversationID);
+    const imported = this.parseDocument(JSON.parse(exported.toString('utf8')));
     const directory = await realpath(path.dirname(file));
     for (const source of imported.sources)
       if (source.hash !== sourceHash(source.data))
@@ -613,6 +618,51 @@ export class Canvases<D extends CanvasDocument = CanvasDocument> {
         sources: portableCanvasSources(imported.sources),
       }),
     );
+  }
+  /**
+   * A new canvas from a tool's folder (`tool-format.ts`). `project` is the folder the canvas belongs
+   * to, when that is not the tool's own.
+   */
+  async importTool(
+    owner: number,
+    folder: string,
+    conversationID: string,
+    project = folder,
+  ): Promise<D> {
+    const manifest = toolManifestSchema.safeParse(
+      JSON.parse(
+        await readBounded(path.join(folder, toolManifestName), 1_000_000).then(
+          (bytes) => bytes.toString('utf8'),
+          (error: NodeJS.ErrnoException) => {
+            if (error.code !== 'ENOENT') throw error;
+            throw new Error(
+              'This folder is not a tool: it has no canvas.viewer.json and no tool.json.',
+            );
+          },
+        ),
+      ),
+    );
+    if (!manifest.success) {
+      const [issue] = manifest.error.issues;
+      throw new Error(`tool.json is not valid at “${issue?.path.join('.')}”: ${issue?.message}`);
+    }
+    const { title, state = {}, files = [] } = manifest.data;
+    const page = await readBounded(path.join(folder, 'index.html'), canvasLimits.html * 4);
+    const html = page.toString('utf8');
+    if (html.length > canvasLimits.html)
+      throw new Error('The tool’s index.html is longer than 512,000 characters.');
+    const assets = [];
+    for (const name of files)
+      assets.push({
+        name,
+        bytes: await readBounded(path.join(folder, name), canvasLimits.assetBytes),
+      });
+    const created = await this.create(owner, conversationID, project);
+    for (const { name, bytes } of assets) await this.attach(owner, created.id, name, bytes);
+    const current = await this.read(owner, created.id);
+    const tool = await this.write(owner, created.id, current.revision, title, html, state);
+    // the steps that built it are not versions of the tool to go back to
+    return this.serial(() => this.save(owner, { ...tool, history: [] }));
   }
   release(owner: number): void {
     this.actions.release(owner);

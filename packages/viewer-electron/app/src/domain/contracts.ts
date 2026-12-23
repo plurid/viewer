@@ -7,6 +7,8 @@ import type { ReaderProblemFields } from './previews/reader-problem';
 import type { CheckedFolder } from './files/folder-checks';
 import type { PrivacySettingsPane } from './files/access';
 import type { ArchiveClosed } from './files/archive-limits';
+import type { CameraEvent, CameraReply, CameraRequest } from './files/cameras';
+import type { FileViewerStatus } from './files/file-viewer';
 import type {
   RemoteRequest,
   RemoteReply,
@@ -200,6 +202,8 @@ export interface FileEntry {
   error?: string;
   /** Its contents are with iCloud or another provider, not on this Mac: opening it downloads it. */
   notDownloaded?: boolean;
+  /** A folder with an icon of its own, given in Finder. */
+  customIcon?: boolean;
   /** The item's Finder tags, when a folder on this Mac lists it and it has any. */
   tags?: FileTag[];
 }
@@ -671,6 +675,8 @@ export type OperationKind =
   | 'convert'
   /** A disk image made from a folder, which is read and never changed. */
   | 'disk-image'
+  /** A copy into a folder only an administrator can change. It never replaces an item. */
+  | 'admin-copy'
   /** A text save over an existing file, its previous version moved to the Trash. */
   | 'rewrite';
 /** Quick actions. Each creates a new file; sources are never changed. `office-pdf` saves an Office
@@ -736,6 +742,7 @@ export const rendererOperationKinds = [
   'extract',
   'convert',
   'disk-image',
+  'admin-copy',
 ] as const satisfies readonly OperationKind[];
 export type RendererOperationKind = (typeof rendererOperationKinds)[number];
 /** What `operate` accepts from a renderer: the desktop supplies the reviewed and prepared fields. */
@@ -799,6 +806,8 @@ export interface OperationJob {
   /** Set after Undo until another operation starts; Redo runs it again as a new job. */
   redoable?: boolean;
   recovery?: { source: string; destination?: string; staging?: string };
+  /** Sources of a copy its folder refused, which an administrator could still make. */
+  refused?: string[];
 }
 export interface OperationProgress {
   progress?: number;
@@ -896,6 +905,8 @@ export type DesktopEvent =
    * else Agent Sessions…. Only the window brought forward gets it. */
   | { type: 'agent-notice-opened'; directory: string; runs: boolean }
   | { type: 'launch'; request: LaunchRequest }
+  /** Only the window with Import from Phone or Camera open hears it. */
+  | { type: 'camera'; event: CameraEvent }
   | {
       type: 'workspaces';
       state: SavedState;
@@ -1183,6 +1194,8 @@ export interface ViewerAPI {
    * says where the volume is; or cancels this window's mount in progress, answering nothing.
    */
   remoteMount(request: WebDAVMountRequest): Promise<WebDAVMountReply | undefined>;
+  /** Phones and cameras, for the window that has their import open; `camera` events answer too. */
+  camera(request: CameraRequest): Promise<CameraReply>;
   /**
    * Copies items on a server for a later paste, says what is copied there, or pastes what is
    * copied, of a server or of this Mac, as one job of File Operations. The person's windows only.
@@ -1197,6 +1210,8 @@ export interface ViewerAPI {
   chooseApplication(): Promise<NativeApplication | null>;
   /** A listed application's own icon, as a data URL (Open With rows). */
   applicationIcon(id: string): Promise<string>;
+  /** Whether another app's Show in Finder comes to Viewer. */
+  fileViewer(action: 'status' | 'on' | 'off'): Promise<FileViewerStatus>;
   /** Shows or hides the window's close, minimise and zoom buttons, with a hidden title bar. */
   windowButtons(visible: boolean): Promise<void>;
   openWith(paths: string[], applicationID: string): Promise<void>;

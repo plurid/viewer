@@ -54,6 +54,7 @@ const kind = z.enum([
   'extract',
   'convert',
   'disk-image',
+  'admin-copy',
   'rewrite',
 ]);
 const count = z.number().nonnegative().finite();
@@ -191,6 +192,7 @@ function shapes(file: z.ZodType<string>) {
       historyOrder: z.number().int().nonnegative().optional(),
       dismissed: z.boolean().optional(),
       redoable: z.boolean().optional(),
+      refused: z.array(file).max(10000).optional(),
       recovery: z
         .object({
           source: z.string().max(32768),

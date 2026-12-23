@@ -84,7 +84,7 @@
 .chat-context {
   display: flex;
   flex: none;
-  align-items: baseline;
+  align-items: flex-start;
   gap: var(--gap-inline);
   max-height: 88px;
   overflow: auto;
@@ -97,6 +97,8 @@
 
 .chat-context-label {
   flex: none;
+  /* level with the names of the first row */
+  padding-block: var(--gap-tight);
   font-weight: 600;
 }
 
@@ -125,7 +127,7 @@
   gap: 5px;
   min-width: 0;
   max-width: 100%;
-  padding: 3px var(--gap-small);
+  padding: var(--gap-tight) var(--gap-small);
   border-radius: var(--radius-control);
   background: var(--field);
 }

@@ -5,7 +5,7 @@ import type { ReviewPage } from '@tools/review/page';
 import type { ReviewArea, Scene, SceneSetup } from '@tools/review/types';
 import { coverageVariants } from '@tools/review/variants';
 
-interface CommandScene {
+export interface CommandScene {
   id: string;
   title: string;
   mustBeTrue: string;
@@ -21,15 +21,15 @@ interface CommandScene {
   then?: (page: ReviewPage) => Promise<void>;
 }
 
-const commandScene = (item: CommandScene): Scene => ({
+export const commandScene = (item: CommandScene): Scene => ({
   id: item.id,
   title: item.title,
   mustBeTrue: [item.mustBeTrue],
   setup: { folder: sampleFolders.samples, view: 'list', ...item.setup },
   variants: coverageVariants,
   ...(item.shows ? { shows: item.shows } : {}),
-  async steps(page) {
-    const folder = item.setup?.folder ?? sampleFolders.samples;
+  async steps(page, variant) {
+    const folder = item.setup?.folderFor?.(variant) ?? item.setup?.folder ?? sampleFolders.samples;
     const [first, ...others] = item.select ?? [];
     if (first) await page.select(page.path(folder, first));
     for (const file of others) await page.addToSelection(page.path(folder, file));

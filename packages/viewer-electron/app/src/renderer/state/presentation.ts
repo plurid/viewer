@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 // Folder view presentation resolved from settings, interface preferences and projects.
 import { useMemo } from 'react';
 import type { ApplicationSettings } from '@/domain/services';
@@ -10,7 +11,15 @@ import {
 import type { ViewerState } from './core';
 import type { FolderPane } from '@/domain/contracts';
 import { hasRemoteLocationScheme } from '@/domain/remote/location';
-import { activeWorkspace, changeWorkspace, getState, report, update, useViewer } from './core';
+import {
+  activeWorkspace,
+  announce,
+  changeWorkspace,
+  getState,
+  report,
+  update,
+  useViewer,
+} from './core';
 import { queuePreference, receiveSettings, schedulePreferences } from './preferences';
 import { effectiveWindowSettings, effectiveWindowUI } from './effective-ui';
 import { scopedPresentation } from './folder-presentation';
@@ -196,6 +205,9 @@ export function applyFolderAsDefaults(
       ],
       getState().settings.revision,
     )
-    .then(receiveSettings)
+    .then((settings) => {
+      receiveSettings(settings);
+      announce(tr('Folders without a view of their own now open in this one.'));
+    })
     .catch(report);
 }

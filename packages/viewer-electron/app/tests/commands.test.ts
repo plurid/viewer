@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FileEntry, OperationJob } from '@/domain/contracts';
-import { browseSession, clearSessions } from '@/renderer/workspace/sessions';
+import { browseSession, clearSessions, updateBrowseSession } from '@/renderer/workspace/sessions';
 import {
   CommandRegistry,
   rankCommands,
@@ -28,6 +28,7 @@ import {
   flushState,
   getState,
   initialize,
+  navigate,
   refreshClipboard,
   receiveSettings,
   receiveJob,
@@ -95,6 +96,7 @@ beforeEach(() => {
       clipboardRead: vi.fn(async () => null),
       clipboardPaste: vi.fn(async () => null),
       list: vi.fn(async () => ({ entries: [] })),
+      stat: vi.fn(async () => Promise.reject(new Error('No such folder.'))),
     },
   });
   initialize({ home: '/fixtures', platform: 'darwin', state: null, locations: [], openPaths: [] });
@@ -634,6 +636,43 @@ describe('contextual commands', () => {
       expect(session.anchor).toBe('/fixtures/other.txt');
     },
   );
+  it('selects the copies Duplicate made', async () => {
+    const pane = context.folder!;
+    const session = browseSession(pane.id, pane.path);
+    const copies = ['one copy.txt', 'two copy.txt'].map((name) => file(name));
+    context = { ...context, selection: [file('one.txt'), file('two.txt')] };
+    operate.mockResolvedValueOnce('duplicate-job');
+    receiveJob({
+      ...pictureJob('completed'),
+      id: 'duplicate-job',
+      kind: 'duplicate',
+      completed: copies.map((copy) => ({ source: '', destination: copy.path })),
+    });
+    vi.mocked(window.viewer.list).mockResolvedValueOnce({
+      path: '/fixtures',
+      parent: '/',
+      entries: [file('one.txt'), file('two.txt'), ...copies],
+    });
+    await registry.invoke('duplicate', { paneID: pane.id });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(session.selection).toEqual(copies.map((copy) => copy.path));
+    expect(session.cursor).toBe(copies[0]!.path);
+  });
+  it('selects the folder it came from in the parent folder, unless one is chosen there', async () => {
+    const pane = context.folder!;
+    const stat = vi.fn(async () => ({ ...file('fixtures'), path: '/fixtures', parent: '/' }));
+    Object.assign(window.viewer, { stat });
+    await registry.invoke('parent', { paneID: pane.id });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(activeWorkspace().panes[0]!.path).toBe('/');
+    expect(browseSession(pane.id, '/').selection).toEqual(['/fixtures']);
+    updateBrowseSession(pane.id, '/', { selection: ['/other'] });
+    navigate(pane.id, '/fixtures');
+    context = { ...context, path: '/fixtures', directory: '/fixtures' };
+    await registry.invoke('parent', { paneID: pane.id });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(browseSession(pane.id, '/').selection).toEqual(['/other']);
+  });
   it.each([false, true])(
     'selects the completed picture in its captured folder, columns=%s',
     async (columns) => {

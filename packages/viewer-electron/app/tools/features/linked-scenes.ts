@@ -4,9 +4,33 @@
  */
 export const linkedScenes: Readonly<Record<string, readonly string[]>> = {
   // Files and views
+  'See the icon a folder was given in Finder': ['folder-own-icon'],
   'Go to a favorite, recent folder or location': ['sidebar-recent-folded'],
   'Pause a copy or a move, and resume it': ['operations-paused-copy'],
   'Copy, cut and paste files or a picture as PNG': ['dialog-replace-existing'],
+  'Copy into a folder that needs an administrator': ['operations-administrator'],
+  'Show a file from another app in Viewer instead of Finder': ['settings-navigation'],
+  'Add a ready-made tool: a chart, a picture comparison, a cut list, a box or a checklist': [
+    'tool-gallery',
+    'tool-chart-table',
+    'tool-compare-pictures',
+    'tool-cut-list',
+    'tool-box-maker',
+    'tool-checklist',
+  ],
+  "Insight cards above a folder's files": ['folder-insights'],
+  'Widen the search, or search document text': ['search-with-filters'],
+  'Suggested actions for the selection': ['suggested-actions'],
+  'Filters such as `ext:pdf size>10mb modified<7d`': [
+    'search-with-filters',
+    'subfolder-search-incomplete-size',
+  ],
+  // Planes
+  'Switch to an open plane by name': ['plane-by-name'],
+  'Parent and child planes of this one': ['related-planes'],
+  'Change a sidebar item or section': ['sidebar-item-menu'],
+  'Download a file from iCloud or another provider': ['not-downloaded-preview'],
+  'Find a file that moved or disappeared': ['file-moved-away'],
   // Previews
   'Keep a file open in a plane beside its folder': [
     'picture-preview',
@@ -36,7 +60,12 @@ export const linkedScenes: Readonly<Record<string, readonly string[]>> = {
   'Let a local agent connect': ['settings-agents'],
   'Set up local or hosted speech': ['settings-speech', 'speech-language-menu', 'speech-unfinished'],
   'Put back from the Trash': ['trash', 'dialog-trash-preview'],
+  'Dictate into a note, a checklist or a chat': ['dialog-dictate'],
+  'Hear it in the system voice': ['settings-agent-notifications'],
+  'Watch Codex or Claude Code conversations for a finished turn': ['settings-agent-notifications'],
   // Settings
+  'View trial status, buy or enter a license key': ['settings-license'],
+  'Change one setting from **⌘K**': ['settings-search-palette'],
   'Font, tabs, wrapping and line numbers': ['settings-editor'],
   'Choose what is indexed, or pause indexing': ['settings-search'],
   'Turn Suggested or insights on or off': ['settings-browsing'],
