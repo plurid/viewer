@@ -1,7 +1,9 @@
 /** Every review area, in the order the sheet shows them. Add a scene to its area's module. */
 import type { ReviewArea } from '@tools/review/types';
 import { checklists } from './checklists';
+import { codes } from './codes';
 import { commandScenes } from './commands';
+import { comparisons } from './comparisons';
 import { everydayScenes } from './everyday';
 import { moreFeatureScenes } from './more-features';
 import { dialogScenes } from './dialogs';
@@ -26,6 +28,8 @@ import { wave4Explorer } from './wave4-explorer';
 export const reviewAreas: readonly ReviewArea[] = [
   mainWindow,
   previews,
+  comparisons,
+  codes,
   exports,
   navigation,
   wave4Explorer,

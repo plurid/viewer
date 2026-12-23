@@ -166,13 +166,19 @@
 .file-information section > dl > dd {
   margin: 0;
 }
-.file-information section > dl > dt:first-child,
-.file-information section > dl > dd:nth-child(2) {
+.file-information section > dl:not(.information-titled) > dt:first-child,
+.file-information section > dl:not(.information-titled) > dd:nth-child(2) {
   grid-column: 1 / -1;
 }
-.file-information section > dl > dd:nth-child(2) {
+.file-information section > dl:not(.information-titled) > dd:nth-child(2) {
   color: var(--muted);
   margin-bottom: 8px;
+}
+/* one item, which the title names: its path is a row as the others */
+.file-information section > .information-titled > dt:first-child {
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: 400;
 }
 .information-checksum {
   display: flex;
@@ -187,7 +193,7 @@
   flex-basis: 100%;
 }
 .information-editor {
-  margin-top: 18px;
+  margin-top: var(--gap-inline);
   padding: 0 !important;
 }
 .information-editor fieldset {
@@ -198,18 +204,26 @@
 }
 .information-editor legend {
   margin-bottom: 8px;
-  font-weight: 600;
+  padding: 0;
+  color: var(--muted);
 }
+/* the rows above go on: their columns and their rhythm */
 .information-native-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--gap-inline) var(--gap-content);
+}
+.information-native-details > div {
+  display: contents;
+}
+.file-information .information-native-details :is(dt, dd) {
+  margin: 0;
 }
 .file-information .information-native-details dt {
-  margin-top: 0;
+  color: var(--muted);
   font-size: var(--text-label);
   font-weight: 400;
-  color: var(--muted);
 }
 .information-fields {
   margin-top: 16px !important;
@@ -219,6 +233,9 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
+}
+.information-lock > input {
+  margin: 0;
 }
 .information-tag {
   display: flex;
@@ -304,6 +321,9 @@
   padding-block: 10px;
   background: var(--surface);
   z-index: 1;
+}
+.information-save[hidden] {
+  display: none;
 }
 .information-save [role='status'] {
   margin-inline-end: auto;

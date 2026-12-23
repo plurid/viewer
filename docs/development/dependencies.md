@@ -56,6 +56,11 @@ texture ownership while keeping the installed package files intact. Separately,
 bundle directly to verify that its camera-selector cache stays bounded and fails if the selector
 shape drifts; review both when upgrading Three.js or Plurid.
 
+`fflate` is pinned to 0.8.3. Version 0.8.4 writes a streamed ZIP whose local and central headers
+carry different flags, and the bundled 7-Zip refuses it, so Viewer could not extract its own
+archives. `tests/archive-jobs.test.ts` and `tests/seven-zip.test.ts` fail with such a version; run
+both before raising the pin.
+
 ## Validate the package
 
 Check Office asset hashes, processor versions, dynamic-library linkage and third-party notices in

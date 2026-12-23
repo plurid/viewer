@@ -45,9 +45,9 @@ const probes: Record<string, { file: string; before: string; after: string }> = 
     after: 'if (false && session && this.historyChanges.needsRefresh(revision))',
   },
   mainClear: {
-    file: '/src/desktop/bridge.ts',
-    before: 'this.folderChecks.clear(forgotten);',
-    after: 'void forgotten;',
+    file: '/src/desktop/windows/remembered-folders.ts',
+    before: 'this.ports.checks.clear(paths);',
+    after: 'void paths;',
   },
   stat: {
     file: '/src/desktop/ipc/file-handlers.ts',

@@ -170,7 +170,13 @@ export function Loading({ label = tr('Loading…') }: { label?: string }) {
  * A dialog's title, its quoted file name losing its middle as a file name does, so the title
  * keeps one line and the close button stays inside the dialog.
  */
-function DialogTitle({ title }: { title: string }) {
+function DialogTitle({ title, file }: { title: string; file: boolean }) {
+  if (file)
+    return (
+      <strong title={title}>
+        <FileName name={title} />
+      </strong>
+    );
   const quoted = /^(.*?)“([^”]+)”(.*)$/s.exec(title);
   if (!quoted) return <strong title={title}>{title}</strong>;
   const [, before, name, after] = quoted;
@@ -198,6 +204,7 @@ function initialFocus(dialog: HTMLDialogElement): HTMLElement | null {
 }
 export function Dialog({
   title,
+  fileTitle = false,
   children,
   onClose,
   wide = false,
@@ -207,6 +214,8 @@ export function Dialog({
   tools,
 }: {
   title: string;
+  /** The title is a file's name: too long, it loses its middle and keeps its extension. */
+  fileTitle?: boolean;
   /** Controls at the end of the title bar, before Close. */
   tools?: ReactNode;
   children: ReactNode;
@@ -281,7 +290,7 @@ export function Dialog({
       onKeyDown={onKeyDown}
     >
       <header>
-        <DialogTitle title={title} />
+        <DialogTitle title={title} file={fileTitle} />
         {tools}
         <IconButton icon="close" label={tr('Close')} onClick={onClose} />
       </header>

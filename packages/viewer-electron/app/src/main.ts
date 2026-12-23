@@ -1,5 +1,4 @@
-import { interfaceLanguage, loadCatalog } from '@/domain/language/languages';
-import { currentLanguage, setCatalog, tr } from '@/domain/language/text';
+import { currentLanguage, tr } from '@/domain/language/text';
 import type { UnsavedWork } from '@/domain/editing/unsaved-work';
 import { unsavedWorkQuestion } from '@/domain/editing/unsaved-work';
 import { installApplicationMenu, menuChrome } from './desktop/windows/application-menu';
@@ -16,8 +15,6 @@ import {
   app,
   BrowserWindow,
   dialog,
-  protocol,
-  session,
   screen,
   crashReporter,
   globalShortcut,
@@ -28,9 +25,7 @@ import type { WebPreferences } from 'electron';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { mkdirSync, realpathSync } from 'node:fs';
-import { lookup } from 'mime-types';
 import { accelerator, nativeMenuBindings } from './domain/preferences/shortcuts';
 import { runMCPClient } from './desktop/agents/mcp-client';
 import { Desktop } from './desktop/bridge';
@@ -44,7 +39,11 @@ import { DiagnosticLog } from './desktop/diagnostics/diagnostics';
 import { makeDiagnosticReportSnapshot } from './desktop/diagnostics/report';
 import { ReportWindow } from './desktop/windows/report-window';
 import { protectDiagnosticOutput } from './desktop/diagnostics/output';
-import { applicationCSP } from './desktop/windows/application-csp';
+import {
+  prepareApplicationSession,
+  registerApplicationSchemes,
+} from './desktop/windows/application-session';
+import { chooseInterfaceLanguage } from './desktop/windows/interface-language';
 import { debuggingAllowed } from './desktop/diagnostics/debugging';
 import { HotkeyWindow } from './desktop/windows/hotkey-window';
 import { macFiles } from './desktop/native/macos-files';
@@ -73,12 +72,10 @@ import {
 } from './desktop/windows/test-integration';
 import { isCLIInvocation } from './domain/cli/catalog';
 import { runCLI } from './desktop/cli/run';
-import { speechMediaAllowed, speechMediaCheckAllowed } from './desktop/speech/media-policy';
 import {
   frameLocationURLs,
   frameNavigationAllowed,
   isolatedContent,
-  rendererRequestAllowed,
 } from './desktop/windows/web-content-policy';
 import { performanceMeter } from './desktop/diagnostics/performance';
 import {
@@ -110,32 +107,7 @@ if (headless) {
 }
 // Headless stdout carries protocol or CLI results without diagnostic console wrapping.
 if (!headless) protectDiagnosticOutput([process.stdout, process.stderr]);
-protocol.registerSchemesAsPrivileged([
-  {
-    scheme: 'viewer-app',
-    privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true },
-  },
-  {
-    scheme: 'viewer-resource',
-    privileges: {
-      standard: true,
-      secure: true,
-      supportFetchAPI: true,
-      corsEnabled: true,
-      stream: true,
-    },
-  },
-  {
-    scheme: 'viewer-html',
-    privileges: {
-      standard: true,
-      secure: true,
-      supportFetchAPI: true,
-      corsEnabled: true,
-      stream: true,
-    },
-  },
-]);
+registerApplicationSchemes();
 app.setName('Viewer');
 setAssetRoot(app.isPackaged, app.getAppPath());
 performanceMeter.start();
@@ -423,18 +395,22 @@ async function saveFailure(
   );
 }
 /** A Quit step's failure asks as a failed save does: Retry runs the step again. */
-const quitStepFailures: Record<QuitRetryStep, { message: string; retry: string }> = {
-  draining: {
-    message: tr('Viewer could not finish the file operations'),
-    retry: tr('Retry waiting'),
-  },
-  'stopping-guests': {
-    message: tr('Viewer could not close its browser planes'),
-    retry: tr('Retry closing them'),
-  },
-};
+function quitStepFailureText(step: QuitRetryStep): { message: string; retry: string } {
+  switch (step) {
+    case 'draining':
+      return {
+        message: tr('Viewer could not finish the file operations'),
+        retry: tr('Retry waiting'),
+      };
+    case 'stopping-guests':
+      return {
+        message: tr('Viewer could not close its browser planes'),
+        retry: tr('Retry closing them'),
+      };
+  }
+}
 async function quitStepFailure(step: QuitRetryStep, error: unknown): Promise<SaveFailureChoice> {
-  const { message, retry } = quitStepFailures[step];
+  const { message, retry } = quitStepFailureText(step);
   console.error(message, error);
   desktop?.emit({ type: 'service-error', service: 'quit', message: errorMessage(error) });
   if (backgroundTest) return 'keep-open';
@@ -962,7 +938,7 @@ app
     }
     // Development runs the stock Electron.app; give the Dock Viewer's icon.
     if (!app.isPackaged) app.dock?.setIcon(assetPath('icon.png'));
-    installAboutPanel(installedRelease());
+    const release = installedRelease();
     updates = applicationUpdates(
       app.getPath('userData'),
       () => !!desktop?.settings.snapshot().settings.updates.checkAtLaunch,
@@ -970,17 +946,16 @@ app
     const license = applicationLicense(app.getPath('userData'), (status) => {
       licenseStatus = status;
       desktop?.emit({ type: 'license', status });
-      installAboutPanel(installedRelease(), licenseLine(status));
+      installAboutPanel(release, licenseLine(status));
     });
-    await license.status();
-    if (licenseStatus)
-      setInterval(() => void license.status().catch(() => {}), 60 * 60 * 1000).unref();
     windowState = new WindowState(path.join(app.getPath('userData'), 'window-state-v1.json'));
-    await windowState.load();
     settingsWindowState = new WindowState(
       path.join(app.getPath('userData'), 'settings-window-v1.json'),
     );
-    await settingsWindowState.load();
+    // three small files of their own, read together
+    await Promise.all([license.status(), windowState.load(), settingsWindowState.load()]);
+    if (licenseStatus)
+      setInterval(() => void license.status().catch(() => {}), 60 * 60 * 1000).unref();
     if (!quit.accepting()) return;
     desktop = new Desktop(app.getPath('userData'), trusted, {
       license,
@@ -988,7 +963,7 @@ app
       fileViewer,
       qaRuntime: backgroundTest,
       visibleTest,
-      release: installedRelease(),
+      release,
       openSettings: openSettingsWindow,
       newWindow: async (workspaceID) => {
         await createWindow(workspaceID);
@@ -1053,94 +1028,28 @@ app
       (selected) =>
         nativeWindows?.windowFullscreenPhase(selected.getNativeWindowHandle()) ?? 'idle',
     );
-    protocol.handle('viewer-resource', (request) => desktop!.resources.response(request));
-    protocol.handle('viewer-html', (request) => desktop!.webPreviews.response(request));
+    const services = desktop;
+    prepareApplicationSession({
+      rendererRoot,
+      development: !!devURL,
+      trusted,
+      resource: (request) => services.resources.response(request),
+      html: (request) => services.webPreviews.response(request),
+      ownsHtmlURL: (owner, url) => services.webPreviews.ownsHtmlURL(owner, url),
+      microphoneAllowed: (owner) => services.speechMicrophoneAllowed(owner),
+      microphoneEnumerationAllowed: (owner) => services.speechMicrophoneEnumerationAllowed(owner),
+    });
     nativeTheme.on('updated', () => desktop?.settings.announce());
-    protocol.handle('viewer-app', async (request) => {
-      const url = new URL(request.url);
-      let relative: string;
-      try {
-        relative = decodeURIComponent(url.pathname);
-      } catch {
-        return new Response(null, { status: 400 });
-      }
-      const file = path.resolve(rendererRoot, '.' + relative);
-      if (url.hostname !== 'app' || !file.startsWith(rendererRoot + path.sep))
-        return new Response(null, { status: 403 });
-      try {
-        // The policy travels with the document itself, independent of webRequest hooks.
-        return new Response(await readFile(file), {
-          headers: {
-            'Content-Type': lookup(file) || 'application/octet-stream',
-            'Content-Security-Policy': applicationCSP(url.pathname, !!devURL),
-            'X-Content-Type-Options': 'nosniff',
-          },
-        });
-      } catch {
-        return new Response('Application asset is unavailable.', { status: 404 });
-      }
-    });
-    session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) =>
-      callback(
-        speechMediaAllowed({
-          permission,
-          mainFrame: details.isMainFrame,
-          trusted: trusted(details.requestingUrl),
-          active: !!desktop?.speechMicrophoneAllowed(contents.id),
-          media: 'mediaTypes' in details ? (details.mediaTypes ?? []) : [],
-        }),
-      ),
-    );
-    session.defaultSession.setPermissionCheckHandler((contents, permission, _origin, details) =>
-      speechMediaCheckAllowed({
-        permission,
-        mainFrame: details.isMainFrame,
-        trusted: !!details.requestingUrl && trusted(details.requestingUrl),
-        active: !!contents && !!desktop?.speechMicrophoneAllowed(contents.id),
-        settingsEnumeration:
-          !!contents && !!desktop?.speechMicrophoneEnumerationAllowed(contents.id),
-        media: details.mediaType ? [details.mediaType] : [],
-      }),
-    );
-    session.defaultSession.webRequest.onHeadersReceived((details, callback) =>
-      callback({
-        responseHeaders: trusted(details.url)
-          ? {
-              ...details.responseHeaders,
-              'Content-Security-Policy': [applicationCSP(new URL(details.url).pathname, !!devURL)],
-            }
-          : details.responseHeaders,
-      }),
-    );
-    session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
-      const owner = details.webContentsId ?? details.webContents?.id;
-      const allowed = rendererRequestAllowed(
-        {
-          url: details.url,
-          frameURLs: frameLocationURLs(details.frame),
-          resourceType: details.resourceType,
-          initiatorOrigin: details.initiatorOrigin,
-          referrer: details.referrer,
-        },
-        {
-          development: !!devURL,
-          trustedDocument: trusted,
-          ownsHtmlURL: (url) =>
-            owner !== undefined && !!desktop?.webPreviews.ownsHtmlURL(owner, url),
-        },
-      );
-      callback({ cancel: !allowed });
-    });
+    performanceMeter.mark('main:services');
     await desktop.prepareSettings();
-    // once: windows and menus keep the language Viewer started with
-    setCatalog(
-      await loadCatalog(
-        interfaceLanguage(
-          desktop.settings.snapshot().settings.language,
-          app.getPreferredSystemLanguages(),
-        ),
-      ),
+    await chooseInterfaceLanguage(
+      desktop.settings.snapshot().settings.language,
+      app.getPreferredSystemLanguages(),
+      (error, language) =>
+        void diagnostics.record('main-error', error, undefined, `interface language ${language}`),
     );
+    installAboutPanel(release, licenseStatus && licenseLine(licenseStatus));
+    performanceMeter.mark('main:settings');
     const saved = desktop.workspaceSessions.snapshot();
     const restoreWindows = desktop.settings.snapshot().settings.browsing.restoreSession
       ? (saved?.openWindows?.filter((id) => saved.workspaces.some((space) => space.id === id)) ??

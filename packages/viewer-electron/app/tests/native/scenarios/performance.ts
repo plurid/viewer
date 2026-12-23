@@ -11,7 +11,8 @@ import type { NativeScenarioHarness } from '@tests/native/runtime/harness';
 import { pageCall } from '@tests/native/runtime/page-function';
 
 export const performanceSampleCount = 5;
-export const performanceWorkloadVersion = 1;
+/** 2: the right click that opens the measured menu moves the pointer there first. */
+export const performanceWorkloadVersion = 2;
 
 export interface PerformanceContext {
   foreground: boolean;
@@ -227,6 +228,9 @@ export async function profileNativeInteractions(
     ['performance', import.meta.url],
     ['fixtures', new URL('../fixtures/scenarios.ts', import.meta.url).href],
     ['runner', new URL('../../electron-smoke.ts', import.meta.url).href],
+    ['startup', new URL('../smoke/startup.ts', import.meta.url).href],
+    ['controls', new URL('../smoke/controls.ts', import.meta.url).href],
+    ['pointer', new URL('../runtime/pointer.ts', import.meta.url).href],
     ['reactProbe', new URL('../../react-commits.ts', import.meta.url).href],
   ] as const;
   const harnessSha256 = Object.fromEntries(

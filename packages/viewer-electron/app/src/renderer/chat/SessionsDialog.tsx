@@ -1,5 +1,5 @@
 import { tr, trMessage } from '@/domain/language/text';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   AgentSessionSummary,
   HistorySource,
@@ -35,6 +35,8 @@ export function SessionsDialog({
   const [historyVersion, setHistoryVersion] = useState(0);
   const [progress, setProgress] = useState('');
   const [refresh, setRefresh] = useState(0);
+  // A mark stays until the dialog closes: seeing a row clears it only for the next look.
+  const marks = useRef(new Map<string, number>());
   const checkout = area?.checkout.path ?? (all ? undefined : directory);
   const change = async (kind: 'connect' | 'disconnect' | 'refresh', source: HistorySource) => {
     setError('');
@@ -78,7 +80,14 @@ export function SessionsDialog({
           directory: checkout,
         });
         if (live && current === generation && result.kind === 'list') {
-          setSessions(result.sessions);
+          const kept = marks.current;
+          for (const { id, newSince } of result.sessions)
+            if (newSince !== undefined && !kept.has(id)) kept.set(id, newSince);
+          setSessions(
+            result.sessions.map((session) =>
+              kept.has(session.id) ? { ...session, newSince: kept.get(session.id) } : session,
+            ),
+          );
           setConnections(result.connections);
         }
         if (includesChats) {

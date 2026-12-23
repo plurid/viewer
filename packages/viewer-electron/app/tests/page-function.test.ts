@@ -81,6 +81,80 @@ describe('page function scope', () => {
     ]);
   });
 
+  it('checks an imported page function where it is declared', () => {
+    const folder = path.join(app, 'tests/native');
+    const shared = path.join(folder, 'page-scope-shared.ts');
+    const again = path.join(folder, 'page-scope-again.ts');
+    const scenario = `
+      import { pageCall } from './runtime/page-function';
+      import { clean, usesConstant as renamed } from '@tests/native/page-scope-shared';
+      import { forwarded } from './page-scope-again';
+      import { missing } from './page-scope-nowhere';
+      import { absent, bodiless } from './page-scope-shared';
+      export const read = [
+        pageCall(clean, 2),
+        pageCall(renamed),
+        pageCall(renamed),
+        pageCall(forwarded),
+        pageCall(missing),
+        pageCall(absent),
+        pageCall(bodiless),
+      ];
+    `;
+    const declarations = `
+      import { textOf } from './runtime/page';
+      type Limit = number;
+      const limit: Limit = 3;
+      export function clean(count: Limit) {
+        const twice = () => count * 2;
+        return { twice: twice(), title: document.title };
+      }
+      export function usesConstant() {
+        return limit;
+      }
+      export const usesImport = () => String(textOf);
+      export declare function bodiless(): void;
+    `;
+    const problems = pageScopeProblems(
+      [fixture],
+      new Map([
+        [fixture, scenario],
+        [shared, declarations],
+        [again, "export { usesImport as forwarded } from './page-scope-shared';"],
+      ]),
+    );
+    expect(problems).toEqual([
+      { file: shared, line: 10, name: 'limit', reason: 'outside' },
+      { file: shared, line: 12, name: 'textOf', reason: 'outside' },
+      { file: fixture, line: 12, name: 'missing', reason: 'unresolved' },
+      { file: fixture, line: 13, name: 'absent', reason: 'unresolved' },
+      { file: fixture, line: 14, name: 'bodiless', reason: 'unresolved' },
+    ]);
+  });
+
+  it('follows the @/ and @tools/ aliases too', () => {
+    const source = path.join(app, 'src/page-scope-source.ts');
+    const tool = path.join(app, 'tools/page-scope-tool.ts');
+    const problems = pageScopeProblems(
+      [fixture],
+      new Map([
+        [
+          fixture,
+          `import { pageCall } from './runtime/page-function';
+           import { fromSource } from '@/page-scope-source';
+           import { fromTool } from '@tools/page-scope-tool';
+           export const read = [pageCall(fromSource), pageCall(fromTool)];`,
+        ],
+        [source, 'const one = 1;\nexport const fromSource = () => one;'],
+        [tool, 'const two = 2;\nexport function fromTool() { return two; }'],
+      ]),
+    );
+    expect(problems).toEqual([
+      { file: source, line: 2, name: 'one', reason: 'outside' },
+      { file: tool, line: 2, name: 'two', reason: 'outside' },
+    ]);
+  });
+
   // Unit tests run page code in their own contexts; every harness and tool runs it in Viewer.
   it('finds nothing outside in the harnesses and tools', () => {
     const files = ['tests', 'tools']

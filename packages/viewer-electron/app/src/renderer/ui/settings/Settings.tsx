@@ -31,7 +31,7 @@ import { ShortcutSettings } from './ShortcutSettings';
 import { ThemeSettings } from './ThemeSettings';
 import type { CustomAction } from '@/domain/automation/actions';
 import { useTheme, useThemeVariables } from '@/renderer/ui/theme';
-import { settingsDiscovery } from './discovery';
+import { settingsDiscovery, settingsMatching } from './discovery';
 import { SpeechSettings } from '@/renderer/speech/SpeechSettings';
 import { resolvedShortcut } from '@/domain/preferences/shortcuts';
 import { errorText } from '@/renderer/ui/error-text';
@@ -255,17 +255,10 @@ export function SettingsWindow() {
     ...(hasServers ? ['Servers'] : []),
     ...(license ? ['License'] : []),
   ];
-  const definitions = settingCatalog.filter(
-    (item) =>
-      settingOffered(item, snapshot) &&
-      (query
-        ? [item.label, item.category, item.detail ?? '', item.section ?? '']
-            .flatMap((words) => (words ? [words, tr(words)] : []))
-            .join(' ')
-            .toLowerCase()
-            .includes(query.toLowerCase())
-        : item.category === shownCategory),
-  );
+  const offered = settingCatalog.filter((item) => settingOffered(item, snapshot));
+  const definitions = query
+    ? settingsMatching(offered, query)
+    : offered.filter((item) => item.category === shownCategory);
   const discover = settingsDiscovery(settings, query);
   // a failure that a catalog row on this page shows beside itself needs no banner
   const rowShowsError = !!failure && definitions.some((item) => item.path === failure.path);

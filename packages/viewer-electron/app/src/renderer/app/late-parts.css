@@ -1,0 +1,4 @@
+/* The palette's place while its code arrives: it holds the keyboard and is not drawn. */
+.palette-arriving {
+  opacity: 0;
+}

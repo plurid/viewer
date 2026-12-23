@@ -6,6 +6,7 @@ import { formatBytes } from '@/domain/files/entries';
 import { parentPath } from '@/domain/workspaces/planes';
 import { report } from '@/renderer/state/store';
 import { IconButton } from '@/renderer/ui/primitives';
+import { fullDate } from '@/renderer/ui/dates';
 import { errorText } from '@/renderer/ui/error-text';
 import { pathContains } from '@/domain/files/paths';
 import { plural } from '@/domain/plural';
@@ -322,7 +323,7 @@ export function SelectionSize({
       title={
         task?.measuredAt
           ? tr('Calculated {value}. Use Calculate Size to refresh.', {
-              value: new Date(task.measuredAt).toLocaleString(),
+              value: fullDate(task.measuredAt),
             })
           : trMessage(task?.error)
       }

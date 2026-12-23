@@ -26,7 +26,7 @@ import {
   getState,
   receiveSettings,
 } from '@/renderer/state/store';
-import type { CommandDefinition } from '@/renderer/commands/registry';
+import type { CommandDefinition, CommandSetting, SettingWords } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 import {
   effectiveWindowPreferences,
@@ -52,6 +52,9 @@ const settingName = (definition: SettingDefinition) => {
 /** A command's name with the English one beside it, for typed lines and agents. */
 const named = (label: () => string): { label: string; english?: string } =>
   isEnglish() ? { label: label() } : { label: label(), english: inEnglish(label) };
+/** A setting's words in English, where Viewer speaks another language: they find it too. */
+const inEnglishToo = (words: () => SettingWords): Pick<CommandSetting, 'english'> =>
+  isEnglish() ? {} : { english: inEnglish(words) };
 const current = (path: string) => settingValue(effectiveWindowPreferences(getState()), path);
 /** A copy of `value` with `keys` set, the rest shared. */
 function withPath<T>(value: T, keys: readonly string[], next: unknown): T {
@@ -131,6 +134,11 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
       name: tr(planeToolbar.section),
       choice: tr(headerPresetLabels[name]),
       current: preset === name,
+      ...inEnglishToo(() => ({
+        name: tr(planeToolbar.section),
+        choice: tr(headerPresetLabels[name]),
+        category: tr('Space'),
+      })),
     },
     when: windowScope,
     run: () => choosePlaneToolbar(name),
@@ -142,6 +150,12 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
       if (ownCommands.has(definition.path) || definition.path.startsWith('ui.list.')) return [];
       if (!settingOffered(definition, getState().settings)) return [];
       const name = settingName(definition);
+      const english = (choice?: string) =>
+        inEnglishToo(() => ({
+          name: settingName(definition),
+          choice,
+          category: definition.category,
+        }));
       const base = {
         group: 'Settings',
         detail: tr(definition.category),
@@ -170,7 +184,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
             id: 'setting.' + path,
             ...named(() => toggle(on)),
             icon: on ? 'check' : 'settings',
-            setting: { name, value: on },
+            setting: { name, value: on, ...english() },
             run: () => changeSetting(path, !on),
           },
         ];
@@ -183,7 +197,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
             id: `setting.${path}@workspace`,
             ...named(() => tr('This workspace: {toggle}', { toggle: toggle(here) })),
             icon: here ? 'check' : 'settings',
-            setting: { name, value: here, workspace: true },
+            setting: { name, value: here, workspace: true, ...english() },
             aliases: [...base.aliases, 'workspace', 'this workspace', 'override'],
             // back to the general setting when it is the same again
             run: () => setWorkspaceOverride(path, !here === inherited ? undefined : !here),
@@ -198,7 +212,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
           id: `setting.${path}=${choice}`,
           ...named(() => `${settingName(definition)}: ${tr(label)}`),
           icon: choice === value ? 'check' : 'settings',
-          setting: { name, choice: tr(label), current: choice === value },
+          setting: { name, choice: tr(label), current: choice === value, ...english(label) },
           // a custom folder is chosen in Settings, with its folder picker
           run: () =>
             choice === 'custom'
@@ -212,7 +226,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
           id: 'setting.' + path,
           ...named(() => tr('Change {name}…', { name: menuCase(settingName(definition)) })),
           icon: 'settings',
-          setting: { name, value: shown(definition, current(path)) },
+          setting: { name, value: shown(definition, current(path)), ...english() },
           run: () => window.viewer.openSettings(path),
         },
       ];

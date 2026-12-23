@@ -16,6 +16,7 @@ import { Resources } from '@/desktop/previews/resources';
 import { PreviewScope, PreviewWork } from '@/desktop/previews/preview-work';
 import { Thumbnails } from '@/desktop/previews/thumbnails';
 import { Terminals } from '@/desktop/terminals/terminals';
+import type { LocalJobs } from '@/desktop/operations/local-jobs';
 import { Operations } from '@/desktop/operations/operations';
 import { validateManualTarget } from '@/desktop/actions/manual-target';
 import { validateGitTarget } from '@/desktop/comparison/git-target';
@@ -371,27 +372,28 @@ describe('restored operation and terminal internals', () => {
 
   it('guards the local item execution seam even if a future caller bypasses start', async () => {
     const service = operations();
-    const runItem = Reflect.get(service, 'runItem') as (
+    const localJobs = Reflect.get(service, 'localJobs') as LocalJobs;
+    const runItem = Reflect.get(localJobs, 'runItem') as (
       task: unknown,
       source: string,
     ) => Promise<unknown>;
     for (const file of remoteInputs) {
       await refused(() =>
         runItem.call(
-          service,
+          localJobs,
           { request: { kind: 'copy', sources: [file], destination: '/fixtures' } },
           file,
         ),
       );
       await refused(() =>
         runItem.call(
-          service,
+          localJobs,
           { request: { kind: 'copy', sources: ['/fixtures/a.txt'], destination: file } },
           '/fixtures/a.txt',
         ),
       );
       await refused(() =>
-        runItem.call(service, { request: { kind: 'mkdir', sources: [], destination: file } }, ''),
+        runItem.call(localJobs, { request: { kind: 'mkdir', sources: [], destination: file } }, ''),
       );
     }
     await service.close();

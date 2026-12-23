@@ -4,6 +4,7 @@ import type { WindowScopes } from './scope';
 import { toolFiles } from '@/renderer/commands/target';
 import { browsable } from '@/domain/files/entries';
 import { knownRepository } from '@/renderer/git/status';
+import { comparisonRefresh } from '@/renderer/diff/open-comparisons';
 
 /** The folder Git changes is for: the one folder selected, or the plane's own. */
 const gitChangesFolder = (context: CommandContext) => {
@@ -91,6 +92,16 @@ export function comparisonCommands({
             { kind: 'file', path: right.path },
           );
       },
+    },
+    {
+      id: 'refresh-comparison',
+      label: 'Refresh Comparison',
+      group: 'Files',
+      icon: 'refresh',
+      aliases: ['compare again', 'reload diff', 'update comparison'],
+      unavailable: tr('Open a comparison to refresh.'),
+      when: (context) => paneScope(context) && !!comparisonRefresh(context.paneID),
+      run: (context) => comparisonRefresh(context.paneID)?.(),
     },
     {
       id: 'git-diff',

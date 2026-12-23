@@ -23,8 +23,10 @@ French, German, Hindi, Italian, Japanese, Norwegian (Bokmål), Spanish and Ukrai
 4. **The language is chosen once, as Viewer starts.** Texts made while the modules load can then be
    plain constants, and no window mixes two languages.
 5. **A translation is TypeScript** in `src/domain/language`, loaded only when its language is used.
-   `pnpm language` and a test fail on a text without a translation, a translation nothing uses, and
-   one that lost a value.
+   The packaged app holds each one once, as a file that the windows, their workers and the desktop
+   all import (`tools/language-files.ts`); each is built apart and would otherwise bundle its own
+   copy. `pnpm language` and a test fail on a text without a translation, a translation nothing
+   uses, and one that lost a value.
 6. **One English word that needs two words elsewhere** gets a key with an empty value:
    `tr('Done{state}', { state: '' })` is the state, `tr('Done')` the button.
 7. **A value put into a sentence is a name, a number or a translated text**, never a bare English
@@ -59,6 +61,8 @@ French, German, Hindi, Italian, Japanese, Norwegian (Bokmål), Spanish and Ukrai
 
 ## Alternatives considered
 
+- **Translations as JSON that each part fetches or reads.** The windows, the workers and the desktop
+  would each need their own way to load it, and the tests and the development server another.
 - **Ids such as `files.trash.empty`.** The source would no longer say what the screen says, and a
   missing text would show an id.
 - **A library with its own message format.** Values and plurals are all the texts need, and `Intl`

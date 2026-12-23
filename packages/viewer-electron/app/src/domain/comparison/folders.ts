@@ -20,7 +20,10 @@ export interface ComparisonResult {
 }
 export type ComparisonRequest =
   | { kind: 'run'; id: string; left: string; right: string; hashes: boolean }
-  | { kind: 'cancel'; id: string };
+  | { kind: 'cancel'; id: string }
+  /** Says when files in the two locations change, under the ID of the run that compares them. */
+  | { kind: 'watch'; id: string; left: string; right: string }
+  | { kind: 'release'; id: string };
 /** Metadata agreement is explicitly weaker than verified equal content. */
 export function compareEntries(
   left?: FileEntry,

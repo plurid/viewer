@@ -1,0 +1,11 @@
+/* What the last refresh brought: it gives way before the controls it follows. */
+.diff-refreshed {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-label);
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

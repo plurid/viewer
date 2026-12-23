@@ -2,9 +2,10 @@ import { watch } from 'node:fs';
 import { realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { historyNames } from '@/domain/agents/sessions';
-import { turnNotice } from '@/domain/agents/notices';
+import { questionNotice, turnNotice } from '@/domain/agents/notices';
 import type { AgentNotice, WatchedSource } from '@/domain/agents/notices';
 import { conversationTail, describeConversation } from './history-files';
+import { openQuestion } from './history-questions';
 import { turnEnd } from './history-turns';
 
 /** Where each client keeps its conversations, and which files there are whole conversations:
@@ -49,12 +50,17 @@ interface Conversation {
   timer?: ReturnType<typeof setTimeout>;
   /** When the last turn the person was told about ended. */
   told: number;
+  /** The call that asked the last question the person was told about. */
+  asked?: string;
 }
+/** How much of a conversation's end is read for what happened last. */
+const tailBytes = 256 * 1024;
 
 /**
- * Notices a turn ending in a conversation the person runs in another client. It reads a changed
- * conversation's last bytes for the client's own record that the turn ended, and tells of turns
- * that ended after the watch began. A conversation that was only edited says nothing.
+ * Notices a turn ending, or a question left open, in a conversation the person runs in another
+ * client. It reads a changed conversation's last bytes for the client's own record of either, and
+ * tells of what happened after the watch began. A conversation that was only edited, or that has
+ * gone quiet, says nothing.
  */
 export class HistoryWatch {
   private sources = new Map<WatchedSource, Watched>();
@@ -124,16 +130,35 @@ export class HistoryWatch {
     const watched = this.sources.get(source);
     if (!watched) return;
     try {
-      const end = turnEnd(source, await conversationTail(file, 256 * 1024));
-      if (!end || end.at <= watched.started || end.at <= conversation.told) return;
-      const described = await describeConversation(this.home, file, source);
-      // a background run reports to the agent that started it
-      if (!described || described.background) return;
-      if (this.sources.get(source) !== watched || end.at <= conversation.told) return;
-      conversation.told = end.at;
-      this.ports.notice(turnNotice(source, described, end.at, end.failed));
+      const lines = await conversationTail(file, tailBytes);
+      const end = turnEnd(source, lines);
+      if (end && end.at > watched.started && end.at > conversation.told) {
+        const described = await this.describe(file, source, watched);
+        if (!described || end.at <= conversation.told) return;
+        conversation.told = end.at;
+        this.ports.notice(turnNotice(source, described, end.at, end.failed));
+        return;
+      }
+      const question = openQuestion(source, lines);
+      if (!question || question.at <= watched.started || question.call === conversation.asked)
+        return;
+      const described = await this.describe(file, source, watched);
+      if (!described) return;
+      // the person may have answered while the title was read
+      const current = openQuestion(source, await conversationTail(file, tailBytes));
+      if (current?.call !== question.call || this.sources.get(source) !== watched) return;
+      if (question.call === conversation.asked) return;
+      conversation.asked = question.call;
+      this.ports.notice(questionNotice(source, described, question.call));
     } catch {
       // A conversation still being written fails its read; its next change checks it again.
     }
+  }
+  /** The conversation's project and title, unless it is a background run, which reports to the
+   * agent that started it, or the watch ended while they were read. */
+  private async describe(file: string, source: WatchedSource, watched: Watched) {
+    const described = await describeConversation(this.home, file, source);
+    if (!described || described.background) return;
+    return this.sources.get(source) === watched ? described : undefined;
   }
 }

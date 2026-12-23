@@ -48,7 +48,8 @@ const info: Scene = {
   id: 'file-information',
   title: 'File information for a long name in a deep folder',
   mustBeTrue: [
-    'The name keeps its extension; the full name is in the tooltip.',
+    'The title names the item, and the name is not repeated as a heading under it.',
+    'On disk, Owner and Group are rows of the same two columns; Save Changes waits for a change.',
     'The location shows the folder’s own name (3D) and its path from ~, shortened from the left.',
     'Labels and values line up in two columns; values may wrap, labels never do.',
   ],

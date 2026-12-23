@@ -6,7 +6,8 @@ export interface TurnEnd {
   failed: boolean;
 }
 
-function rows(lines: string[]) {
+/** The records in a conversation's lines. A line that is too long or no record is skipped. */
+export function records(lines: string[]) {
   const parsed: Record<string, unknown>[] = [];
   for (const line of lines) {
     if (!line || line.length > 128 * 1024) continue;
@@ -21,7 +22,9 @@ function rows(lines: string[]) {
   return parsed;
 }
 
-const time = (value: unknown) => (typeof value === 'string' ? Date.parse(value) : Number.NaN);
+/** When a record was written, or not a number. */
+export const time = (value: unknown) =>
+  typeof value === 'string' ? Date.parse(value) : Number.NaN;
 
 /**
  * Claude Code writes each reply with how it stopped. A reply that stopped to use a tool goes on;
@@ -32,7 +35,7 @@ export function claudeTurnEnd(lines: string[]): TurnEnd | undefined {
   let end: TurnEnd | undefined;
   // when the reply that the conversation now ends with was written
   let replied = Number.NaN;
-  for (const row of rows(lines)) {
+  for (const row of records(lines)) {
     if (row.isSidechain) continue;
     if (row.type === 'user') {
       // notes the client writes for itself start no turn
@@ -60,7 +63,7 @@ export function claudeTurnEnd(lines: string[]): TurnEnd | undefined {
 /** Codex records each turn's start, its completion and its interruption as events. */
 export function codexTurnEnd(lines: string[]): TurnEnd | undefined {
   let end: TurnEnd | undefined;
-  for (const row of rows(lines)) {
+  for (const row of records(lines)) {
     if (row.type !== 'event_msg') continue;
     const kind = (row.payload as { type?: unknown } | undefined)?.type;
     if (kind === 'task_complete') {

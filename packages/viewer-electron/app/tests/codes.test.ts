@@ -303,7 +303,7 @@ describe('the code requests of a window', () => {
       ) => Promise.resolve(read('/Users/a/label.png', signal)),
     );
     const handlers = createCodeHandlers({
-      codes: { inFile, make },
+      codes: { inFile, inPage: vi.fn(), make },
       resources: { documentRead } as never,
       operations: { createFile },
       isAgent: () => agent,

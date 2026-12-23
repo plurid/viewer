@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { FileEntry } from '@/domain/contracts';
+import { watchFit } from '@/renderer/ui/text-fit';
 import { usePreviewSize } from './PreviewSize';
 
 /** Keep the extension and the end of the stem when a filename loses its middle. */
@@ -40,6 +41,10 @@ interface FactsLayout {
 }
 
 const pixels = (value: string) => Number.parseFloat(value) || 0;
+/** A box's own width, before any plane transform: `offsetWidth` rounds, and what it rounds away
+ * from several facts cut a name that was already fitted. */
+const usedWidth = (element: HTMLElement, round: (value: number) => number) =>
+  round(pixels(getComputedStyle(element).width));
 
 /**
  * A PREVIEW'S FOOTER LINE (DESIGN.md, the Preview Identity Rule): the filename, then its kind, size
@@ -78,15 +83,17 @@ export function PreviewFacts({
     if (!element || !names || !widths) return;
     const [shownName, shown] = JSON.parse(key) as [string | null, Fact[]];
     const update = () => {
-      const room = element.clientWidth;
+      const room = usedWidth(element, Math.floor) || element.clientWidth;
       // laid out nowhere yet: the name and facts show whole, clipped, until there is room
       if (!room) return;
       const measure = (text: string) => {
         names.textContent = text;
-        return Math.max(names.offsetWidth, names.scrollWidth);
+        return Math.max(usedWidth(names, Math.ceil), names.offsetWidth, names.scrollWidth);
       };
       // each fact as it is drawn, its separator and spacing included
-      const drawn = [...widths.children].map((child) => (child as HTMLElement).offsetWidth);
+      const drawn = [...widths.children].map((child) =>
+        Math.max(usedWidth(child as HTMLElement, Math.ceil), (child as HTMLElement).offsetWidth),
+      );
       const between = pixels(getComputedStyle(widths).columnGap);
       const beside = pixels(getComputedStyle(element).columnGap);
       const order = shown
@@ -114,11 +121,8 @@ export function PreviewFacts({
       );
     };
     update();
-    // test documents may lack ResizeObserver; Chromium always has it
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    return () => observer.disconnect();
+    // also when the font, density or theme changes how wide the words are
+    return watchFit(element, update);
   }, [key]);
   // a layout for other words is stale: show these whole until they are measured
   const current = layout?.key === key ? layout : undefined;
@@ -168,7 +172,7 @@ export function PreviewFileInfo({
   entry: FileEntry;
   kind: string;
   details?: readonly string[];
-  /** False where a title already shows the name, as Quick Preview's does. */
+  /** False where a title already shows the name: a plane's header, or Quick Preview's title. */
   named?: boolean;
 }) {
   const size = usePreviewSize(entry);

@@ -10,6 +10,7 @@ import type { UserConfig } from 'vite';
 import type { VitePluginConfig } from '@electron-forge/plugin-vite';
 
 import { assertPreservingBuildEnvironment } from './release-environment';
+import { isSourceMap, keepSourceMaps } from './source-maps';
 
 export async function rebuildFromSeed(): Promise<void> {
   assertPreservingBuildEnvironment();
@@ -110,7 +111,11 @@ export async function rebuildFromSeed(): Promise<void> {
   }
   const unpacked = path.join(work, 'source');
   asar.extractAll(path.join(source, 'Contents/Resources/app.asar'), unpacked);
-  await cp(path.resolve('.vite'), path.join(unpacked, '.vite'), { recursive: true });
+  await cp(path.resolve('.vite'), path.join(unpacked, '.vite'), {
+    recursive: true,
+    filter: (file) => !isSourceMap(file),
+  });
+  await keepSourceMaps(path.resolve('.vite'), work);
   // A separately named qualification build can record and cap provider requests before the
   // unchanged application entry starts. This bootstrap is never added to ordinary packages.
   const bootstrap = process.env.VIEWER_QUALIFICATION_BOOTSTRAP;

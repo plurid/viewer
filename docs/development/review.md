@@ -228,7 +228,7 @@ runtime only:
 - the Trash lists the home folder's `.Trash` and no mounted volume's, so a review shows the sample
   home's generated Trash (`src/desktop/operations/trash.ts`);
 - Locations, the Copy to places and the folder chooser's places are the home folder's own folders,
-  not the macOS ones (`src/desktop/bridge.ts`);
+  not the macOS ones (`src/desktop/files/person-places.ts`);
 - the window lists its registered commands to review runs for exact coverage, read only
   (`src/renderer/App.tsx`);
 - `VIEWER_TEST_NOT_DOWNLOADED` names a folder whose files read as not downloaded

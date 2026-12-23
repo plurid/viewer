@@ -127,6 +127,21 @@ export function turnNotice(
   };
 }
 
+/** A question a watched conversation waits on. `call` is the client's ID of the call that asks. */
+export function questionNotice(
+  source: WatchedSource,
+  conversation: Pick<AgentSessionSummary, 'id' | 'directory' | 'title'>,
+  call: string,
+): AgentNotice {
+  return {
+    key: ['question', conversation.id, call].join(':'),
+    kind: 'waiting',
+    client: historyNames[source],
+    directory: conversation.directory,
+    title: conversation.title,
+  };
+}
+
 const headlines: Record<NoticeKind, string> = {
   finished: 'finished',
   batch: 'finished a batch',

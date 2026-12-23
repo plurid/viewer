@@ -76,6 +76,7 @@ const galleryView: Scene = {
   mustBeTrue: [
     ...browsing,
     'The selected picture fills the stage; the strip below keeps one row.',
+    'Every name in the strip is whole, on one line with the others, above the scroll bar.',
     'Selecting another file moves no toolbar or footer.',
   ],
   setup: { folder: samples, view: 'gallery', sidebar: false },

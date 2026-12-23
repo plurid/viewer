@@ -11,6 +11,7 @@ import {
   countOf,
   exists,
   pressButton,
+  requiredText,
   textOf,
   valueOf,
 } from '@tests/native/runtime/page';
@@ -51,13 +52,6 @@ function dockPane(id: string): unknown {
   const engine = (window as unknown as EngineWindow).__qaEngine;
   const node = engine.tree.get().find((entry) => entry.routeDivisions.plane.parameters.id === id)!;
   return engine.camera.dock(node.planeID, { animate: false });
-}
-
-/** The text of the first match; refuses a missing element. */
-function requiredText(selector: string): string {
-  const element = document.querySelector(selector);
-  if (!element) throw new Error('Nothing matches: ' + selector);
-  return element.textContent;
 }
 
 const unifiedKeepsEdit = () =>
@@ -112,7 +106,7 @@ export async function verifyMilestones(
   );
   await settleCamera();
   await snapshot('desktop-native-git-diff.png');
-  const before = await evaluate(pageCall(requiredText, '.cm-merge-b .cm-content'));
+  const before = await evaluate(requiredText('.cm-merge-b .cm-content'));
   assert.ok(before.includes('Working version'));
   await click('.cm-merge-b .cm-content');
   await command('Input.insertText', { text: 'Retained diff edit ' });

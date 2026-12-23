@@ -103,6 +103,7 @@ export function TrashPreview({
   return (
     <Dialog
       title={item.name}
+      fileTitle
       className="quick-preview-dialog trash-preview-dialog"
       onClose={onClose}
       onKeyDown={(event) => {

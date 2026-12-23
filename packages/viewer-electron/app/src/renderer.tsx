@@ -13,7 +13,8 @@ const diagnose = (value: unknown) => {
 window.addEventListener('error', (event) => diagnose(event.error ?? event.message));
 window.addEventListener('unhandledrejection', (event) => diagnose(event.reason));
 // The language comes first: modules name their buttons and rows as they load.
-const language = new URLSearchParams(location.search).get('language') ?? 'en';
+const page = new URLSearchParams(location.search);
+const language = page.get('language') ?? 'en';
 void loadCatalog(language)
   .then((catalog) => {
     setCatalog(catalog);
@@ -22,5 +23,11 @@ void loadCatalog(language)
     if (readsRightToLeft()) document.documentElement.dataset.reading = 'rtl';
   })
   .catch(diagnose)
-  .then(() => import('./renderer/start'))
+  .then(() => {
+    const start = import('./renderer/start');
+    // A workspace window needs its interface next: asked for now, it loads beside the start's own
+    // code, not after it. `start` imports the same module and reports a failure to load it.
+    if (page.get('window') !== 'settings') import('./renderer/App').catch(() => {});
+    return start;
+  })
   .catch(diagnose);

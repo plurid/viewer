@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { alongReading, readsRightToLeft } from '@/renderer/ui/reading-direction';
 
 /** The least width of the strip's last part while it keeps the place of columns that went. */
 const heldWidth = '--column-room-held';
@@ -7,6 +8,12 @@ const heldWidth = '--column-room-held';
 export function releaseColumnRoom(part: HTMLElement | null): void {
   part?.closest<HTMLElement>('.columns-view')?.style.removeProperty(heldWidth);
 }
+
+/** Where a part starts along the line of reading, from the strip's own start. */
+const startOf = (strip: HTMLElement, part: HTMLElement): number =>
+  readsRightToLeft() ? strip.clientWidth - part.offsetLeft - part.offsetWidth : part.offsetLeft;
+/** How far the strip is scrolled along the line of reading: `scrollLeft` is negative in Arabic. */
+const scrolled = (strip: HTMLElement): number => alongReading(strip.scrollLeft);
 
 interface ColumnStrip {
   /** The folder the plane shows. Another one is a new strip, which stands where it fits. */
@@ -43,25 +50,31 @@ export function useColumnStrip({ path, trail, directory, scope, hasPreview }: Co
       element.style.removeProperty(heldWidth);
       const width = element.clientWidth;
       const held =
-        place !== undefined && clicked.offsetLeft + clicked.offsetWidth > place ? place : undefined;
-      const from = held ?? element.scrollLeft;
+        place !== undefined && startOf(element, clicked) + clicked.offsetWidth > place
+          ? place
+          : undefined;
+      const from = held ?? scrolled(element);
       const spare = Math.max(0, width - current.offsetWidth);
-      const right = current.offsetLeft + current.offsetWidth + Math.min(room.offsetWidth, spare);
+      const right =
+        startOf(element, current) + current.offsetWidth + Math.min(room.offsetWidth, spare);
       // both columns when they fit, else the current one
-      const first = right - clicked.offsetLeft <= width ? clicked.offsetLeft : current.offsetLeft;
+      const first =
+        right - startOf(element, clicked) <= width
+          ? startOf(element, clicked)
+          : startOf(element, current);
       let left = from;
       if (right > from + width) left = Math.max(0, right - width);
-      else if (Math.min(first, current.offsetLeft) < from)
-        left = Math.min(first, current.offsetLeft);
-      const missing = left + width - (room.offsetLeft + room.offsetWidth);
+      else if (Math.min(first, startOf(element, current)) < from)
+        left = Math.min(first, startOf(element, current));
+      const missing = left + width - (startOf(element, room) + room.offsetWidth);
       if (held !== undefined && missing > 0)
         element.style.setProperty(heldWidth, `${room.offsetWidth + missing}px`);
-      if (element.scrollLeft !== left) element.scrollLeft = left;
-      stood.current = { path, left: element.scrollLeft };
+      if (scrolled(element) !== left) element.scrollLeft = alongReading(left);
+      stood.current = { path, left: scrolled(element) };
     };
     settle(stood.current?.path === path ? stood.current.left : undefined);
     const record = () => {
-      stood.current = { path, left: element.scrollLeft };
+      stood.current = { path, left: scrolled(element) };
     };
     element.addEventListener('scroll', record, { passive: true });
     // test documents may lack ResizeObserver; Chromium always has it
@@ -71,7 +84,7 @@ export function useColumnStrip({ path, trail, directory, scope, hasPreview }: Co
     const resized = new ResizeObserver(() => {
       const samePlane = element.clientWidth === width;
       width = element.clientWidth;
-      settle(samePlane ? element.scrollLeft : undefined);
+      settle(samePlane ? scrolled(element) : undefined);
     });
     resized.observe(element);
     for (const column of columns) resized.observe(column);

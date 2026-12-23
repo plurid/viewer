@@ -3,6 +3,7 @@ import path from 'node:path';
 import { expect, it, vi } from 'vitest';
 import {
   noticeText,
+  questionNotice,
   reportNotice,
   sampleNotice,
   turnNotice,
@@ -115,6 +116,11 @@ it('speaks its own sentence and never the title', () => {
   expect(noticeText(turnNotice('claude', session('done'), 5, true))).toMatchObject({
     title: 'Claude Code failed',
     spoken: 'Claude Code failed in Website.',
+  });
+  // a question's own words stay in the client
+  expect(noticeText(questionNotice('claude', session('historical'), 'call'))).toMatchObject({
+    title: 'Claude Code needs you',
+    spoken: 'Claude Code needs you in Website.',
   });
   expect(noticeText({ ...sampleNotice, kind: 'batch' }).title).toBe('Viewer finished a batch');
   expect(noticeText({ ...sampleNotice, kind: 'limit' }).spoken).toBe(

@@ -12,6 +12,7 @@ import {
 } from '@/domain/files/trash';
 import { formatBytes } from '@/domain/files/entries';
 import { plural } from '@/domain/plural';
+import { whileVisible } from '@/renderer/app/while-visible';
 import { activeWorkspace, getState, useViewer } from '@/renderer/state/store';
 import { useWorkspace } from '@/renderer/workspace/context';
 import { openWorkspacePath } from '@/renderer/workspace/open-path';
@@ -110,7 +111,7 @@ export function Trash({ onClose }: { onClose(): void }) {
   useEffect(() => {
     live.current = true;
     void refresh();
-    const timer = setInterval(() => {
+    const stop = whileVisible(() => {
       if (!reading.current) void refresh();
     }, 5000);
     const focus = () => {
@@ -119,7 +120,7 @@ export function Trash({ onClose }: { onClose(): void }) {
     window.addEventListener('focus', focus);
     return () => {
       live.current = false;
-      clearInterval(timer);
+      stop();
       window.removeEventListener('focus', focus);
     };
   }, [refresh]);

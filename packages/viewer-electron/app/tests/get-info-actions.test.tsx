@@ -148,3 +148,15 @@ it('undoes the last Save Changes of Get Info', async () => {
   expect(held.get(item.path)).toMatchObject({ mode: 0o644, locked: false });
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
 });
+
+it('names one item in its title alone, and offers to save only a change', async () => {
+  const item = entry('a.txt');
+  hold(item);
+  render(<FileInformation entries={[item]} onClose={() => {}} />);
+  await screen.findByLabelText('Locked');
+  expect(screen.getByText('Where').tagName).toBe('DT');
+  expect(screen.queryByText('a.txt', { selector: 'dt' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Save Changes' })).toBeNull();
+  fireEvent.click(screen.getByLabelText('Locked'));
+  expect(screen.getByRole('button', { name: 'Save Changes' })).toBeDefined();
+});

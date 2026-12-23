@@ -43,6 +43,7 @@ const planeNames: Record<Pane['type'], string> = {
   overview: tr('Overview'),
   help: tr('Help'),
   transcript: tr('Live transcript'),
+  codes: tr('Codes'),
 };
 /** "PDF document", "Folder": a toolbar kind (toolbar.ts `toolbarKind`) as people say it. */
 function toolbarName(kind: string): string {

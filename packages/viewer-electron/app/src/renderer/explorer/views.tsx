@@ -49,6 +49,7 @@ import { renderedImageFormats } from '@/domain/previews/images/rendered';
 import { thumbnailByteLimit } from '@/domain/previews/images/thumbnails';
 import { previewsAsFile } from '@/domain/previews/documents/embedded';
 import { PreviewActivity } from '@/renderer/previews/activity';
+import { readsRightToLeft } from '@/renderer/ui/reading-direction';
 import { AppIcon, hasOwnIcon } from './app-icon';
 import {
   acceptsDrop,
@@ -197,7 +198,7 @@ export const FileRow = memo(function FileRow({
             className="folder-disclosure"
             // the row is the list's one keyboard stop: ← and → open and close it
             tabIndex={-1}
-            style={{ left: 2 + (props.depths?.get(entry.path) || 0) * 18 }}
+            style={{ insetInlineStart: 2 + (props.depths?.get(entry.path) || 0) * 18 }}
             aria-label={`${props.expanded?.includes(entry.path) ? tr('Collapse') : tr('Expand')} ${entry.name}`}
             onClick={(event) => {
               event.stopPropagation();
@@ -926,23 +927,23 @@ export function ColumnsView({
 /** A Gallery strip item, memoized with stable actions like Grid tiles and list rows. */
 const GalleryItem = memo(function GalleryItem({
   entry,
-  left,
+  start,
   selected,
   section,
   actions,
 }: {
   entry: FileEntry;
-  left: number;
+  /** How far along the strip it stands. */
+  start: number;
   selected: boolean;
   section?: string;
   actions: Pick<FileViewProps, 'select' | 'open' | 'context' | 'drag' | 'paneID' | 'idPrefix'>;
 }) {
   return (
-    <div className="gallery-item-container" style={{ position: 'absolute', left, height: '100%' }}>
+    <div className="gallery-item-container" style={{ insetInlineStart: start }}>
       <button
         id={actions.idPrefix ? fileRowID(actions.idPrefix, entry.path) : undefined}
         className={`gallery-item ${selected ? 'is-selected' : ''}`}
-        style={{ height: '100%' }}
         data-file-path={entry.path}
         data-directory-path={browsable(entry) ? entry.path : undefined}
         aria-selected={selected}
@@ -992,6 +993,7 @@ export function GalleryView(props: FileViewProps) {
   const scroll = useRef<HTMLDivElement>(null);
   const virtual = useVirtualizer({
     horizontal: true,
+    isRtl: readsRightToLeft(),
     count: props.entries.length,
     getItemKey: (index) => props.entries[index]?.path ?? index,
     getScrollElement: () => scroll.current,
@@ -1035,7 +1037,7 @@ export function GalleryView(props: FileViewProps) {
         )}
       </div>
       <div ref={scroll} className="gallery-strip" role="listbox" aria-label={tr('Gallery files')}>
-        <div style={{ width: virtual.getTotalSize(), height: '100%', position: 'relative' }}>
+        <div style={{ width: virtual.getTotalSize() }}>
           {virtual.getVirtualItems().map((item) => {
             const entry = props.entries[item.index];
             if (!entry) return null;
@@ -1043,7 +1045,7 @@ export function GalleryView(props: FileViewProps) {
               <GalleryItem
                 key={entry.path}
                 entry={entry}
-                left={item.start}
+                start={item.start}
                 selected={props.selectionSet.has(entry.path)}
                 section={starts.get(item.index)?.label}
                 actions={itemActions}

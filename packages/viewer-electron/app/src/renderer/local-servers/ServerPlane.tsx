@@ -9,6 +9,7 @@ import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { connectLocalServers, localServerSessions } from './runtime';
 import { filterServerLogs, type LogStatus } from './logs';
 import './server-plane.css';
+import { whileVisible } from '@/renderer/app/while-visible';
 import { useWorkspace } from '@/renderer/workspace/context';
 import { plural } from '@/domain/plural';
 
@@ -57,8 +58,7 @@ export default function ServerPlane({ pane, active }: { pane: Pane; active: bool
     };
     refresh();
     if (!follow || !running) return;
-    const timer = setInterval(refresh, 1000);
-    return () => clearInterval(timer);
+    return whileVisible(refresh, 1000);
   }, [active, follow, running, server?.id, sessions, pane.id]);
   useEffect(() => {
     const viewport = logViewport.current;

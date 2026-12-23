@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Desktop } from '@/desktop/bridge';
+import { AgentAccessChanges } from '@/desktop/agents/access-changes';
+import { ServiceShutdown } from '@/desktop/windows/service-shutdown';
 import { AgentBroker } from '@/desktop/agents/agent-broker';
 import { AgentServiceTools } from '@/desktop/agents/service-tools';
 import { Workflows } from '@/desktop/automation/workflows';
@@ -17,7 +19,6 @@ vi.mock('@/desktop/native/macos-files', () => ({
 
 function fixture() {
   const desktop = Object.create(Desktop.prototype) as Desktop;
-  Object.assign(desktop, { closing: new Set<string>() });
   const owner = () => ({ close: vi.fn(async () => {}), flush: vi.fn(async () => {}) });
   for (const name of [
     'chats',
@@ -39,8 +40,12 @@ function fixture() {
     'settings',
     'definitions',
     'definedWorkspaces',
+    'foundWorkspaces',
+    'definitionRootChecks',
+    'folderFacts',
     'declaredCommands',
     'comparisons',
+    'comparisonSources',
     'duplicates',
     'watchRules',
     'terminals',
@@ -77,8 +82,6 @@ function fixture() {
   Reflect.set(desktop, 'mediaDocuments', { invalidate: vi.fn() });
   Reflect.set(desktop, 'optimizationReviews', { invalidate: vi.fn() });
   Reflect.set(desktop, 'transforms', { quiesce: vi.fn(async () => {}) });
-  Reflect.set(desktop, 'agentCommands', new Map());
-  Reflect.set(desktop, 'agentsConfiguration', Promise.resolve());
   const files = owner();
   const actions = {
     ...owner(),
@@ -127,8 +130,16 @@ function fixture() {
   Reflect.set(desktop, 'files', files);
   Reflect.set(desktop, 'actions', actions);
   Reflect.set(desktop, 'workflows', workflows);
-  Reflect.set(desktop, 'agents', broker);
-  return { desktop, broker, workflows, actions, files };
+  const agentAccess = new AgentAccessChanges({
+    broker,
+    settings: { snapshot: vi.fn(), patch: vi.fn() },
+    window: () => undefined,
+    chooseFolder: async () => null,
+  });
+  const folders = { cancel: vi.fn(), close: vi.fn(async () => {}) };
+  const dispatches = { close: vi.fn() };
+  Object.assign(desktop, { shutdown: new ServiceShutdown(), agentAccess, folders, dispatches });
+  return { desktop, broker, agentAccess, dispatches, workflows, actions, files };
 }
 
 describe('desktop shutdown ownership', () => {
@@ -154,15 +165,18 @@ describe('desktop shutdown ownership', () => {
     const f = fixture();
     const quiesce = vi.spyOn(fileCoordination, 'quiesce').mockResolvedValue();
     let configure!: () => void;
-    Reflect.set(
-      f.desktop,
-      'agentsConfiguration',
+    vi.spyOn(f.broker.access, 'state').mockResolvedValue({
+      enabled: true,
+    } as Awaited<ReturnType<typeof f.broker.access.state>>);
+    vi.spyOn(f.broker, 'start').mockReturnValue(
       new Promise<void>((resolve) => {
         configure = resolve;
       }),
     );
+    void f.agentAccess.configure();
     const closed = f.desktop.dispose();
     try {
+      await vi.waitFor(() => expect(f.broker.start).toHaveBeenCalledOnce());
       await new Promise<void>((resolve) => setImmediate(resolve));
       await expect(f.workflows.request({ kind: 'list' })).resolves.toEqual([]);
       expect(f.files.close).not.toHaveBeenCalled();
@@ -212,6 +226,7 @@ describe('desktop shutdown ownership', () => {
       expect(f.desktop.receipts.flush).toHaveBeenCalledOnce();
       expect(f.desktop.fileAccess.close).toHaveBeenCalledOnce();
       expect(f.desktop.journal.close).toHaveBeenCalledOnce();
+      expect(f.dispatches.close).toHaveBeenCalledOnce();
       expect(removeHandler).toHaveBeenCalledWith('viewer:request');
     } finally {
       quiesce.mockRestore();

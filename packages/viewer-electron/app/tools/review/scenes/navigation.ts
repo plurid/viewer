@@ -150,5 +150,8 @@ export const navigation: ReviewArea = {
     paletteQuery('places', 'review', 'folders and places'),
     paletteQuery('go-home', 'go ~/Downloads', 'Go to a folder under Home'),
     paletteQuery('settings', 'dark', 'settings by name'),
+    paletteQuery('delete', 'delete', 'delete, with a file selected', 'Forest.jpg'),
+    paletteQuery('size', 'size', 'a word many commands share'),
+    paletteQuery('font', 'font', 'a word only settings have'),
   ],
 };

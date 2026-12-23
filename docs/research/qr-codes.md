@@ -1,9 +1,10 @@
 # QR codes and barcodes: extract, parse and generate
 
 Proposals for reading, understanding and creating QR codes and common 1D/2D barcodes inside Viewer,
-without sending files or links to a website. Two parts are built and described in the
+without sending files or links to a website. Three parts are built and described in the
 [codes reference](../reference/codes.md): **Show Codes** in an image preview, with the payload
-parser, and **New QR Code…** for text, links and Wi-Fi cards, checked by a read-back before saving.
+parser, **Read Codes…** over images, PDFs or a folder as a table, and **New QR Code…** for text,
+links and Wi-Fi cards, checked by a read-back before saving.
 [What is built and what remains](#what-is-built-and-what-remains) lists the rest. The decision
 behind both is [ADR 0034](../adr/0034-codes-are-for-a-person-and-read-back-before-saving.md).
 
@@ -199,6 +200,9 @@ Built, on macOS:
 - `tools/barcodes.swift` (`viewer-barcodes`): `VNDetectBarcodesRequest` on PNG bytes from standard
   input, with CPU, size and reply limits. `desktop/barcodes/` owns its use.
 - **Show Codes** in the image preview and **New QR Code…**, as the reference describes.
+- **Read Codes…** over selected images and PDFs or one folder: a table with **Save as CSV**. PDF
+  pages are drawn by PDF.js in the window, as the fabrication check draws them, so the helper still
+  reads PNG bytes only. Secrets are left out of the table, the copies and the CSV.
 
 Measured with the helper on macOS 15.1:
 
@@ -211,8 +215,8 @@ Measured with the helper on macOS 15.1:
 
 Not built:
 
-- Codes in a PDF page, a video frame or one frame of a multipage picture.
-- **Read Codes…** over selected files and folders, with its table and exports.
+- **Show Codes** in a PDF preview, and codes in a video frame or one frame of a multipage picture.
+- For **Read Codes…**: the folders inside a folder, a JSON export and parsed fields as columns.
 - **Scan Code from Camera…**, which waits for [camera inputs](media-inputs.md).
 - Making contacts, events, 1D barcodes, Aztec, Data Matrix and PDF417 codes; colors and captions;
   **Create QR Code…** from a `.webloc`, `.vcf` or `.ics` file.

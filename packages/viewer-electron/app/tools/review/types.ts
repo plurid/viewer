@@ -97,7 +97,8 @@ export interface SceneSetup {
   /** This folder's scans and photos are read for text, relative to the sample home. */
   readScans?: string;
   commandReceipt?: boolean;
-  reportedSessions?: boolean;
+  /** Sessions agents reported; with `seen`, one of them was on screen before it changed. */
+  reportedSessions?: boolean | 'seen';
   workReport?: boolean | 'retry';
   /** This many more workspaces, for long switcher lists. */
   extraWorkspaces?: number;

@@ -6,7 +6,9 @@ import {
   isPreviewCommand,
   normalize,
   rankCommands,
+  sharedAliases,
   type ResolvedCommand,
+  type SettingWords,
 } from './registry';
 import type { Suggestion } from './suggestions';
 import type { WorkspaceChoice } from '@/domain/workspaces/definitions/query';
@@ -263,25 +265,40 @@ const words = (text: string) =>
   normalize(text.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2'))
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
+/** How far a match by English words stays behind every match in the person's own language. */
+const englishBehind = 300;
 /**
  * How well a setting matches: each word typed starts a word of its name, choice, label or
  * category. In the palette (`anchored`) one of them must be of its name or choice and not a verb,
  * so "turn" or "space" alone list nothing; its path matches a query with a dot.
  */
 function settingScore(command: ResolvedCommand, needle: string, anchored: boolean): number {
-  const setting = command.setting;
+  const { setting } = command;
   if (!setting || !needle) return 0;
   const path = command.id.replace(/^setting\./, '').toLowerCase();
   if (needle.includes('.')) return path.startsWith(needle) ? 1000 : path.includes(needle) ? 850 : 0;
+  const own = { ...setting, category: command.detail };
+  const score = wordsScore(own, command.label, needle, anchored);
+  if (score || !setting.english) return score;
+  // English words find it in every language, after what the person's own words find
+  const english = wordsScore(setting.english, command.english ?? '', needle, anchored);
+  return english && english - englishBehind;
+}
+function wordsScore(
+  setting: SettingWords,
+  shownLabel: string,
+  needle: string,
+  anchored: boolean,
+): number {
   const named = [...words(setting.name), ...words(setting.choice ?? '')];
-  const others = [...words(command.label), ...words(command.detail ?? '')];
+  const others = [...words(shownLabel), ...words(setting.category ?? '')];
   let anchor = !anchored;
   for (const term of words(needle)) {
     if (named.some((word) => !verbs.has(word) && word.startsWith(term))) anchor = true;
     else if (![...named, ...others].some((word) => word.startsWith(term))) return 0;
   }
   if (!anchor) return 0;
-  const label = normalize(command.label);
+  const label = normalize(shownLabel);
   return label.startsWith(needle) ? 1000 : normalize(setting.name).startsWith(needle) ? 950 : 900;
 }
 interface Scored {
@@ -319,8 +336,8 @@ function foldChoices(items: readonly Scored[], needle: string): Scored[] {
       ({ command, score }) =>
         score > 0 &&
         ((needle.includes(':') && normalize(command.label).startsWith(needle)) ||
-          words(command.setting!.choice!).some((word) =>
-            terms.some((term) => word.startsWith(term)),
+          words(`${command.setting!.choice!} ${command.setting!.english?.choice ?? ''}`).some(
+            (word) => terms.some((term) => word.startsWith(term)),
           )),
     );
     if (picked.length) {
@@ -375,12 +392,6 @@ function basePaletteRows(
   const needle = normalize(query.trim());
   if (!needle)
     return { rows: rankCommands(commands, query, recent, 'palette'), headings: new Map() };
-  const plain = rankCommands(
-    commands.filter((command) => !command.setting),
-    query,
-    recent,
-    'palette',
-  );
   const workspace = words(needle).some((term) => term === 'this' || term === 'workspace');
   const settings =
     needle.length < 2
@@ -392,8 +403,11 @@ function basePaletteRows(
           needle,
           true,
         );
+  const bestSetting = settings[0]?.score ?? 0;
+  const named = commands.filter((command) => !command.setting);
+  const plain = rankCommands(named, query, recent, 'palette', bestSetting);
   const limit = plain.length ? 4 : 8;
-  const shown = settings.slice(0, limit).map((item) => item.command);
+  const shown = settings.slice(0, limit).map((item) => sayingCategoryOnce(item.command));
   if (!shown.length) return { rows: plain, headings: new Map() };
   const more: ResolvedCommand[] =
     settings.length > limit
@@ -410,7 +424,8 @@ function basePaletteRows(
           },
         ]
       : [];
-  const first = settings[0]!.score > (plain[0] ? commandScore(plain[0], needle) : 0);
+  const bestCommand = plain[0] ? commandScore(plain[0], needle, sharedAliases(named)) : 0;
+  const first = bestSetting > bestCommand;
   const headings = new Map([[shown[0]!.id, 'Settings']]);
   if (first && plain[0]) headings.set(plain[0].id, 'Commands');
   return {
@@ -453,6 +468,11 @@ export function unavailableRows(
   );
   return [...byLabel, ...byAlias].slice(0, unavailableLimit);
 }
+/** A setting's category under its name, unless the name starts with it: "Previews › Text size". */
+const sayingCategoryOnce = (row: ResolvedCommand): ResolvedCommand =>
+  row.detail && row.setting?.name.startsWith(row.detail + ' › ')
+    ? { ...row, detail: undefined }
+    : row;
 /** An on/off setting by its name beside its switch: "Sort folders first", not "Turn off: …". */
 const byName = (row: ResolvedCommand): ResolvedCommand =>
   typeof row.setting?.value === 'boolean'
@@ -485,7 +505,7 @@ export function settingRows(commands: readonly ResolvedCommand[], query: string)
   const needle = normalize(query.trim());
   if (needle)
     return {
-      rows: ranked(settings, needle, false).map((item) => byName(item.command)),
+      rows: ranked(settings, needle, false).map((item) => sayingCategoryOnce(byName(item.command))),
       headings: new Map(),
     };
   const order = (command: ResolvedCommand) => {

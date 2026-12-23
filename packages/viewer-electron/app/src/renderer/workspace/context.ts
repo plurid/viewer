@@ -41,6 +41,8 @@ export interface WorkspaceController {
   openHelp(page?: string): void;
   /** The workspace's Live Transcript plane, opened or brought forward. It starts nothing. */
   openTranscript(): void;
+  /** A Codes plane for a folder's own images and PDFs, or for the files chosen; it reads at once. */
+  openCodes(folder: string, files?: readonly FileEntry[], parentPaneID?: string): void;
   /** With `send`, the draft goes to the model at once when its permission already allows it. */
   newChat(paths: string[], draft?: string, send?: boolean): Promise<void>;
   openChat(

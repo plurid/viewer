@@ -31,6 +31,34 @@ export const attributeOf = (selector: string, name: string) =>
     name,
   );
 
+/** The text of the first match; refuses a missing element. */
+export const requiredText = (selector: string) =>
+  pageCall((selector: string) => {
+    const element = document.querySelector(selector);
+    if (!element) throw new Error('Nothing matches: ' + selector);
+    return element.textContent;
+  }, selector);
+
+/** The value of the first matching field; refuses a missing element. */
+export const requiredValue = (selector: string) =>
+  pageCall((selector: string) => {
+    const field = document.querySelector<Field>(selector);
+    if (!field) throw new Error('Nothing matches: ' + selector);
+    return field.value;
+  }, selector);
+
+/** An attribute of the first match, null without it; refuses a missing element. */
+export const requiredAttribute = (selector: string, name: string) =>
+  pageCall(
+    (selector: string, name: string) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error('Nothing matches: ' + selector);
+      return element.getAttribute(name);
+    },
+    selector,
+    name,
+  );
+
 export const click = (selector: string) =>
   pageCall((selector: string) => {
     const element = document.querySelector<HTMLElement>(selector);

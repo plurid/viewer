@@ -46,12 +46,11 @@ export function AgentNoticesDetail({ editor }: { editor: SettingsEditor }) {
               data-watch-source={source}
               label={tr('Watch {value} conversations', { value: historyNames[source] })}
               detail={
-                tr('Tells you when a turn ends in a conversation you run in {value}, ', {
-                  value: historyNames[source],
-                }) +
-                tr('from the end of each conversation under {value}. ', {
-                  value: folders[source],
-                }) +
+                tr(
+                  'Tells you when a turn ends or a question waits in a conversation you run in {client}, from the end of each conversation under {folder}.',
+                  { client: historyNames[source], folder: folders[source] },
+                ) +
+                ' ' +
                 (on || watched
                   ? tr('A system dialog asks you to confirm.')
                   : tr('Needs notifications on.'))

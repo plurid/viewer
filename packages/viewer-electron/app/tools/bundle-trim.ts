@@ -2,6 +2,7 @@
  * never loads. Nothing is deleted; packaging copies less, or sets a folder aside. */
 import { lstat, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isSourceMap } from './source-maps';
 
 /** The bundle declares the languages of Viewer's own text (`src/domain/language/languages.ts`): the
  * main bundle's language folders decide the language of standard menu items. Chromium's locale.pak folders stay,
@@ -12,11 +13,11 @@ export const keptLanguage = (name: string) =>
   );
 
 /** Whether the packager leaves `file` out of the app: everything in the app folder except Vite's
- * output. `file` is a path inside that folder and starts with "/"; the empty path is the folder
- * itself. Electron Forge's Vite plugin keeps every path that starts with "/.vite", which also packs
+ * output, and of that the source maps, which `keepSourceMaps` puts beside the app instead. `file` is
+ * a path inside that folder and starts with "/"; the empty path is the folder itself. Electron Forge's Vite plugin keeps every path that starts with "/.vite", which also packs
  * a neighbour such as ".vitest", so Viewer names the one folder exactly. */
-export const outsideViteOutput = (file: string): boolean =>
-  file !== '' && file !== '/.vite' && !file.startsWith('/.vite/');
+export const leftOutOfApp = (file: string): boolean =>
+  isSourceMap(file) || (file !== '' && file !== '/.vite' && !file.startsWith('/.vite/'));
 
 /** Electron's generic purpose strings for what Viewer never asks for. Every session refuses
  * camera and screen-audio capture (main.ts, browser planes, the Office renderer), so macOS never
@@ -32,6 +33,22 @@ export function nodePtyFileUsed(relative: string, platform: string, arch: string
   if ((top === 'third_party' && name === 'conpty') || (top === 'deps' && name === 'winpty'))
     return runtime === 'win32';
   return true;
+}
+
+/** What the desktop reads of PDF.js in the packaged app: the module that `desktop/previews/formats.ts`
+ * imports, and the character maps and fonts it gives that module. PDF.js's worker is bundled with
+ * Viewer's own, and the windows have their own copy of all this from Vite. */
+const pdfFiles = ['package.json', 'LICENSE', 'legacy/build/pdf.mjs', 'cmaps', 'standard_fonts'];
+
+/** Whether a file of `pdfjs-dist`, or a folder that leads to one, is read in the packaged app. */
+export function pdfFileUsed(relative: string): boolean {
+  const file = relative.split(path.sep).join('/');
+  return (
+    file === '' ||
+    pdfFiles.some(
+      (used) => used === file || used.startsWith(file + '/') || file.startsWith(used + '/'),
+    )
+  );
 }
 
 /** Both PTY endpoints share termios and window size. The Store sandbox permits these ioctls

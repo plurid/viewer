@@ -1151,8 +1151,7 @@ export const arabic: Catalog = {
     Map: 'خريطة',
     'Created the lens “Map” on this Mac: this folder can’t be changed.':
       'أُنشئت العدسة "خريطة" على جهاز Mac هذا: لا يمكن تغيير هذا المجلد.',
-    'Created the lens “Map”, saved with this folder.':
-      'أُنشئت العدسة "خريطة" وحُفظت مع هذا المجلد.',
+    'Created the lens “Map”, saved with this folder.': 'أُنشئت العدسة "خريطة" وحُفظت مع هذا المجلد.',
     ' {undo} undoes it.': ' {undo} للتراجع عن ذلك.',
     'Drop items onto a group, or onto Unsorted, to place them.':
       'أسقط العناصر على مجموعة أو على "غير المصنفة" لوضعها.',
@@ -1830,9 +1829,6 @@ export const arabic: Catalog = {
     'Related file path': 'مسار الملف ذي الصلة',
     'Save Note': 'حفظ الملاحظة',
     'Watch {value} conversations': 'مراقبة محادثات {value}',
-    'Tells you when a turn ends in a conversation you run in {value}, ':
-      'يخبرك عند انتهاء دور في محادثة تجريها في {value}، ',
-    'from the end of each conversation under {value}. ': 'بدءًا من نهاية كل محادثة ضمن {value}. ',
     'Needs notifications on.': 'يتطلب تشغيل الإشعارات.',
     'This version of Viewer shows no notifications.': 'لا يعرض هذا الإصدار من Viewer أي إشعارات.',
     'This version of Viewer shows notifications without the spoken line.':
@@ -1979,8 +1975,7 @@ export const arabic: Catalog = {
       'يعيد القسم المختار إلى إعداداته الافتراضية. تُحفظ اللوحات المفتوحة وسجل عمليات الملفات والمفاتيح والموافقات.',
     'Configuration section': 'قسم التكوين',
     'Reset {label} to its defaults?': 'هل تريد إعادة تعيين {label} إلى الإعدادات الافتراضية؟',
-    'Every {toLowerCase} entry of your own is removed.':
-      'يُزال كل ما أضفته بنفسك من {toLowerCase}.',
+    'Every {toLowerCase} entry of your own is removed.': 'يُزال كل ما أضفته بنفسك من {toLowerCase}.',
     'Every {label} setting goes back to its default.':
       'يعود كل إعداد في {label} إلى قيمته الافتراضية.',
     Reset: 'إعادة تعيين',
@@ -2482,8 +2477,7 @@ export const arabic: Catalog = {
       'يوجد هنا بالفعل ملف باسم "{firstName}". يضيف التصدير "copy" إلى الاسم الجديد.',
     'Show more permissions ({count} remaining)': 'إظهار أذونات أخرى (المتبقي: {count})',
     'Used by {users}. Change or remove it first.': 'مستخدم من قِبل {users}. غيّره أو أزله أولًا.',
-    'Used by {users}. Change or remove them first.':
-      'مستخدم من قِبل {users}. غيّرها أو أزلها أولًا.',
+    'Used by {users}. Change or remove them first.': 'مستخدم من قِبل {users}. غيّرها أو أزلها أولًا.',
     '{done} read, {waiting} to go': 'تمت قراءة {done}، والمتبقي {waiting}',
     '{planes}; {opening} open from the definition.': '{planes}؛ يُفتح منها {opening} من التعريف.',
     'No views yet. Choose Save View…, or press {saveFirst} to {saveLast}, to keep the camera as a view.':
@@ -2566,17 +2560,17 @@ export const arabic: Catalog = {
       'اللوح {value}: يتجاوز الجزء {value2} الهامش.',
     'Sheet {value}: two parts are {distance} mm apart.':
       'اللوح {value}: المسافة بين جزأين {distance} مم.',
-    'Business card 85 × 55 mm': 'بطاقة عمل \u206685 × 55\u2069 مم',
-    'Business card 3.5 × 2 in': 'بطاقة عمل \u20663.5 × 2\u2069 بوصة',
-    'Passport photo 35 × 45 mm': 'صورة جواز سفر \u206635 × 45\u2069 مم',
-    'Passport photo 2 × 2 in': 'صورة جواز سفر \u20662 × 2\u2069 بوصة',
-    'Print 10 × 15 cm': 'مطبوعة \u206610 × 15\u2069 سم',
-    'Print 9 × 13 cm': 'مطبوعة \u20669 × 13\u2069 سم',
-    'Print 4 × 6 in': 'مطبوعة \u20664 × 6\u2069 بوصة',
-    'Labels 63.5 × 38.1 mm, 21 per A4': 'ملصقات \u206663.5 × 38.1\u2069 مم، 21 في كل A4',
-    'Labels 99.1 × 38.1 mm, 14 per A4': 'ملصقات \u206699.1 × 38.1\u2069 مم، 14 في كل A4',
-    'Labels 38.1 × 21.2 mm, 65 per A4': 'ملصقات \u206638.1 × 21.2\u2069 مم، 65 في كل A4',
-    'Labels 2.625 × 1 in, 30 per Letter': 'ملصقات \u20662.625 × 1\u2069 بوصة، 30 في كل Letter',
+    'Business card 85 × 55 mm': 'بطاقة عمل ⁦85 × 55⁩ مم',
+    'Business card 3.5 × 2 in': 'بطاقة عمل ⁦3.5 × 2⁩ بوصة',
+    'Passport photo 35 × 45 mm': 'صورة جواز سفر ⁦35 × 45⁩ مم',
+    'Passport photo 2 × 2 in': 'صورة جواز سفر ⁦2 × 2⁩ بوصة',
+    'Print 10 × 15 cm': 'مطبوعة ⁦10 × 15⁩ سم',
+    'Print 9 × 13 cm': 'مطبوعة ⁦9 × 13⁩ سم',
+    'Print 4 × 6 in': 'مطبوعة ⁦4 × 6⁩ بوصة',
+    'Labels 63.5 × 38.1 mm, 21 per A4': 'ملصقات ⁦63.5 × 38.1⁩ مم، 21 في كل A4',
+    'Labels 99.1 × 38.1 mm, 14 per A4': 'ملصقات ⁦99.1 × 38.1⁩ مم، 14 في كل A4',
+    'Labels 38.1 × 21.2 mm, 65 per A4': 'ملصقات ⁦38.1 × 21.2⁩ مم، 65 في كل A4',
+    'Labels 2.625 × 1 in, 30 per Letter': 'ملصقات ⁦2.625 × 1⁩ بوصة، 30 في كل Letter',
     'An image output holds one page.': 'يتسع ملف الصورة لصفحة واحدة.',
     'Choose a lower resolution: the image would exceed 100 megapixels.':
       'اختر دقة أقل: ستتجاوز الصورة 100 ميغابكسل.',
@@ -3258,7 +3252,6 @@ export const arabic: Catalog = {
     'Back to Preview': 'رجوع إلى المعاينة',
     'Opening for editing…': 'يجري الفتح للتعديل…',
     'Done editing': 'إنهاء التعديل',
-    '{name} changed on disk since it was opened.': 'تغيّر {name} على القرص منذ فتحه.',
     'Save Over It': 'الحفظ فوقه',
     '{name} changed on disk after these unsaved edits were made. Saving them moves the version on disk to the Trash.':
       'تغيّر {name} على القرص بعد إجراء هذه التعديلات غير المحفوظة. ينقل حفظها الإصدار الموجود على القرص إلى سلة المهملات.',
@@ -3278,8 +3271,7 @@ export const arabic: Catalog = {
     'The media draft could not be opened.': 'تعذر فتح مسودة الوسائط.',
     'File access changed. Try again to check its sources.':
       'تغيّر الوصول إلى الملفات. حاول مرة أخرى للتحقق من مصادرها.',
-    'Finish choosing a source in the other plane first.':
-      'أكمل أولًا اختيار مصدر في اللوحة الأخرى.',
+    'Finish choosing a source in the other plane first.': 'أكمل أولًا اختيار مصدر في اللوحة الأخرى.',
     'File access changed. Try again to check the image.':
       'تغيّر الوصول إلى الملفات. حاول مرة أخرى للتحقق من الصورة.',
     'The image preview is taking longer than expected.':
@@ -3904,8 +3896,7 @@ export const arabic: Catalog = {
     'Reset shading': 'إعادة تعيين التظليل',
     'Viewer surface edges': 'حواف أسطح Viewer',
     'This X3D scene has an invalid {name} value.': 'يحتوي مشهد X3D هذا على قيمة {name} غير صالحة.',
-    'X3D files that declare entities are not supported.':
-      'ملفات X3D التي تصرّح بكيانات غير مدعومة.',
+    'X3D files that declare entities are not supported.': 'ملفات X3D التي تصرّح بكيانات غير مدعومة.',
     'This file is not a valid X3D scene.': 'هذا الملف ليس مشهد X3D صالحًا.',
     'This X3D scene is nested too deeply.': 'مشهد X3D هذا متداخل بعمق أكبر من اللازم.',
     "Viewer couldn't read the list of files in this archive.":
@@ -4079,7 +4070,7 @@ export const arabic: Catalog = {
     "Can't show this drawing": 'لا يمكن عرض هذا الرسم',
     ' · Net {net}': ' · الشبكة الكهربائية {net}',
     ' · Width {measure}': ' · العرض {measure}',
-    ' · axes {measure} × {measure2}': ' · المحاور \u2066{measure} × {measure2}\u2069',
+    ' · axes {measure} × {measure2}': ' · المحاور ⁦{measure} × {measure2}⁩',
     'Pick distinct points': 'اختر نقاطًا مختلفة',
     'Drawing details': 'تفاصيل الرسم',
     'Close drawing details': 'إغلاق تفاصيل الرسم',
@@ -5568,8 +5559,7 @@ export const arabic: Catalog = {
     'Review Retry…': 'مراجعة إعادة المحاولة…',
     'Adjust region': 'تعديل المنطقة',
     'Local snapshot': 'لقطة محلية',
-    '{width} × {height} px · Left {x} · Top {y}':
-      '\u2066{width} × {height}\u2069 بكسل · يسار {x} · أعلى {y}',
+    '{width} × {height} px · Left {x} · Top {y}': '⁦{width} × {height}⁩ بكسل · يسار {x} · أعلى {y}',
     'Reset Region': 'إعادة تعيين المنطقة',
     'Drag to select. Arrow keys move the region. Hold Shift to resize or Option for one pixel.':
       'اسحب للتحديد. تحرّك مفاتيح الأسهم المنطقة. اضغط مطولًا على Shift لتغيير الحجم أو Option للتحريك بكسلًا واحدًا.',
@@ -5997,8 +5987,7 @@ export const arabic: Catalog = {
     'Background runs ({value})': 'عمليات التشغيل في الخلفية ({value})',
     'Catch Up…': 'الاطلاع على المستجدات…',
     'No matching sessions': 'لا توجد جلسات مطابقة',
-    'Try another search or change the session filter.':
-      'جرّب بحثًا آخر أو غيّر عامل تصفية الجلسات.',
+    'Try another search or change the session filter.': 'جرّب بحثًا آخر أو غيّر عامل تصفية الجلسات.',
     'No project reported': 'لم يُبلَّغ عن مشروع',
     'Include {title}': 'تضمين {title}',
     Attach: 'إرفاق',
@@ -6120,8 +6109,7 @@ export const arabic: Catalog = {
     '{name} may not receive file names.': 'لا يُسمح لـ {name} بتلقي أسماء الملفات.',
     'This command cannot run from a spoken request.': 'لا يمكن تشغيل هذا الأمر من طلب صوتي.',
     'It doesn’t apply here anymore.': 'لم يعد ينطبق هنا.',
-    'The view changed since you spoke, so it did not run.':
-      'تغيّر العرض منذ أن تحدثت، لذا لم يُشغَّل.',
+    'The view changed since you spoke, so it did not run.': 'تغيّر العرض منذ أن تحدثت، لذا لم يُشغَّل.',
     'Transcribed on this Mac; the audio stayed in memory.':
       'تم التفريغ النصي على جهاز Mac هذا؛ وبقي الصوت في الذاكرة.',
     '{providerName} at {endpoint} using {model}': '{providerName} عند {endpoint} باستخدام {model}',
@@ -6278,8 +6266,7 @@ export const arabic: Catalog = {
       'تغيّرت مساحة العمل. افتح أوراق القص مرة أخرى.',
     'Fill in the missing values under Cut sheets before exporting.':
       'املأ القيم الناقصة ضمن "أوراق القص" قبل التصدير.',
-    '{listText} could not be nested. Nothing was exported.':
-      'تعذر تعشيش {listText}. لم يُصدَّر شيء.',
+    '{listText} could not be nested. Nothing was exported.': 'تعذر تعشيش {listText}. لم يُصدَّر شيء.',
     'Nesting {listText}…': 'يجري تعشيش {listText}…',
     'The nesting was canceled. Nothing was exported.': 'أُلغي التعشيش. لم يُصدَّر شيء.',
     '{errorMessage} Nothing was exported.': '{errorMessage} لم يُصدَّر شيء.',
@@ -6459,10 +6446,8 @@ export const arabic: Catalog = {
     'Stage the selected paths. {repository}': 'تجهيز المسارات المحددة. {repository}',
     'Include additions, modifications and deletions. {repository}':
       'يشمل الإضافات والتعديلات وعمليات الحذف. {repository}',
-    'Commit only changes already staged. {repository}':
-      'إيداع التغييرات المجهّزة فقط. {repository}',
-    'Pull from the configured upstream. {repository}':
-      'سحب من المصدر الأعلى المكوَّن. {repository}',
+    'Commit only changes already staged. {repository}': 'إيداع التغييرات المجهّزة فقط. {repository}',
+    'Pull from the configured upstream. {repository}': 'سحب من المصدر الأعلى المكوَّن. {repository}',
     'Choose an open folder in a Git repository.': 'اختر مجلدًا مفتوحًا في مستودع Git.',
     'Commit Staged Changes': 'إيداع التغييرات المجهّزة',
     'Git commit': 'إيداع Git',
@@ -7505,8 +7490,7 @@ export const arabic: Catalog = {
     'Move this exact file, including all recorded events, to the OS Trash:\n{file}\n\nA new empty Journal will be created. Operation receipts, consent records and other logs are kept.':
       'نقل هذا الملف بعينه، بما فيه كل الأحداث المسجلة، إلى سلة مهملات النظام:\n{file}\n\nسيُنشأ سجل أحداث جديد فارغ. تبقى تقارير العمليات وسجلات الموافقة والسجلات الأخرى كما هي.',
     'Remove this checkpoint?': 'هل تريد إزالة نقطة الاستعادة هذه؟',
-    'Its saved copy is deleted and cannot be restored.':
-      'تُحذف نسختها المحفوظة ولا يمكن استعادتها.',
+    'Its saved copy is deleted and cannot be restored.': 'تُحذف نسختها المحفوظة ولا يمكن استعادتها.',
     'Save canvas result as a new file': 'حفظ نتيجة المساحة التفاعلية كملف جديد',
     'Object studio': 'استوديو الأجسام',
     'Page process stopped ({reason}). Reload to try again.':
@@ -8928,8 +8912,7 @@ export const arabic: Catalog = {
     'Next Slice': 'الشريحة التالية',
     'Interactive 3D model. Drag to rotate, right-drag or two-finger scroll to pan, mouse wheel or pinch to zoom. Arrow keys pan, Shift+arrows rotate, plus and minus zoom, Home resets the view.':
       'نموذج ثلاثي الأبعاد تفاعلي. اسحب للتدوير، واسحب بالزر الأيمن أو مرّر بإصبعين للتحريك، واستخدم عجلة الماوس أو حركة القرص للتكبير والتصغير. مفاتيح الأسهم للتحريك، و Shift مع الأسهم للتدوير، وزائد وناقص للتكبير والتصغير، و Home لإعادة تعيين العرض.',
-    'A view runs a query stored in the database.':
-      'يشغّل العرض استعلامًا مخزنًا في قاعدة البيانات.',
+    'A view runs a query stored in the database.': 'يشغّل العرض استعلامًا مخزنًا في قاعدة البيانات.',
     'A block without a readable time was left out.': 'استُبعدت كتلة بلا وقت قابل للقراءة.',
     'A folder changed. Refresh to check it again.': 'تغيّر أحد المجلدات. حدّث للتحقق منه مرة أخرى.',
     'Selected text': 'النص المحدد',
@@ -9009,8 +8992,7 @@ export const arabic: Catalog = {
     'Optimize {files}': 'تحسين {files}',
     'First image exports {width} × {height} px {format}':
       'تُصدَّر الصورة الأولى بأبعاد {width} × {height} بكسل {format}',
-    'Exports {width} × {height} px {format}':
-      'يُصدَّر بأبعاد \u2066{width} × {height}\u2069 بكسل {format}',
+    'Exports {width} × {height} px {format}': 'يُصدَّر بأبعاد ⁦{width} × {height}⁩ بكسل {format}',
     'Export Image': 'تصدير الصورة',
     '90° steps': 'خطوات 90°',
     '45° steps': 'خطوات 45°',
@@ -9046,7 +9028,7 @@ export const arabic: Catalog = {
     '{name}, current column': '{name}، العمود الحالي',
     '{name}, ancestor column': '{name}، عمود أصل',
     '{size} × {size} modules, {used} of {capacity}.':
-      '\u2066{size} × {size}\u2069 وحدة، {used} من {capacity}.',
+      '⁦{size} × {size}⁩ وحدة، {used} من {capacity}.',
     'Counting folder contents… {counts}': 'يجري عد محتويات المجلدات… {counts}',
     'Including folder contents: {counts}{unread}.': 'شاملًا محتويات المجلدات: {counts}{unread}.',
     'modified<7d: within a week': 'modified<7d: خلال أسبوع',
@@ -9413,8 +9395,7 @@ export const arabic: Catalog = {
       'رفض الموفر الوصول. تحقق من مشروع المفتاح وقيود API وأذونات النموذج.',
     'The provider’s quota or rate limit was reached. Check usage before retrying.':
       'تم بلوغ حصة الموفر أو حد معدل الطلبات لديه. تحقق من الاستخدام قبل إعادة المحاولة.',
-    'The provider is busy or down. Try again later.':
-      'الموفر مشغول أو متوقف. حاول مرة أخرى لاحقًا.',
+    'The provider is busy or down. Try again later.': 'الموفر مشغول أو متوقف. حاول مرة أخرى لاحقًا.',
     'The provider rejected the request parameters. Check the model and structured-output support.':
       'رفض الموفر معلمات الطلب. تحقق من النموذج ودعم المخرجات المنظمة.',
     'Check the provider configuration and account access in Settings → Models.':
@@ -9424,8 +9405,7 @@ export const arabic: Catalog = {
     'The provider returned no readable JSON error details.':
       'لم يُعد الموفر تفاصيل خطأ JSON قابلة للقراءة.',
     'Unknown provider compatibility check.': 'فحص توافق غير معروف للموفر.',
-    'Pictures are sent only at the images data level.':
-      'لا تُرسل الصور إلا عند مستوى بيانات الصور.',
+    'Pictures are sent only at the images data level.': 'لا تُرسل الصور إلا عند مستوى بيانات الصور.',
     'The provider returned an invalid response envelope.': 'أعاد الموفر ردًا بنية غلافه غير صالحة.',
     'Choose a positive output limit.': 'اختر حدًا موجبًا للمخرجات.',
     'SAM 3.1 found an empty outline.': 'عثر SAM 3.1 على محيط فارغ.',
@@ -9731,7 +9711,7 @@ export const arabic: Catalog = {
     'save only if smaller': 'الحفظ فقط إذا كان أصغر',
     auto: 'تلقائي',
     'original size': 'الحجم الأصلي',
-    'crop {width} × {height} at {x}, {y}': 'اقتصاص \u2066{width} × {height}\u2069 عند {x}, {y}',
+    'crop {width} × {height} at {x}, {y}': 'اقتصاص ⁦{width} × {height}⁩ عند {x}, {y}',
     'rotate {degrees}°': 'تدوير {degrees}°',
     'keep color and credit, remove GPS': 'الاحتفاظ باللون وبيانات صاحب الحقوق، وإزالة GPS',
     'remove metadata': 'إزالة بيانات التعريف',
@@ -10097,10 +10077,6 @@ export const arabic: Catalog = {
     'Show {client} history in Viewer?': 'هل تريد إظهار سجل {client} في Viewer؟',
     'All Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.':
       'يمكن لكل نوافذ Viewer رؤية هذا السجل حتى تقطع الاتصال أو تنهي التطبيق. قد يحتوي على معلومات خاصة. لا يُرسَل شيء إلى نموذج.',
-    'Watch {client} conversations for finished turns?':
-      'هل تريد مراقبة محادثات {client} لمعرفة الأدوار المنتهية؟',
-    'It looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
-      'يبحث عن سجل العميل نفسه بأن الدور انتهى، ثم يعرض إشعارًا فيه المشروع وعنوان المحادثة. لا يُرسَل شيء إلى نموذج، ولا يُبدأ شيء أو يُستأنف. لا يقرأ Viewer إلا أثناء تشغيل الإشعارات. يبقى هذا مسموحًا به حتى توقفه من الإعدادات ← الوكلاء.',
     'Send the reviewed photo and object mask to fal.ai for Meta SAM 3D Objects. This is a paid generation using your fal account. Only these two images are sent. Selection: {prompt}':
       'إرسال الصورة التي تمت مراجعتها وقناع الجسم إلى fal.ai لاستخدام Meta SAM 3D Objects. هذا إنشاء مدفوع من حسابك في fal. لا تُرسل إلا هاتان الصورتان. التحديد: {prompt}',
     'Clients with Viewer’s agent token can read and search these folders and propose changes for your review:':
@@ -10222,8 +10198,7 @@ export const arabic: Catalog = {
     'The provider did not identify this session.': 'لم يحدد الموفر هوية هذه الجلسة.',
     'The provider did not return a complete, structured answer.':
       'لم يُعد الموفر إجابة كاملة ومنظمة.',
-    'Sign in to this provider and try a new run.':
-      'سجّل الدخول لدى هذا الموفر وجرّب تشغيلًا جديدًا.',
+    'Sign in to this provider and try a new run.': 'سجّل الدخول لدى هذا الموفر وجرّب تشغيلًا جديدًا.',
     'The installed agent could not finish this request. Check the version and sign-in.':
       'تعذر على الوكيل المثبّت إكمال هذا الطلب. تحقق من الإصدار وتسجيل الدخول.',
     'Review the provider and limits for this assignment.': 'راجع الموفر والحدود لهذا التكليف.',
@@ -10466,8 +10441,7 @@ export const arabic: Catalog = {
       'أحد الملفات المحددة خارج مجلد الأمر. حدده مرة أخرى.',
     'The window this started from closed. Open the command again.':
       'أُغلقت النافذة التي بدأ منها هذا. افتح الأمر مرة أخرى.',
-    'This review has ended. Prepare the action again.':
-      'انتهت هذه المراجعة. حضّر الإجراء مرة أخرى.',
+    'This review has ended. Prepare the action again.': 'انتهت هذه المراجعة. حضّر الإجراء مرة أخرى.',
     'Review or finish existing tasks before starting another.':
       'راجع المهام الموجودة أو أكملها قبل بدء أخرى.',
     'This recipe was removed. Choose another.': 'أُزيلت هذه الوصفة. اختر أخرى.',
@@ -10742,8 +10716,7 @@ export const arabic: Catalog = {
       'تصفح أشجار العمل مشغول. حاول مرة أخرى بعد قليل.',
     'The worktree window changed.': 'تغيّرت نافذة شجرة العمل.',
     'The worktree folder changed. Refresh the list.': 'تغيّر مجلد شجرة العمل. حدّث القائمة.',
-    'The checkout changed. Refresh the worktree list.':
-      'تغيّرت نسخة العمل. حدّث قائمة أشجار العمل.',
+    'The checkout changed. Refresh the worktree list.': 'تغيّرت نسخة العمل. حدّث قائمة أشجار العمل.',
     'This repository’s Git folder is missing.': 'مجلد Git لهذا المستودع مفقود.',
     'Create an initial commit before adding a worktree.': 'أنشئ إيداعًا أوليًا قبل إضافة شجرة عمل.',
     'The worktree list expired or belongs to another window. Refresh it.':
@@ -10766,8 +10739,7 @@ export const arabic: Catalog = {
       'لا يمكن إنشاء شجرة عمل داخل مجلد إدارة Git.',
     'The destination already exists. Choose a new folder name.':
       'الوجهة موجودة بالفعل. اختر اسم مجلد جديدًا.',
-    'The destination parent changed. Choose it again.':
-      'تغيّر المجلد الأصل للوجهة. اختره مرة أخرى.',
+    'The destination parent changed. Choose it again.': 'تغيّر المجلد الأصل للوجهة. اختره مرة أخرى.',
     'The created checkout does not match the selected branch and revision.':
       'لا تطابق نسخة العمل المنشأة الفرع والمراجعة المحددين.',
     'The created checkout could not be verified.': 'تعذر التحقق من نسخة العمل المنشأة.',
@@ -10913,8 +10885,7 @@ export const arabic: Catalog = {
       'تغيّر الوصول إلى الملف. افتح المعاينة مرة أخرى.',
     'File access changed. Read the database again.':
       'تغيّر الوصول إلى الملف. اقرأ قاعدة البيانات مرة أخرى.',
-    'File access changed. Read the archive again.':
-      'تغيّر الوصول إلى الملف. اقرأ الأرشيف مرة أخرى.',
+    'File access changed. Read the archive again.': 'تغيّر الوصول إلى الملف. اقرأ الأرشيف مرة أخرى.',
     'File access changed. Read the archive entry again.':
       'تغيّر الوصول إلى الملف. اقرأ مُدخل الأرشيف مرة أخرى.',
     'File access changed. Inspect again.': 'تغيّر الوصول إلى الملف. افحص مرة أخرى.',
@@ -11237,8 +11208,7 @@ export const arabic: Catalog = {
     'Only a regular file can be saved over.': 'لا يمكن الحفظ إلا فوق ملف عادي.',
     '{basename} already exists. Choose another name.': '{basename} موجود بالفعل. اختر اسمًا آخر.',
     'This conflict has already been resolved.': 'سبق حل هذا التعارض.',
-    'Cannot undo: {from} changed since the operation.':
-      'لا يمكن التراجع: تغيّر {from} منذ العملية.',
+    'Cannot undo: {from} changed since the operation.': 'لا يمكن التراجع: تغيّر {from} منذ العملية.',
     'Cannot undo: {from} or its contents changed since the operation.':
       'لا يمكن التراجع: تغيّر {from} أو محتوياته منذ العملية.',
     'Cannot undo: {to} already exists.': 'لا يمكن التراجع: {to} موجود بالفعل.',
@@ -11850,8 +11820,7 @@ export const arabic: Catalog = {
     'Choose an email message.': 'اختر رسالة بريد إلكتروني.',
     'This attachment is no longer in the message.': 'لم يعد هذا المرفق في الرسالة.',
     'Choose a regular media file.': 'اختر ملف وسائط عاديًا.',
-    'The media changed while being opened. Try again.':
-      'تغيّرت الوسائط أثناء فتحها. حاول مرة أخرى.',
+    'The media changed while being opened. Try again.': 'تغيّرت الوسائط أثناء فتحها. حاول مرة أخرى.',
     'A source changed after this draft was opened. Open a new media draft to use the latest file.':
       'تغيّر أحد المصادر بعد فتح هذه المسودة. افتح مسودة وسائط جديدة لاستخدام أحدث ملف.',
     'Viewer can’t find this media draft. It may have been deleted.':
@@ -11911,8 +11880,7 @@ export const arabic: Catalog = {
       'سبق تصدير هذه النسخة المرشحة. أعد المحاولة لتحضير نسخة جديدة.',
     'This file is already compact. Its original is kept.':
       'هذا الملف مضغوط بالفعل. تم الاحتفاظ بأصله.',
-    'The prepared copy is gone. Prepare it again.':
-      'لم تعد النسخة المحضّرة موجودة. حضّرها مرة أخرى.',
+    'The prepared copy is gone. Prepare it again.': 'لم تعد النسخة المحضّرة موجودة. حضّرها مرة أخرى.',
     'The reviewed candidate changed. Prepare it again.':
       'تغيّرت النسخة المرشحة التي تمت مراجعتها. حضّرها مرة أخرى.',
     'Source access changed. The candidate was not published.':
@@ -12455,6 +12423,90 @@ export const arabic: Catalog = {
       'قاس Viewer {length} بين الثقبين {number} و{number2} على المحور y',
     'Viewer measured {length} between holes {number} and {number2} center to center':
       'قاس Viewer {length} بين مركزي الثقبين {number} و{number2}',
+    'Codes actions': 'إجراءات الرموز',
+    'Opening the codes…': 'جارٍ فتح الرموز…',
+    'Tells you when a turn ends or a question waits in a conversation you run in {client}, from the end of each conversation under {folder}.':
+      'يخبرك عند انتهاء دور أو وجود سؤال ينتظرك في محادثة تجريها في {client}، بالاعتماد على نهاية كل محادثة ضمن {folder}.',
+    '{count} changed after you ticked them. Check them before you copy.':
+      'تغيّر بعد تحديدك له: {count}. راجعه قبل النسخ.',
+    '{count} you ticked no longer need copying: gone from the left, or now the same.':
+      'حدّدته ولم يعد يحتاج إلى نسخ: {count}. لم يعد موجودًا على اليسار أو أصبح مطابقًا.',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The results are from before.':
+      'نُقل {name} أو أُعيدت تسميته أو حُذف، أو أن قرصه غير متصل. هذه نتائج سابقة.',
+    'Viewer no longer follows changes in {name}: its access was turned off or its disk was ejected. The results are from {time}.':
+      'لم يعد Viewer يتابع التغييرات في {name}: أُوقف الوصول إليه أو أُخرج قرصه. وقت النتائج: {time}.',
+    'Files here changed after this comparison, so its results can be out of date. Refresh compares again and keeps your ticks.':
+      'تغيّرت ملفات هنا بعد هذه المقارنة، لذا قد تكون النتائج قديمة. يعيد «تحديث» المقارنة ويحتفظ بما حدّدته.',
+    'These results are from {time}, and Viewer doesn’t know what changed since. Refresh compares again and keeps your ticks.':
+      'وقت هذه النتائج: {time}، ولا يعرف Viewer ما تغيّر بعد ذلك. يعيد «تحديث» المقارنة ويحتفظ بما حدّدته.',
+    'Changed since you looked': 'تغيّر منذ آخر اطلاع لك',
+    '{name} changed on disk since it was opened. Reload replaces your unsaved edits with the version on disk. Save Over It moves that version to the Trash.':
+      'تغيّر {name} على القرص منذ فتحه. يستبدل «إعادة تحميل» تعديلاتك غير المحفوظة بالإصدار الموجود على القرص. وينقل «الحفظ فوقه» ذلك الإصدار إلى سلة المهملات.',
+    'Up to date · checked at {time}': 'محدَّث · تم التحقق في {time}',
+    'Your unsaved edits are older than {name} · refreshed at {time}':
+      'تعديلاتك غير المحفوظة أقدم من {name} · تم التحديث في {time}',
+    'Both files changed · refreshed at {time}': 'تغيّر الملفان · تم التحديث في {time}',
+    '{name} changed · refreshed at {time}': 'تغيّر {name} · تم التحديث في {time}',
+    'Both files were moved, renamed or deleted, or their disk isn’t connected. The comparison shows the last versions Viewer read.':
+      'نُقل الملفان أو أُعيدت تسميتهما أو حُذفا، أو أن قرصهما غير متصل. تعرض المقارنة آخر إصدارين قرأهما Viewer.',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The comparison shows the last version Viewer read.':
+      'نُقل {name} أو أُعيدت تسميته أو حُذف، أو أن قرصه غير متصل. تعرض المقارنة آخر إصدار قرأه Viewer.',
+    '{name} changed, but Viewer couldn’t read the new version. The comparison shows the older one. {reason}':
+      'تغيّر {name}، لكن تعذّر على Viewer قراءة الإصدار الجديد. تعرض المقارنة الإصدار الأقدم. {reason}',
+    '{name} changed after you made these edits. Refresh shows its new version and keeps your unsaved edits.':
+      'تغيّر {name} بعد إجرائك هذه التعديلات. يعرض «تحديث» إصداره الجديد ويحتفظ بتعديلاتك غير المحفوظة.',
+    '{name} changed. The comparison shows the older version.':
+      'تغيّر {name}. تعرض المقارنة الإصدار الأقدم.',
+    'Refresh Comparison': 'تحديث المقارنة',
+    'Open a comparison to refresh.': 'افتح مقارنة لتحديثها.',
+    'Read Codes…': 'قراءة الرموز…',
+    'Select images or PDFs, or one folder.': 'حدّد صورًا أو ملفات PDF، أو مجلدًا واحدًا.',
+    'It holds more than the {foundCodeLimit} codes listed for one picture.':
+      'تحتوي على رموز أكثر من الحد المعروض للصورة الواحدة ({foundCodeLimit}).',
+    '{pages} of its {count} pages were read.': 'الصفحات المقروءة: {pages} من {count}.',
+    'Viewer reads at most {count} PDF pages at a time. Read the rest separately.':
+      'الحد الأقصى لصفحات PDF في القراءة الواحدة: {count}. اقرأ الباقي على حدة.',
+    'The table is full at {count} codes. Read the remaining files separately.':
+      'امتلأ الجدول عند هذا العدد من الرموز: {count}. اقرأ الملفات المتبقية على حدة.',
+    'The files could not be found. They may have moved.': 'تعذّر العثور على الملفات. ربما نُقلت.',
+    'Not on this Mac. Download it, then read again.': 'ليس على هذا الـ Mac. نزّله ثم أعد القراءة.',
+    'No code was found.': 'لم يُعثر على أي رمز.',
+    'Listing the files…': 'جارٍ إعداد قائمة الملفات…',
+    '{finished} of {total} files read · {codes}':
+      'الملفات المقروءة: {finished} من {total} · {codes}',
+    'Stopped after {finished} of {total} files · {codes}':
+      'توقفت القراءة بعد {finished} من {total} من الملفات · {codes}',
+    '{files} read · {codes}': 'اكتملت القراءة: {files} · {codes}',
+    'Nothing read yet': 'لم يُقرأ شيء بعد',
+    'Press Read Codes to read the QR codes and barcodes in these files.':
+      'اضغط على «قراءة الرموز» لقراءة رموز QR والرموز الشريطية في هذه الملفات.',
+    'The files could not be read': 'تعذّرت قراءة الملفات',
+    'Codes are listed here as they are found.': 'تظهر الرموز هنا فور العثور عليها.',
+    'No codes yet': 'لا رموز بعد',
+    'The reading stopped before it found one.': 'توقفت القراءة قبل العثور على أي رمز.',
+    'No codes found': 'لم يُعثر على رموز',
+    'No QR code or barcode was found in these files.':
+      'لم يُعثر على رمز QR أو رمز شريطي في هذه الملفات.',
+    'Nothing to read': 'لا شيء للقراءة',
+    'There is no image or PDF here.': 'لا توجد صور أو ملفات PDF هنا.',
+    'Saving the table in {folder}': 'جارٍ حفظ الجدول في {folder}',
+    'Read Codes': 'قراءة الرموز',
+    'Read Again': 'إعادة القراءة',
+    'Files read': 'الملفات المقروءة',
+    'Return, or a double-click on the row': 'مفتاح الإدخال أو النقر مرتين على الصف',
+    'Open File': 'فتح الملف',
+    'Save as CSV': 'حفظ بتنسيق CSV',
+    'New since {time}': 'جديد منذ {time}',
+    'left out': 'مُستبعد',
+    'Kind of code': 'نوع الرمز',
+    Content: 'المحتوى',
+    Repeated: 'مكرّر',
+    '{times} times': 'عدد المرات: {times}',
+    'Times found': 'عدد مرات العثور عليه',
+    'Watch {client} conversations for finished turns and questions?':
+      'هل تريد مراقبة محادثات {client} لمعرفة الأدوار المنتهية والأسئلة؟',
+    'It looks for the client’s own record that a turn ended or that it asks you a question, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
+      'يبحث عن سجل العميل نفسه بأن الدور انتهى أو بأنه يطرح عليك سؤالًا، ثم يعرض إشعارًا فيه المشروع وعنوان المحادثة. لا يُرسَل شيء إلى نموذج، ولا يُبدأ شيء أو يُستأنف. لا يقرأ Viewer إلا أثناء تشغيل الإشعارات. يبقى هذا مسموحًا به حتى توقفه من الإعدادات ← الوكلاء.',
   },
   counted: {
     '{count} action': {
@@ -13736,6 +13788,22 @@ export const arabic: Catalog = {
       few: '{count} مواضع',
       many: '{count} موضعًا',
       other: '{count} موضع',
+    },
+    'Viewer reads {limit} files at a time. {count} more was not read: read it separately.': {
+      zero: 'يقرأ Viewer {limit} ملف في المرة الواحدة. لم يبقَ ملف غير مقروء.',
+      one: 'يقرأ Viewer {limit} ملف في المرة الواحدة. بقي ملف واحد غير مقروء: اقرأه على حدة.',
+      two: 'يقرأ Viewer {limit} ملف في المرة الواحدة. بقي ملفان غير مقروءين: اقرأهما على حدة.',
+      few: 'يقرأ Viewer {limit} ملف في المرة الواحدة. بقيت {count} ملفات غير مقروءة: اقرأها على حدة.',
+      many: 'يقرأ Viewer {limit} ملف في المرة الواحدة. بقي {count} ملفًا غير مقروء: اقرأها على حدة.',
+      other: 'يقرأ Viewer {limit} ملف في المرة الواحدة. بقي {count} ملف غير مقروء: اقرأها على حدة.',
+    },
+    '{count} new since {time}': {
+      zero: 'لا جديد منذ {time}',
+      one: 'محادثة جديدة منذ {time}',
+      two: 'محادثتان جديدتان منذ {time}',
+      few: '{count} محادثات جديدة منذ {time}',
+      many: '{count} محادثة جديدة منذ {time}',
+      other: '{count} محادثة جديدة منذ {time}',
     },
   },
 };

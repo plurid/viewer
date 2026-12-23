@@ -439,7 +439,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       id: 'edit-selected',
       label: 'Edit Text',
       group: 'Files',
-      icon: 'rename',
+      icon: 'pencil',
       aliases: ['edit', 'modify', 'open in editor'],
       when: (context) =>
         !!actions.edit &&
@@ -807,7 +807,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
           : tr('Move to Trash'),
       group: 'Files',
       icon: 'trash',
-      aliases: ['tr'],
+      aliases: ['tr', 'delete', 'remove'],
       shortcut: '⌘⌫',
       when: selected,
       run: actions.trash,
@@ -896,6 +896,8 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       label: viewCommandLabels[mode],
       group: 'View',
       icon: mode,
+      // Finder's name for it
+      ...(mode === 'grid' && { aliases: ['icons', 'as icons'] }),
       when: folder,
       run: (context) => {
         const path = folderCommandPath(context)!;

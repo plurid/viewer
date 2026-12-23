@@ -8,6 +8,7 @@ import type { RemoteConnection } from '@/domain/remote/connections';
 import type { RemoteInformation } from '@/domain/remote/contracts';
 import { displayLocation } from '@/domain/remote/location';
 import { Dialog, PathField } from '@/renderer/ui/primitives';
+import { fullDate } from '@/renderer/ui/dates';
 
 /** Permission bits as `ls -l` writes them, with their number: `rwxr-xr-x (755)`. */
 export function permissionText(bits: number): string {
@@ -76,7 +77,7 @@ export function ServerInformation({
               </>
             )}
             <dt>{tr('Modified')}</dt>
-            <dd>{shown.modified ? new Date(shown.modified).toLocaleString() : '--'}</dd>
+            <dd>{shown.modified ? fullDate(shown.modified) : '--'}</dd>
             {target && (
               <>
                 <dt>{tr('Target')}</dt>

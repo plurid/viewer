@@ -92,8 +92,8 @@
 .preview-filename {
   min-width: 0;
   white-space: nowrap;
+  /* the name arrives cut in its middle: an end ellipsis would take the extension the cut kept */
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 .preview-file-details {
   display: flex;

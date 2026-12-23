@@ -85,7 +85,7 @@ This is a code inventory, not a fresh execution of every route. Primary local ev
   [media transform contracts](../../packages/viewer-electron/app/src/domain/operations/transforms.ts).
 - [Office conversion command](../../packages/viewer-electron/app/src/renderer/commands/folder.ts)
   and
-  [desktop operation validation](../../packages/viewer-electron/app/src/desktop/operations/operations.ts).
+  [desktop operation validation](../../packages/viewer-electron/app/src/desktop/operations/job-request.ts).
 - [Optimize eligibility](../../packages/viewer-electron/app/src/domain/operations/optimization.ts)
   and
   [speech response handling](../../packages/viewer-electron/app/src/desktop/speech/transcription.ts).

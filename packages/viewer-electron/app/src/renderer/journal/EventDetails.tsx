@@ -3,6 +3,7 @@ import { journalSummary, type JournalRecord } from '@/domain/journal/events';
 import type { Workspace } from '@/domain/contracts';
 import { IconButton } from '@/renderer/ui/primitives';
 import { journalPlaneName } from './JournalEvents';
+import { fullDate } from '@/renderer/ui/dates';
 
 export function EventDetails({
   record,
@@ -31,7 +32,7 @@ export function EventDetails({
       </header>
       <dl>
         <dt>{tr('Time')}</dt>
-        <dd>{new Date(record.at).toLocaleString()}</dd>
+        <dd>{fullDate(record.at)}</dd>
         <dt>{tr('Source')}</dt>
         <dd>{tr('{source} · Desktop service', { source: record.source })}</dd>
         <dt>{tr('Outcome')}</dt>

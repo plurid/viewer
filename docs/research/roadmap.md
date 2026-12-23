@@ -23,8 +23,9 @@ individual readers and [agent runs](../reference/agent-runs.md) for permissions 
   records, equations, scores, scientific arrays and reference-only scan slices. See
   [current strengths and limits](formats.md#current-strengths-and-limits).
 - **Conversation continuity.** **Where Are We?** groups reports and connected local histories by
-  project. **Catch Up…** and **Find Project Conversations…** help prepare reviewed excerpts. Opening
-  old work never resumes a provider session.
+  project. **Catch Up…** and **Find Project Conversations…** help prepare reviewed excerpts. What
+  changed since you last saw it is marked, across restarts. Opening old work never resumes a
+  provider session.
 - **Delegation.** **Delegate Work…** prepares bounded assignments, dependencies, reviewers and
   evidence recipients. **Agent Runs…** shows activity, usage, stopping controls and recovery of
   incomplete assignments. Supported clients include Codex, Claude Code and Antigravity on the direct
@@ -62,17 +63,18 @@ individual readers and [agent runs](../reference/agent-runs.md) for permissions 
    platform and audience. Treat **99%** as the target until these results exist.
 3. **Connect professional tasks to their sources.** Use the priorities below. Keep basic preview
    local, make deeper tools optional and preserve references back to the original selection.
-4. **Deepen the coordinator.** Mark what is new since you last looked in **Where Are We?**, and
-   report a client that waits for permission in the middle of a turn. Add reusable team presets,
+4. **Deepen the coordinator.** Report a client that waits for permission in the middle of a turn
+   once a client records it: today neither Codex nor Claude Code does. Add reusable team presets,
    duplicate-work prevention across projects, more verified client adapters and clear provider
    capability differences. Test a request to continue two projects, split review across providers
    and stop after the batch. A provider losing access must pause affected work. Keep removal
    approval in the desktop service. A saved grant cannot authorize removal, shell execution or
    terminal input.
-5. **Connect results across planes.** Start with a comparison that can refresh from changed sources
-   and flag stale conclusions without replacing reviewed edits. Then add reusable conversion
-   recipes, delivery checks, revision navigation and local evidence search across projects. Keep
-   remote reads the person's: agents get none.
+5. **Connect results across planes.** Comparisons of files and folders follow their sources and flag
+   what is out of date without replacing edits or ticks. Do the same for a **Git Changes** plane,
+   which still waits for its **Refresh** button. Then add reusable conversion recipes, delivery
+   checks, revision navigation and local evidence search across projects. Keep remote reads the
+   person's: agents get none.
 
 ### Professional acceptance cases
 
@@ -164,10 +166,11 @@ Planned features and deferred improvements not yet started:
    refused for internal and backup disks and never reachable by agents, the CLI or workflows
    ([Disks](disks.md)). **New Disk Image from Folder…** is built in the direct build; its Store
    sandbox check, encrypted images and a run on macOS 26 and 27 remain.
-4. **QR codes and barcodes, the rest.** **Show Codes** in an image preview and **New QR Code…** are
-   built ([reference](../reference/codes.md)). Remaining: codes in PDF pages and video frames,
-   **Read Codes…** over a selection as a table, codes from a CSV table into **Lay Out…**, other
-   symbologies to make, and a redacted reader for agents ([QR codes and barcodes](qr-codes.md)).
+4. **QR codes and barcodes, the rest.** **Show Codes** in an image preview, **Read Codes…** over
+   images, PDFs or a folder as a table, and **New QR Code…** are built
+   ([reference](../reference/codes.md)). Remaining: **Show Codes** in PDF and video previews, codes
+   from a CSV table into **Lay Out…**, other symbologies to make, and a redacted reader for agents
+   ([QR codes and barcodes](qr-codes.md)).
 5. **Live audio and video inputs and translation pipes.** Open microphones, app or system audio and
    cameras as controllable planes with explicit session indicators, never auto-started on restore,
    and pipe them through local `whisper.cpp` or permitted providers into live translation, rolling

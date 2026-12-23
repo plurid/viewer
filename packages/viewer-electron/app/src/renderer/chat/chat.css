@@ -446,6 +446,28 @@
   font-size: var(--text-compact);
   color: var(--muted);
   min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-content);
+}
+/* The label fits its text to its own box, so the box takes the room, not the text. */
+.session-project h3 .path-label {
+  flex: 1;
+}
+.session-project h3 .session-new {
+  flex: none;
+  margin-inline-start: auto;
+  font-weight: 400;
+}
+.session-new::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: var(--gap-small);
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
 }
 .session-project strong {
   overflow-wrap: anywhere;

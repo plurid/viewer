@@ -21,7 +21,7 @@ const previewColumn = '[role="region"][aria-label="File preview" i]';
 const previewRules = [
   'The preview toolbar is one line of fixed height; labels never wrap, they turn into icons or go into “…”.',
   'Picture dimensions stay on one line.',
-  'The footer is one line: the name loses its middle and keeps its extension, details give way first.',
+  'The footer is one line. In its own plane, whose header has the name, it shows only the facts; in Columns the name comes first, cut at most once, in its middle, and keeps its extension.',
 ];
 
 /** Opens a file as its own preview plane, in view. */

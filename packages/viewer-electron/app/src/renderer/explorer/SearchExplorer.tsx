@@ -19,6 +19,7 @@ import { SearchCoverage } from './SearchCoverage';
 import { indexedCoverage } from '@/domain/search/coverage';
 import { ListView, fileRowID, type FileViewProps } from './views';
 import { PathLabel } from '@/renderer/ui/PathLabel';
+import { Icon } from '@/renderer/ui/Icon';
 import { ContextMenu } from '@/renderer/ui/ContextMenu';
 import { dragPicture } from '@/renderer/ui/DragLabel';
 import { Empty, Loading } from '@/renderer/ui/primitives';
@@ -175,6 +176,8 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
   );
   if (!pane)
     return <Empty title={tr('This search plane is gone')} detail={tr('Open the search again.')} />;
+  // one page needs neither its buttons nor its name
+  const paged = !!offset || !!search.result?.more;
   const props: FileViewProps = {
     paneID: id,
     idPrefix: rowPrefix,
@@ -262,6 +265,7 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
       }}
     >
       <div className="search-row">
+        <Icon name="search" size={16} />
         <input
           aria-label={tr('Search query')}
           value={pane.query}
@@ -368,13 +372,15 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
         <span>
           {search.result?.status.running
             ? tr('Indexing in progress')
-            : tr('{count} on this page', { count: plural(entries.length, 'result') })}
+            : paged
+              ? tr('{count} on this page', { count: plural(entries.length, 'result') })
+              : plural(entries.length, 'result')}
           {selection.length
             ? ` · ${countedText(selection.length, '{count} selected', '{count} selected')}`
             : ''}
         </span>
         <SelectionSize entries={selected} />
-        <div>
+        <div hidden={!paged}>
           <button disabled={!offset} onClick={() => setOffset(Math.max(0, offset - 150))}>
             {tr('Previous')}
           </button>

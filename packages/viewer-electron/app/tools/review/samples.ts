@@ -222,6 +222,10 @@ export const changingScenes = [
   'file-locked',
   'file-moved-away',
   'sound-kept',
+  'comparison-refreshed',
+  'comparison-outdated',
+  'comparison-file-missing',
+  'locations-outdated',
 ] as const;
 export type ChangingScene = (typeof changingScenes)[number];
 export const changingSample = (scene: ChangingScene, variant: string) =>

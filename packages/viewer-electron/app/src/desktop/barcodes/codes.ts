@@ -1,5 +1,6 @@
 import { deflateSync } from 'node:zlib';
 import type { CodeDetector } from './detector';
+import { Slots } from '@/desktop/previews/slots';
 import { codePDF, codePNG, codeSVG } from '@/domain/barcodes/drawing';
 import type { FoundCodes, NewCodeRequest } from '@/domain/barcodes/found';
 import { detectedBytes, foundCodes, newCodeProblem } from '@/domain/barcodes/found';
@@ -21,6 +22,10 @@ interface CodePorts {
 const checkScale = 8;
 /** The largest codes get fewer pixels, so the picture stays within the reader's size. */
 const checkPixels = 2048;
+/** Pictures read at once: each is a process of its own with the picture in memory. */
+const readers = 2;
+/** The most pictures a window's pages may have waiting or being read. */
+const pagesHeld = 8;
 
 const zlib = (rows: Uint8Array) => deflateSync(rows);
 const sameBytes = (a: Uint8Array, b: Uint8Array) =>
@@ -32,19 +37,41 @@ const sameBytes = (a: Uint8Array, b: Uint8Array) =>
  * any file is written.
  */
 export class Codes {
+  private readonly reading = new Slots(readers);
+  private pages = 0;
+
   constructor(private ports: CodePorts) {}
 
-  async inPicture(png: Uint8Array, signal: AbortSignal): Promise<FoundCodes> {
+  private async inPicture(png: Uint8Array, signal: AbortSignal): Promise<FoundCodes> {
     const detected = await this.ports.detect(png, signal);
     return foundCodes(detected, detected.codes);
   }
 
-  async inFile(file: string, signal: AbortSignal): Promise<FoundCodes> {
-    const lease = await this.ports.picture(file, signal);
+  /** The codes in the picture a preview shows of a file. Files past the first two wait. */
+  inFile(file: string, signal: AbortSignal): Promise<FoundCodes> {
+    return this.reading.run(async () => {
+      signal.throwIfAborted();
+      const lease = await this.ports.picture(file, signal);
+      try {
+        return await this.inPicture(lease.data, signal);
+      } finally {
+        lease.release();
+      }
+    });
+  }
+
+  /** The codes in a page a window drew. The bytes are all it is given: it opens no file. */
+  async inPage(png: Uint8Array, signal: AbortSignal): Promise<FoundCodes> {
+    if (this.pages >= pagesHeld)
+      throw new Error('Too many pages are being read for codes. Try again in a moment.');
+    this.pages++;
     try {
-      return await this.inPicture(lease.data, signal);
+      return await this.reading.run(() => {
+        signal.throwIfAborted();
+        return this.inPicture(png, signal);
+      });
     } finally {
-      lease.release();
+      this.pages--;
     }
   }
 

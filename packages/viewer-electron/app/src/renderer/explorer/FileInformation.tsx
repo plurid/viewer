@@ -18,6 +18,7 @@ import { SelectionSize, calculateSize } from './sizes';
 import { sha256 } from './checksum';
 import { notDownloadedLabel } from './NotDownloadedMark';
 import { getState, report } from '@/renderer/state/store';
+import { fullDate } from '@/renderer/ui/dates';
 import { errorText } from '@/renderer/ui/error-text';
 import { NetworkSharingSection } from './NetworkSharing';
 
@@ -351,7 +352,8 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
           {trMessage(error)}
         </p>
       )}
-      <div className="information-save">
+      {/* nothing to save and nothing to say: no buttons that do nothing */}
+      <div className="information-save" hidden={!dirty && !saved && !error && !busy}>
         {saved && (
           <span className="muted" role="status">
             {saved === 'saved' ? tr('Saved') : tr('Undone')}
@@ -416,8 +418,9 @@ export function FileInformation({ entries, onClose }: { entries: FileEntry[]; on
       <div className="file-information">
         {entries.map((entry) => (
           <section key={entry.path} aria-label={entry.name}>
-            <dl>
-              <dt>{entry.name}</dt>
+            <dl className={entries.length === 1 ? 'information-titled' : undefined}>
+              {/* the title names a single item, and its path ends with the name again */}
+              <dt>{entries.length === 1 ? tr('Where') : entry.name}</dt>
               <dd>
                 <PathField path={entry.path} />
               </dd>
@@ -435,9 +438,9 @@ export function FileInformation({ entries, onClose }: { entries: FileEntry[]; on
                 )}
               </dd>
               <dt>{tr('Modified')}</dt>
-              <dd>{entry.modified ? new Date(entry.modified).toLocaleString() : '--'}</dd>
+              <dd>{entry.modified ? fullDate(entry.modified) : '--'}</dd>
               <dt>{tr('Created')}</dt>
-              <dd>{entry.created ? new Date(entry.created).toLocaleString() : '--'}</dd>
+              <dd>{entry.created ? fullDate(entry.created) : '--'}</dd>
               {entry.notDownloaded && (
                 <>
                   <dt>{tr('Contents')}</dt>

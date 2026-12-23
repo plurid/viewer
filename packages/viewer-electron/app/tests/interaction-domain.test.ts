@@ -3,7 +3,7 @@ import type { FileEntry, Workspace } from '@/domain/contracts';
 import { fileGroup, indexEntries, reconcileSelection } from '@/domain/files/entries';
 import { matchingPane, normalizedPanePath, parentPath } from '@/domain/workspaces/planes';
 import { rankFiles } from '@/renderer/commands/registry';
-import { operationRoots } from '@/desktop/operations/operations';
+import { operationRoots } from '@/desktop/operations/job-request';
 import { repeatedPreviews } from '@/renderer/workspace/recovery';
 import { repeatedPreviewFixture } from './workspace-fixtures';
 import type { TreePlane } from '@plurid/plurid-data';

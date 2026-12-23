@@ -41,6 +41,7 @@ import { diffModes, diffSourceSchema } from '@/domain/comparison/diff';
 import { journalFilterSchema } from '@/domain/journal/events';
 import { taskAreaSchema } from '@/domain/workspaces/tasks';
 import { previewHistorySchema } from '@/domain/previews/history';
+import { codeBatchLimits } from '@/domain/barcodes/batch';
 import { layoutLimits } from '@/domain/layout/plan';
 import { nestingLimits } from '@/domain/layout/nesting/plan';
 import { thicknessRange } from '@/domain/fabrication/names';
@@ -78,6 +79,14 @@ const pane = z.discriminatedUnion('type', [
     .strict(),
   z.object({ id, type: z.literal('overview'), path: localPath }).strict(),
   z.object({ id, type: z.literal('transcript'), path: localPath }).strict(),
+  z
+    .object({
+      id,
+      type: z.literal('codes'),
+      path: localPath,
+      sources: z.array(localPath).min(1).max(codeBatchLimits.files).optional(),
+    })
+    .strict(),
   z
     .object({
       id,

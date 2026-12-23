@@ -3,8 +3,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   keptLanguage,
+  leftOutOfApp,
   nodePtyFileUsed,
-  outsideViteOutput,
+  pdfFileUsed,
   trimElectronTemplate,
   withoutPlistStrings,
 } from '@tools/bundle-trim';
@@ -48,9 +49,37 @@ describe('the packaged bundle', () => {
       expect(used(file)).toBe(true);
   });
 
+  it('keeps of PDF.js what the desktop reads', () => {
+    const used = (file: string) => pdfFileUsed(file.split('/').join(path.sep));
+    for (const file of [
+      '',
+      'package.json',
+      'LICENSE',
+      'legacy',
+      'legacy/build',
+      'legacy/build/pdf.mjs',
+      'cmaps/UniJIS-UTF16-H.bcmap',
+      'standard_fonts/FoxitSans.pfb',
+    ])
+      expect(used(file), file).toBe(true);
+    for (const file of [
+      'build',
+      'build/pdf.mjs',
+      'legacy/build/pdf.mjs.map',
+      'legacy/build/pdf.min.mjs',
+      'legacy/build/pdf.worker.mjs',
+      'legacy/web',
+      'legacy/webpack.mjs',
+      'types',
+      'wasm',
+      'web',
+    ])
+      expect(used(file), file).toBe(false);
+  });
+
   it("packs Vite's output and nothing beside it, such as a test report", async () => {
     for (const file of ['', '/.vite', '/.vite/build/main.js', '/.vite/renderer/main_window/a.js'])
-      expect(outsideViteOutput(file)).toBe(false);
+      expect(leftOutOfApp(file)).toBe(false);
     for (const file of [
       '/.vitest',
       '/.vitest/json/output.json',
@@ -59,10 +88,14 @@ describe('the packaged bundle', () => {
       '/tests/bundle-trim.test.ts',
       '/node_modules/tar/package.json',
       '/out',
+      // the maps stay beside the app: tools/source-maps.ts
+      '/.vite/build/main.cjs.map',
+      '/.vite/renderer/main_window/languages/german.mjs.map',
+      '/.vite/renderer/main_window/assets/index-B3.css.map',
     ])
-      expect(outsideViteOutput(file)).toBe(true);
+      expect(leftOutOfApp(file)).toBe(true);
     const { default: forge } = await import('../forge.config');
-    expect(forge.packagerConfig?.ignore).toBe(outsideViteOutput);
+    expect(forge.packagerConfig?.ignore).toBe(leftOutOfApp);
   });
 
   it('declares the languages of the interface', () => {

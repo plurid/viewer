@@ -1888,10 +1888,6 @@ export const french: Catalog = {
     'Related file path': 'Chemin du fichier associé',
     'Save Note': 'Enregistrer la note',
     'Watch {value} conversations': 'Suivre les conversations {value}',
-    'Tells you when a turn ends in a conversation you run in {value}, ':
-      'Vous prévient lorsqu’une réponse se termine dans une conversation que vous menez dans {value}, ',
-    'from the end of each conversation under {value}. ':
-      'd’après la fin de chaque conversation sous {value}. ',
     'Needs notifications on.': 'Nécessite l’activation des notifications.',
     'This version of Viewer shows no notifications.':
       'Cette version de Viewer n’affiche pas de notifications.',
@@ -3371,8 +3367,6 @@ export const french: Catalog = {
     'Back to Preview': 'Revenir à l’aperçu',
     'Opening for editing…': 'Ouverture pour modification…',
     'Done editing': 'Terminer la modification',
-    '{name} changed on disk since it was opened.':
-      '{name} a changé sur le disque depuis son ouverture.',
     'Save Over It': 'Remplacer quand même',
     '{name} changed on disk after these unsaved edits were made. Saving them moves the version on disk to the Trash.':
       '{name} a changé sur le disque après ces modifications non enregistrées. Les enregistrer place la version du disque dans la corbeille.',
@@ -10613,10 +10607,6 @@ export const french: Catalog = {
     'Show {client} history in Viewer?': 'Afficher l’historique de {client} dans Viewer ?',
     'All Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.':
       'Toutes les fenêtres de Viewer peuvent voir cet historique jusqu’à ce que vous le déconnectiez ou quittiez l’app. Il peut contenir des informations privées. Rien n’est envoyé à un modèle.',
-    'Watch {client} conversations for finished turns?':
-      'Suivre les conversations {client} pour repérer les tours terminés ?',
-    'It looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
-      'Viewer recherche la marque de fin de tour laissée par le client lui-même, puis affiche une notification avec le projet et le titre de la conversation. Rien n’est envoyé à un modèle, et rien n’est lancé ni repris. Viewer ne lit que lorsque les notifications sont activées. Cette autorisation reste valable jusqu’à ce que vous la désactiviez dans Réglages → Agents.',
     'Send the reviewed photo and object mask to fal.ai for Meta SAM 3D Objects. This is a paid generation using your fal account. Only these two images are sent. Selection: {prompt}':
       'Envoie la photo vérifiée et le masque de l’objet à fal.ai pour Meta SAM 3D Objects. Cette génération est payante et utilise votre compte fal. Seules ces deux images sont envoyées. Sélection : {prompt}',
     'Clients with Viewer’s agent token can read and search these folders and propose changes for your review:':
@@ -13265,6 +13255,92 @@ export const french: Catalog = {
       'Viewer a mesuré {length} entre les trous {number} et {number2} selon y',
     'Viewer measured {length} between holes {number} and {number2} center to center':
       'Viewer a mesuré {length} entre les trous {number} et {number2}, de centre à centre',
+    'Codes actions': 'Actions des codes',
+    'Opening the codes…': 'Ouverture des codes…',
+    'Tells you when a turn ends or a question waits in a conversation you run in {client}, from the end of each conversation under {folder}.':
+      'Vous prévient lorsqu’une réponse se termine ou qu’une question vous attend dans une conversation que vous menez dans {client}, d’après la fin de chaque conversation sous {folder}.',
+    '{count} changed after you ticked them. Check them before you copy.':
+      'Modifiés après avoir été cochés : {count}. Vérifiez-les avant de copier.',
+    '{count} you ticked no longer need copying: gone from the left, or now the same.':
+      'Cochés mais plus à copier : {count}. Absents à gauche ou désormais identiques.',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The results are from before.':
+      '{name} a été déplacé, renommé ou supprimé, ou son disque n’est pas connecté. Les résultats datent d’avant.',
+    'Viewer no longer follows changes in {name}: its access was turned off or its disk was ejected. The results are from {time}.':
+      'Viewer ne suit plus les modifications dans {name} : l’accès a été désactivé ou le disque éjecté. Les résultats datent de {time}.',
+    'Files here changed after this comparison, so its results can be out of date. Refresh compares again and keeps your ticks.':
+      'Des fichiers ont changé ici après cette comparaison ; les résultats peuvent être dépassés. Actualiser relance la comparaison et conserve vos coches.',
+    'These results are from {time}, and Viewer doesn’t know what changed since. Refresh compares again and keeps your ticks.':
+      'Ces résultats datent de {time} et Viewer ne sait pas ce qui a changé depuis. Actualiser relance la comparaison et conserve vos coches.',
+    'Changed since you looked': 'Modifié depuis votre dernier passage',
+    '{name} changed on disk since it was opened. Reload replaces your unsaved edits with the version on disk. Save Over It moves that version to the Trash.':
+      '{name} a changé sur le disque depuis son ouverture. Recharger remplace vos modifications non enregistrées par la version du disque. Remplacer quand même place cette version dans la corbeille.',
+    'Up to date · checked at {time}': 'À jour · vérifié à {time}',
+    'Your unsaved edits are older than {name} · refreshed at {time}':
+      'Vos modifications non enregistrées sont antérieures à {name} · actualisé à {time}',
+    'Both files changed · refreshed at {time}': 'Les deux fichiers ont changé · actualisé à {time}',
+    '{name} changed · refreshed at {time}': '{name} a changé · actualisé à {time}',
+    'Both files were moved, renamed or deleted, or their disk isn’t connected. The comparison shows the last versions Viewer read.':
+      'Les deux fichiers ont été déplacés, renommés ou supprimés, ou leur disque n’est pas connecté. La comparaison montre les dernières versions lues par Viewer.',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The comparison shows the last version Viewer read.':
+      '{name} a été déplacé, renommé ou supprimé, ou son disque n’est pas connecté. La comparaison montre la dernière version lue par Viewer.',
+    '{name} changed, but Viewer couldn’t read the new version. The comparison shows the older one. {reason}':
+      '{name} a changé, mais Viewer n’a pas pu lire la nouvelle version. La comparaison montre l’ancienne. {reason}',
+    '{name} changed after you made these edits. Refresh shows its new version and keeps your unsaved edits.':
+      '{name} a changé après vos modifications. Actualiser affiche la nouvelle version et conserve vos modifications non enregistrées.',
+    '{name} changed. The comparison shows the older version.':
+      '{name} a changé. La comparaison montre l’ancienne version.',
+    'Refresh Comparison': 'Actualiser la comparaison',
+    'Open a comparison to refresh.': 'Ouvrez une comparaison pour l’actualiser.',
+    'Read Codes…': 'Lire les codes…',
+    'Select images or PDFs, or one folder.':
+      'Sélectionnez des images ou des PDF, ou un seul dossier.',
+    'It holds more than the {foundCodeLimit} codes listed for one picture.':
+      'L’image contient plus que les {foundCodeLimit} codes affichés par image.',
+    '{pages} of its {count} pages were read.': '{pages} pages lues sur {count}.',
+    'Viewer reads at most {count} PDF pages at a time. Read the rest separately.':
+      'Viewer lit au plus {count} pages PDF à la fois. Lisez le reste séparément.',
+    'The table is full at {count} codes. Read the remaining files separately.':
+      'Le tableau est plein : {count} codes. Lisez les fichiers restants séparément.',
+    'The files could not be found. They may have moved.':
+      'Fichiers introuvables. Ils ont peut-être été déplacés.',
+    'Not on this Mac. Download it, then read again.':
+      'Absent de ce Mac. Téléchargez-le, puis relancez la lecture.',
+    'No code was found.': 'Aucun code trouvé.',
+    'Listing the files…': 'Établissement de la liste des fichiers…',
+    '{finished} of {total} files read · {codes}': '{finished} fichiers lus sur {total} · {codes}',
+    'Stopped after {finished} of {total} files · {codes}':
+      'Arrêté après {finished} fichiers sur {total} · {codes}',
+    '{files} read · {codes}': 'Lecture terminée : {files} · {codes}',
+    'Nothing read yet': 'Rien n’a encore été lu',
+    'Press Read Codes to read the QR codes and barcodes in these files.':
+      'Cliquez sur Lire les codes pour lire les codes QR et les codes-barres de ces fichiers.',
+    'The files could not be read': 'Impossible de lire les fichiers',
+    'Codes are listed here as they are found.': 'Les codes apparaissent ici au fur et à mesure.',
+    'No codes yet': 'Aucun code pour l’instant',
+    'The reading stopped before it found one.': 'La lecture s’est arrêtée avant d’en trouver un.',
+    'No codes found': 'Aucun code trouvé',
+    'No QR code or barcode was found in these files.':
+      'Aucun code QR ni code-barres dans ces fichiers.',
+    'Nothing to read': 'Rien à lire',
+    'There is no image or PDF here.': 'Il n’y a ni image ni PDF ici.',
+    'Saving the table in {folder}': 'Enregistrement du tableau dans {folder}',
+    'Read Codes': 'Lire les codes',
+    'Read Again': 'Relire',
+    'Files read': 'Fichiers lus',
+    'Return, or a double-click on the row': 'Retour, ou double-clic sur la ligne',
+    'Open File': 'Ouvrir le fichier',
+    'Save as CSV': 'Enregistrer au format CSV',
+    'New since {time}': 'Nouveau depuis {time}',
+    'left out': 'omis',
+    'Kind of code': 'Type de code',
+    Content: 'Contenu',
+    Repeated: 'Répété',
+    '{times} times': '{times} fois',
+    'Times found': 'Nombre d’occurrences',
+    'Watch {client} conversations for finished turns and questions?':
+      'Suivre les conversations {client} pour repérer les tours terminés et les questions ?',
+    'It looks for the client’s own record that a turn ended or that it asks you a question, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
+      'Viewer recherche la marque laissée par le client lui-même lorsqu’un tour se termine ou qu’il vous pose une question, puis affiche une notification avec le projet et le titre de la conversation. Rien n’est envoyé à un modèle, et rien n’est lancé ni repris. Viewer ne lit que lorsque les notifications sont activées. Cette autorisation reste valable jusqu’à ce que vous la désactiviez dans Réglages → Agents.',
   },
   counted: {
     '{count} action': {
@@ -13927,6 +14003,17 @@ export const french: Catalog = {
       one: '{count} endroit',
       many: '{count} d’endroits',
       other: '{count} endroits',
+    },
+    'Viewer reads {limit} files at a time. {count} more was not read: read it separately.': {
+      one: 'Viewer lit {limit} fichiers à la fois. {count} autre n’a pas été lu : lisez-le séparément.',
+      many: 'Viewer lit {limit} fichiers à la fois. {count} autres n’ont pas été lus : lisez-les séparément.',
+      other:
+        'Viewer lit {limit} fichiers à la fois. {count} autres n’ont pas été lus : lisez-les séparément.',
+    },
+    '{count} new since {time}': {
+      one: '{count} nouvelle depuis {time}',
+      many: '{count} nouvelles depuis {time}',
+      other: '{count} nouvelles depuis {time}',
     },
   },
 };

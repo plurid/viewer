@@ -1856,9 +1856,6 @@ export const ukrainian: Catalog = {
     'Related file path': 'Шлях пов’язаного файлу',
     'Save Note': 'Зберегти нотатку',
     'Watch {value} conversations': 'Стежити за розмовами {value}',
-    'Tells you when a turn ends in a conversation you run in {value}, ':
-      'Повідомляє, коли завершується хід у розмові, яку ви ведете в {value}, ',
-    'from the end of each conversation under {value}. ': 'з кінця кожної розмови в {value}. ',
     'Needs notifications on.': 'Потребує ввімкнених сповіщень.',
     'This version of Viewer shows no notifications.': 'Ця версія Viewer не показує сповіщень.',
     'This version of Viewer shows notifications without the spoken line.':
@@ -3322,7 +3319,6 @@ export const ukrainian: Catalog = {
     'Back to Preview': 'Назад до перегляду',
     'Opening for editing…': 'Відкривання для редагування…',
     'Done editing': 'Завершити редагування',
-    '{name} changed on disk since it was opened.': '{name} змінився на диску після відкриття.',
     'Save Over It': 'Замінити збережене',
     '{name} changed on disk after these unsaved edits were made. Saving them moves the version on disk to the Trash.':
       '{name} змінився на диску після цих незбережених змін. Якщо зберегти їх, версія з диска потрапить у Смітник.',
@@ -10374,10 +10370,6 @@ export const ukrainian: Catalog = {
     'Show {client} history in Viewer?': 'Показувати історію {client} у Viewer?',
     'All Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.':
       'Усі вікна Viewer бачитимуть цю історію, доки ви не від’єднаєтеся або не завершите роботу. Вона може містити приватні відомості. Моделі нічого не надсилається.',
-    'Watch {client} conversations for finished turns?':
-      'Стежити за завершеними ходами в розмовах {client}?',
-    'It looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
-      'Viewer шукає власний запис клієнта про завершення ходу, а потім показує сповіщення з проєктом і назвою розмови. Моделі нічого не надсилається, нічого не запускається й не продовжується. Viewer читає, лише поки сповіщення увімкнено. Дозвіл діє, доки ви його не вимкнете: Параметри → Агенти.',
     'Send the reviewed photo and object mask to fal.ai for Meta SAM 3D Objects. This is a paid generation using your fal account. Only these two images are sent. Selection: {prompt}':
       'Надіслати перевірене фото й маску об’єкта на fal.ai для Meta SAM 3D Objects. Це платне створення через ваш обліковий запис fal. Надсилаються лише ці два зображення. Вибране: {prompt}',
     'Clients with Viewer’s agent token can read and search these folders and propose changes for your review:':
@@ -12902,6 +12894,92 @@ export const ukrainian: Catalog = {
       'Viewer виміряв {length} між отворами {number} і {number2} уздовж y',
     'Viewer measured {length} between holes {number} and {number2} center to center':
       'Viewer виміряв {length} між центрами отворів {number} і {number2}',
+    'Codes actions': 'Дії з кодами',
+    'Opening the codes…': 'Відкриття кодів…',
+    'Tells you when a turn ends or a question waits in a conversation you run in {client}, from the end of each conversation under {folder}.':
+      'Повідомляє, коли завершується хід або на вас чекає запитання в розмові, яку ви ведете в {client}, за кінцем кожної розмови в {folder}.',
+    '{count} changed after you ticked them. Check them before you copy.':
+      'Змінено після того, як ви їх позначили: {count}. Перевірте перед копіюванням.',
+    '{count} you ticked no longer need copying: gone from the left, or now the same.':
+      'Позначено, але копіювати вже не потрібно: {count}. Ліворуч їх більше немає, або тепер вони однакові.',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The results are from before.':
+      '{name} переміщено, перейменовано чи видалено, або диск не підключено. Це попередні результати.',
+    'Viewer no longer follows changes in {name}: its access was turned off or its disk was ejected. The results are from {time}.':
+      'Viewer більше не стежить за змінами в {name}: доступ вимкнено або диск витягнуто. Час результатів: {time}.',
+    'Files here changed after this comparison, so its results can be out of date. Refresh compares again and keeps your ticks.':
+      'Після цього порівняння деякі файли тут змінилися, тож результати можуть бути застарілими. «Оновити» порівняє ще раз і збереже позначки.',
+    'These results are from {time}, and Viewer doesn’t know what changed since. Refresh compares again and keeps your ticks.':
+      'Час цих результатів: {time}. Viewer не знає, що змінилося відтоді. «Оновити» порівняє ще раз і збереже позначки.',
+    'Changed since you looked': 'Змінено, відколи ви дивилися',
+    '{name} changed on disk since it was opened. Reload replaces your unsaved edits with the version on disk. Save Over It moves that version to the Trash.':
+      '{name} змінився на диску після відкриття. «Перезавантажити» замінює ваші незбережені зміни версією з диска. «Замінити збережене» переміщує цю версію у Смітник.',
+    'Up to date · checked at {time}': 'Актуально · перевірено о {time}',
+    'Your unsaved edits are older than {name} · refreshed at {time}':
+      'Ваші незбережені зміни старіші за {name} · оновлено о {time}',
+    'Both files changed · refreshed at {time}': 'Обидва файли змінилися · оновлено о {time}',
+    '{name} changed · refreshed at {time}': '{name} змінився · оновлено о {time}',
+    'Both files were moved, renamed or deleted, or their disk isn’t connected. The comparison shows the last versions Viewer read.':
+      'Обидва файли переміщено, перейменовано чи видалено, або їхній диск не підключено. Порівняння показує останні версії, які прочитав Viewer.',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The comparison shows the last version Viewer read.':
+      '{name} переміщено, перейменовано чи видалено, або диск не підключено. Порівняння показує останню версію, яку прочитав Viewer.',
+    '{name} changed, but Viewer couldn’t read the new version. The comparison shows the older one. {reason}':
+      '{name} змінився, але Viewer не зміг прочитати нову версію. Порівняння показує старішу. {reason}',
+    '{name} changed after you made these edits. Refresh shows its new version and keeps your unsaved edits.':
+      '{name} змінився після того, як ви внесли ці зміни. «Оновити» покаже нову версію й збереже ваші незбережені зміни.',
+    '{name} changed. The comparison shows the older version.':
+      '{name} змінився. Порівняння показує старішу версію.',
+    'Refresh Comparison': 'Оновити порівняння',
+    'Open a comparison to refresh.': 'Відкрийте порівняння, щоб оновити його.',
+    'Read Codes…': 'Зчитати коди…',
+    'Select images or PDFs, or one folder.': 'Виберіть зображення чи PDF-файли або одну папку.',
+    'It holds more than the {foundCodeLimit} codes listed for one picture.':
+      'Тут більше кодів, ніж показується для одного зображення ({foundCodeLimit}).',
+    '{pages} of its {count} pages were read.': 'Прочитано сторінок: {pages} з {count}.',
+    'Viewer reads at most {count} PDF pages at a time. Read the rest separately.':
+      'Viewer читає щонайбільше {count} сторінок PDF за раз. Решту прочитайте окремо.',
+    'The table is full at {count} codes. Read the remaining files separately.':
+      'Таблиця заповнена: {count} кодів. Решту файлів прочитайте окремо.',
+    'The files could not be found. They may have moved.':
+      'Файли не знайдено. Можливо, їх переміщено.',
+    'Not on this Mac. Download it, then read again.':
+      'Немає на цьому Mac. Завантажте файл і прочитайте ще раз.',
+    'No code was found.': 'Коду не знайдено.',
+    'Listing the files…': 'Складання списку файлів…',
+    '{finished} of {total} files read · {codes}':
+      'Прочитано файлів: {finished} з {total} · {codes}',
+    'Stopped after {finished} of {total} files · {codes}':
+      'Зупинено після {finished} з {total} файлів · {codes}',
+    '{files} read · {codes}': 'Читання завершено: {files} · {codes}',
+    'Nothing read yet': 'Ще нічого не прочитано',
+    'Press Read Codes to read the QR codes and barcodes in these files.':
+      'Натисніть «Зчитати коди», щоб прочитати QR-коди та штрихкоди в цих файлах.',
+    'The files could not be read': 'Не вдалося прочитати файли',
+    'Codes are listed here as they are found.': 'Коди з’являються тут, щойно їх знайдено.',
+    'No codes yet': 'Кодів ще немає',
+    'The reading stopped before it found one.': 'Читання зупинилося, перш ніж знайшло хоч один.',
+    'No codes found': 'Кодів не знайдено',
+    'No QR code or barcode was found in these files.':
+      'У цих файлах не знайдено QR-кодів чи штрихкодів.',
+    'Nothing to read': 'Нічого читати',
+    'There is no image or PDF here.': 'Тут немає зображень чи PDF-файлів.',
+    'Saving the table in {folder}': 'Збереження таблиці в {folder}',
+    'Read Codes': 'Зчитати коди',
+    'Read Again': 'Прочитати ще раз',
+    'Files read': 'Прочитані файли',
+    'Return, or a double-click on the row': 'Return або двічі клацніть рядок',
+    'Open File': 'Відкрити файл',
+    'Save as CSV': 'Зберегти як CSV',
+    'New since {time}': 'Нове від {time}',
+    'left out': 'пропущено',
+    'Kind of code': 'Тип коду',
+    Content: 'Вміст',
+    Repeated: 'Повторюється',
+    '{times} times': 'разів: {times}',
+    'Times found': 'Скільки разів знайдено',
+    'Watch {client} conversations for finished turns and questions?':
+      'Стежити за завершеними ходами й запитаннями в розмовах {client}?',
+    'It looks for the client’s own record that a turn ended or that it asks you a question, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
+      'Viewer шукає власний запис клієнта про те, що хід завершено або що він ставить вам запитання, а потім показує сповіщення з проєктом і назвою розмови. Моделі нічого не надсилається, нічого не запускається й не продовжується. Viewer читає, лише поки сповіщення увімкнено. Дозвіл діє, доки ви його не вимкнете: Параметри → Агенти.',
   },
   counted: {
     '{count} action': {
@@ -13863,6 +13941,18 @@ export const ukrainian: Catalog = {
       few: '{count} місця',
       many: '{count} місць',
       other: '{count} місця',
+    },
+    'Viewer reads {limit} files at a time. {count} more was not read: read it separately.': {
+      one: 'Viewer читає {limit} файлів за раз. Ще {count} не прочитано: прочитайте його окремо.',
+      few: 'Viewer читає {limit} файлів за раз. Ще {count} не прочитано: прочитайте їх окремо.',
+      many: 'Viewer читає {limit} файлів за раз. Ще {count} не прочитано: прочитайте їх окремо.',
+      other: 'Viewer читає {limit} файлів за раз. Ще {count} не прочитано: прочитайте їх окремо.',
+    },
+    '{count} new since {time}': {
+      one: '{count} нова від {time}',
+      few: '{count} нові від {time}',
+      many: '{count} нових від {time}',
+      other: '{count} нової від {time}',
     },
   },
 };

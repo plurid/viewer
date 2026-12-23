@@ -354,4 +354,21 @@ describe('drag edge scrolling', () => {
     runtime.frame(26);
     expect(runtime.frames.size).toBe(0);
   });
+  it('scrolls to the left from 0 in a view that reads from right to left', () => {
+    const target = scrollTarget({ scrollWidth: 1000, scrollHeight: 200, rightToLeft: true });
+    const runtime = scroller([target]);
+    runtime.scroll.move({ x: 1, y: 100 });
+    runtime.frame(10);
+    expect(target.scrollLeft).toBeLessThan(0);
+    target.scrollLeft = -798;
+    runtime.frame(60);
+    expect(target.scrollLeft).toBe(-800);
+    runtime.scroll.move({ x: 199, y: 100 });
+    runtime.frame(110);
+    expect(target.scrollLeft).toBeGreaterThan(-800);
+    target.scrollLeft = -1;
+    runtime.frame(160);
+    expect(target.scrollLeft).toBe(0);
+    runtime.scroll.stop();
+  });
 });

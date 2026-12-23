@@ -40,6 +40,24 @@ Applications to use that local build.
 Local bundles use ad-hoc signing. They are not automatically notarized or Store packages. See
 [platform status](../reference/platforms.md) and [release gates](releases.md).
 
+## What the app holds
+
+The app carries only what it reads:
+
+- **Source maps stay outside.** Each package writes them to `source-maps/` beside Viewer.app, in
+  `packages/viewer-electron/app/out/Viewer-<platform>-<architecture>/`, under the paths their
+  scripts have in the app. They move to the Trash with that app when the next build starts, so copy
+  the folder too when you keep an app. Packaged scripts name no map;
+  [releases](releases.md#keep-source-maps-for-report-locations) shows how to read a reported
+  location. `pnpm start` still serves maps to the developer tools and debuggers.
+- **Each interface language is one file**, `.vite/renderer/main_window/languages/<name>.mjs`. The
+  windows, their workers and the desktop import that file when the language is used. The windows'
+  build writes the files and packaging stops if a script names a missing one
+  (`tools/language-files.ts`). From source, each part loads the TypeScript catalog.
+- **`node_modules` holds only what is not bundled**: node-pty, and the part of PDF.js that the
+  desktop reads with its canvas. `tools/bundle-trim.ts` names the files. When desktop code starts to
+  read another file of such a package, add it there and to `tests/pdf-runtime.test.ts`.
+
 ## Preserve earlier outputs
 
 Use one concrete architecture per `pnpm package` or `pnpm make` invocation. On macOS these commands

@@ -1875,10 +1875,6 @@ export const romanian: Catalog = {
     'Related file path': 'Calea fișierului înrudit',
     'Save Note': 'Salvează nota',
     'Watch {value} conversations': 'Urmărește conversațiile {value}',
-    'Tells you when a turn ends in a conversation you run in {value}, ':
-      'Te anunță când se încheie un răspuns într-o conversație {value}, ',
-    'from the end of each conversation under {value}. ':
-      'după finalul fiecărei conversații din {value}. ',
     'Needs notifications on.': 'Are nevoie de notificări activate.',
     'This version of Viewer shows no notifications.':
       'Această versiune Viewer nu afișează notificări.',
@@ -3352,8 +3348,6 @@ export const romanian: Catalog = {
     'Back to Preview': 'Înapoi la previzualizare',
     'Opening for editing…': 'Se deschide pentru editare…',
     'Done editing': 'Încheie editarea',
-    '{name} changed on disk since it was opened.':
-      '{name} s-a schimbat pe disc de când a fost deschis.',
     'Save Over It': 'Salvează peste el',
     '{name} changed on disk after these unsaved edits were made. Saving them moves the version on disk to the Trash.':
       '{name} s-a schimbat pe disc după aceste editări nesalvate. Dacă le salvezi, versiunea de pe disc ajunge în Coș.',
@@ -10532,10 +10526,6 @@ export const romanian: Catalog = {
     'Show {client} history in Viewer?': 'Afișezi istoricul {client} în Viewer?',
     'All Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.':
       'Toate ferestrele Viewer pot vedea istoricul până îl deconectezi sau închizi aplicația. Poate conține informații private. Nimic nu se trimite unui model.',
-    'Watch {client} conversations for finished turns?':
-      'Urmărești conversațiile {client} ca să afli când se încheie un răspuns?',
-    'It looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
-      'Caută însemnarea făcută de client când se încheie un răspuns, apoi afișează o notificare cu proiectul și titlul conversației. Nimic nu se trimite unui model și nimic nu se pornește sau se reia. Viewer citește doar cât timp notificările sunt activate. Permisiunea rămâne până o dezactivezi în Configurări → Agenți.',
     'Send the reviewed photo and object mask to fal.ai for Meta SAM 3D Objects. This is a paid generation using your fal account. Only these two images are sent. Selection: {prompt}':
       'Fotografia verificată și masca obiectului se trimit la fal.ai, pentru Meta SAM 3D Objects. Generarea se plătește din contul tău fal. Se trimit doar aceste două imagini. Selecția: {prompt}',
     'Clients with Viewer’s agent token can read and search these folders and propose changes for your review:':
@@ -13140,6 +13130,93 @@ export const romanian: Catalog = {
       'Viewer a măsurat {length} între găurile {number} și {number2} pe axa y',
     'Viewer measured {length} between holes {number} and {number2} center to center':
       'Viewer a măsurat {length} între găurile {number} și {number2} din centru în centru',
+    'Codes actions': 'Acțiuni pentru coduri',
+    'Opening the codes…': 'Se deschid codurile…',
+    'Tells you when a turn ends or a question waits in a conversation you run in {client}, from the end of each conversation under {folder}.':
+      'Te anunță când se încheie un răspuns sau te așteaptă o întrebare într-o conversație {client}, după finalul fiecărei conversații din {folder}.',
+    '{count} changed after you ticked them. Check them before you copy.':
+      'Modificate după ce le-ai bifat: {count}. Verifică-le înainte să copiezi.',
+    '{count} you ticked no longer need copying: gone from the left, or now the same.':
+      'Bifate, dar nu mai trebuie copiate: {count}. Nu mai sunt în stânga sau sunt deja la fel.',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The results are from before.':
+      '{name} a fost mutat, redenumit sau șters ori discul lui nu este conectat. Rezultatele sunt de dinainte.',
+    'Viewer no longer follows changes in {name}: its access was turned off or its disk was ejected. The results are from {time}.':
+      'Viewer nu mai urmărește modificările din {name}: accesul a fost dezactivat sau discul a fost ejectat. Rezultatele sunt de la {time}.',
+    'Files here changed after this comparison, so its results can be out of date. Refresh compares again and keeps your ticks.':
+      'Unele fișiere de aici s-au schimbat după comparație, așa că rezultatele pot fi depășite. Reîmprospătează compară din nou și păstrează bifele.',
+    'These results are from {time}, and Viewer doesn’t know what changed since. Refresh compares again and keeps your ticks.':
+      'Rezultatele sunt de la {time}, iar Viewer nu știe ce s-a schimbat de atunci. Reîmprospătează compară din nou și păstrează bifele.',
+    'Changed since you looked': 'Modificat de când te-ai uitat',
+    '{name} changed on disk since it was opened. Reload replaces your unsaved edits with the version on disk. Save Over It moves that version to the Trash.':
+      '{name} s-a schimbat pe disc de când a fost deschis. Reîncarcă înlocuiește editările nesalvate cu versiunea de pe disc. Salvează peste el mută acea versiune în Coș.',
+    'Up to date · checked at {time}': 'La zi · verificat la {time}',
+    'Your unsaved edits are older than {name} · refreshed at {time}':
+      'Editările tale nesalvate sunt mai vechi decât {name} · reîmprospătat la {time}',
+    'Both files changed · refreshed at {time}':
+      'Ambele fișiere s-au schimbat · reîmprospătat la {time}',
+    '{name} changed · refreshed at {time}': '{name} s-a schimbat · reîmprospătat la {time}',
+    'Both files were moved, renamed or deleted, or their disk isn’t connected. The comparison shows the last versions Viewer read.':
+      'Ambele fișiere au fost mutate, redenumite sau șterse ori discul lor nu este conectat. Comparația arată ultimele versiuni citite de Viewer.',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The comparison shows the last version Viewer read.':
+      '{name} a fost mutat, redenumit sau șters ori discul lui nu este conectat. Comparația arată ultima versiune citită de Viewer.',
+    '{name} changed, but Viewer couldn’t read the new version. The comparison shows the older one. {reason}':
+      '{name} s-a schimbat, dar Viewer nu a putut citi versiunea nouă. Comparația o arată pe cea veche. {reason}',
+    '{name} changed after you made these edits. Refresh shows its new version and keeps your unsaved edits.':
+      '{name} s-a schimbat după ce ai făcut aceste editări. Reîmprospătează arată versiunea nouă și îți păstrează editările nesalvate.',
+    '{name} changed. The comparison shows the older version.':
+      '{name} s-a schimbat. Comparația arată versiunea veche.',
+    'Refresh Comparison': 'Reîmprospătează comparația',
+    'Open a comparison to refresh.': 'Deschide o comparație ca să o reîmprospătezi.',
+    'Read Codes…': 'Citește codurile…',
+    'Select images or PDFs, or one folder.': 'Selectează imagini sau PDF-uri ori un singur dosar.',
+    'It holds more than the {foundCodeLimit} codes listed for one picture.':
+      'Conține mai multe coduri decât cele {foundCodeLimit} afișate pentru o imagine.',
+    '{pages} of its {count} pages were read.': 'Pagini citite: {pages} din {count}.',
+    'Viewer reads at most {count} PDF pages at a time. Read the rest separately.':
+      'Viewer citește cel mult {count} de pagini PDF o dată. Citește restul separat.',
+    'The table is full at {count} codes. Read the remaining files separately.':
+      'Tabelul s-a umplut, la {count} de coduri. Citește separat fișierele rămase.',
+    'The files could not be found. They may have moved.':
+      'Fișierele nu au fost găsite. Poate că au fost mutate.',
+    'Not on this Mac. Download it, then read again.':
+      'Nu este pe acest Mac. Descarcă-l, apoi citește din nou.',
+    'No code was found.': 'Nu s-a găsit niciun cod.',
+    'Listing the files…': 'Se listează fișierele…',
+    '{finished} of {total} files read · {codes}':
+      'Fișiere citite: {finished} din {total} · {codes}',
+    'Stopped after {finished} of {total} files · {codes}':
+      'Oprit după {finished} din {total} fișiere · {codes}',
+    '{files} read · {codes}': 'S-a terminat citirea: {files} · {codes}',
+    'Nothing read yet': 'Încă nu s-a citit nimic',
+    'Press Read Codes to read the QR codes and barcodes in these files.':
+      'Apasă Citește codurile ca să citești codurile QR și codurile de bare din aceste fișiere.',
+    'The files could not be read': 'Fișierele nu au putut fi citite',
+    'Codes are listed here as they are found.': 'Codurile apar aici pe măsură ce sunt găsite.',
+    'No codes yet': 'Niciun cod deocamdată',
+    'The reading stopped before it found one.': 'Citirea s-a oprit înainte să găsească vreunul.',
+    'No codes found': 'Niciun cod găsit',
+    'No QR code or barcode was found in these files.':
+      'Niciun cod QR sau cod de bare în aceste fișiere.',
+    'Nothing to read': 'Nimic de citit',
+    'There is no image or PDF here.': 'Aici nu este nicio imagine și niciun PDF.',
+    'Saving the table in {folder}': 'Se salvează tabelul în {folder}',
+    'Read Codes': 'Citește codurile',
+    'Read Again': 'Citește din nou',
+    'Files read': 'Fișiere citite',
+    'Return, or a double-click on the row': 'Enter sau dublu clic pe rând',
+    'Open File': 'Deschide fișierul',
+    'Save as CSV': 'Salvează ca CSV',
+    'New since {time}': 'Noutăți de la {time}',
+    'left out': 'omis',
+    'Kind of code': 'Tipul codului',
+    Content: 'Conținut',
+    Repeated: 'Repetat',
+    '{times} times': 'de {times} ori',
+    'Times found': 'De câte ori apare',
+    'Watch {client} conversations for finished turns and questions?':
+      'Urmărești conversațiile {client} ca să afli când se încheie un răspuns sau ți se pune o întrebare?',
+    'It looks for the client’s own record that a turn ended or that it asks you a question, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
+      'Caută însemnarea făcută de client când se încheie un răspuns sau când îți pune o întrebare, apoi afișează o notificare cu proiectul și titlul conversației. Nimic nu se trimite unui model și nimic nu se pornește sau se reia. Viewer citește doar cât timp notificările sunt activate. Permisiunea rămâne până o dezactivezi în Configurări → Agenți.',
   },
   counted: {
     '{count} action': {
@@ -13759,5 +13836,16 @@ export const romanian: Catalog = {
       other: '{count} de legături simbolice',
     },
     '{count} place': { one: '{count} loc', few: '{count} locuri', other: '{count} de locuri' },
+    'Viewer reads {limit} files at a time. {count} more was not read: read it separately.': {
+      one: 'Viewer citește {limit} de fișiere o dată. A rămas necitit {count}: citește-l separat.',
+      few: 'Viewer citește {limit} de fișiere o dată. Au rămas necitite {count}: citește-le separat.',
+      other:
+        'Viewer citește {limit} de fișiere o dată. Au rămas necitite {count}: citește-le separat.',
+    },
+    '{count} new since {time}': {
+      one: '{count} nouă de la {time}',
+      few: '{count} noi de la {time}',
+      other: '{count} noi de la {time}',
+    },
   },
 };

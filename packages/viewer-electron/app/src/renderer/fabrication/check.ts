@@ -25,7 +25,6 @@ import { errorText } from '@/renderer/ui/error-text';
 import { activeWorkspace, getState, updatePane } from '@/renderer/state/store';
 import { subscribe as subscribeState } from '@/renderer/state/core';
 import { preparedNestings } from '@/renderer/layout/nesting/prepared';
-import { nestWithoutPlane } from '@/renderer/layout/nesting/headless';
 import { playTour, subscribeTour, tourPlayback } from '@/renderer/workspace/tour';
 import { forgetJobContents } from './contents';
 import { drawCheckPages } from './pages';
@@ -982,6 +981,9 @@ async function nestMissing(
   update(current, { handoffError: undefined });
   step(tr('Nesting {listText}…', { listText: listText(missing.map((group) => group.label)) }));
   try {
+    // the nesting code is large, and only an export whose sheets are missing runs it here
+    const { nestWithoutPlane } = await import('@/renderer/layout/nesting/headless');
+    abort.signal.throwIfAborted();
     await nestWithoutPlane(
       parts.map((part) => part.cut),
       { quantities, thicknesses },

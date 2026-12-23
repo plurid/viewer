@@ -9,7 +9,7 @@ if (name && !edits) throw new Error('Choose a known declared command mutation.')
 /** Source transforms keep concurrent work intact while a review removes one guard at a time. */
 export default defineConfig({
   ...base,
-  resolve: { alias: { '@declared-review': process.cwd() } },
+  resolve: { ...base.resolve, alias: { '@declared-review': process.cwd() } },
   server: {
     fs: {
       allow: [

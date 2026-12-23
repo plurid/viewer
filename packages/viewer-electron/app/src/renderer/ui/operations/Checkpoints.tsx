@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import type { CheckpointRecord } from '@/domain/operations/change-plan';
 import { formatBytes } from '@/domain/files/entries';
 import { setOperationsOpen } from '@/renderer/state/store';
+import { fullDate } from '@/renderer/ui/dates';
 import { errorText } from '@/renderer/ui/error-text';
 import { Dialog, Loading } from '@/renderer/ui/primitives';
 import { useWindowEvent } from '@/renderer/app/window-events';
@@ -76,7 +77,7 @@ export function CheckpointControls() {
               <div>
                 <strong>{record.title}</strong>
                 <p className="muted">
-                  {new Date(record.created).toLocaleString()} · {formatBytes(record.bytes)}
+                  {fullDate(record.created)} · {formatBytes(record.bytes)}
                 </p>
                 {record.status !== 'ready' && (
                   <small className="muted">

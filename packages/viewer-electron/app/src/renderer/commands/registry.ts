@@ -105,8 +105,16 @@ export interface SpokenDefinition {
     signal: AbortSignal,
   ): Promise<string | void>;
 }
+/** A setting's words, to find it by. */
+export interface SettingWords {
+  name: string;
+  choice?: string;
+  category?: string;
+}
 export interface CommandSetting {
   name: string;
+  /** Its words in English, where Viewer speaks another language: they find it too. */
+  english?: SettingWords;
   value?: boolean | string;
   workspace?: boolean;
   /** One of a setting's choices: its label, and whether it is the current one. */
@@ -520,8 +528,28 @@ function wordsScore(command: ResolvedCommand, needle: string): number {
     ? 700
     : 0;
 }
+/** What begins with a command's English name scores, where Viewer speaks another language: just
+ * under a word of a name in the person's own. */
+const englishScore = 890;
+/** From this many commands on, an alias they all carry names none of them. */
+const sharedBy = 4;
+/** The aliases, normalized, that four commands or more carry, as `view` for each saved view. */
+export function sharedAliases(commands: readonly ResolvedCommand[]): ReadonlySet<string> {
+  const carriers = new Map<string, number>();
+  for (const command of commands)
+    for (const alias of new Set(command.aliases.map(normalize)))
+      carriers.set(alias, (carriers.get(alias) ?? 0) + 1);
+  return new Set([...carriers].filter(([, count]) => count >= sharedBy).map(([alias]) => alias));
+}
+/** A category's name, whole or begun: a command's group, or an alias its whole family carries. */
+const categoryScore = (category: string, needle: string): number =>
+  category.startsWith(needle) ? 500 : category.includes(needle) ? 400 : 0;
 /** How well a command matches a normalized query: its label, aliases or group. */
-export function commandScore(command: ResolvedCommand, needle: string): number {
+export function commandScore(
+  command: ResolvedCommand,
+  needle: string,
+  shared: ReadonlySet<string> = new Set(),
+): number {
   const name = normalize(command.label);
   // its own name in full comes before another command that also goes by it
   if (name === needle) return 1200;
@@ -530,26 +558,42 @@ export function commandScore(command: ResolvedCommand, needle: string): number {
     0,
     ...command.aliases.map((alias) => {
       const value = normalize(alias);
+      // "size" finds Sort by Size before the fifteen commands of a plane's size and place
+      if (shared.has(value)) return categoryScore(value, needle);
       return value === needle
         ? 1100
         : value.startsWith(needle)
-          ? 950
+          ? // the English name finds it in every language, after names in the person's own
+            alias === command.english
+            ? englishScore
+            : 950
           : scoreLabel(value, needle) * 0.5;
     }),
   );
-  const group = normalize(command.group);
   return Math.max(
     label,
     alias,
     wordsScore(command, needle),
-    group.startsWith(needle) ? 500 : group.includes(needle) ? 400 : 0,
+    categoryScore(normalize(command.group), needle),
   );
+}
+/**
+ * The least score a match needs beside the best one. A word that some command contains makes those
+ * that only scatter its letters, or nearly spell it, noise: "Invert Selection" for "convert". One
+ * that a word of a command begins with makes noise of the aliases that hide it inside a word:
+ * "Lock", by "immutable", for "tab". Several words match across a label, so they keep every match.
+ */
+function leastScore(needle: string, best: number): number {
+  if (/\s/.test(needle)) return 1;
+  return best >= englishScore ? 401 : best >= 400 ? 100 : 1;
 }
 export function rankCommands(
   commands: readonly ResolvedCommand[],
   query: string,
   recent: readonly string[],
   mode: 'menu' | 'palette' = 'menu',
+  /** The best score of what is listed beside these commands, such as a setting's. */
+  bestBeside = 0,
 ): ResolvedCommand[] {
   const needle = normalize(query.trim());
   const recency = (id: string) => {
@@ -569,14 +613,18 @@ export function rankCommands(
       ...(mode === 'palette' ? rest.filter((item) => item.primary).slice(0, 10) : rest),
     ];
   }
-  const scored = commands
-    .map((command, index) => ({ command, score: commandScore(command, needle), index }))
-    .filter((item) => item.score > 0);
-  // A word some command contains outright makes commands that only scatter its letters, or
-  // nearly spell it, noise: "Invert selection" for "convert". Below 100 is such a match.
-  const contained = !/\s/.test(needle) && scored.some((item) => item.score >= 400);
+  const shared = sharedAliases(commands);
+  const scored = commands.map((command, index) => ({
+    command,
+    score: commandScore(command, needle, shared),
+    index,
+  }));
+  const least = leastScore(
+    needle,
+    scored.reduce((best, item) => Math.max(best, item.score), bestBeside),
+  );
   return scored
-    .filter((item) => !contained || item.score >= 100)
+    .filter((item) => item.score >= least)
     .sort(
       (a, b) =>
         b.score - a.score ||

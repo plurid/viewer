@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { WorkState } from './delegation';
+import type { SeenReport } from './seen-sessions';
 
 const local = z
   .string()
@@ -71,6 +72,8 @@ export type AgentSession = Omit<z.infer<typeof agentSessionSchema>, 'status'> & 
   history?: HistorySource;
   partial?: boolean;
   background?: boolean;
+  /** In a list: it changed after the person last saw it, at this time. */
+  newSince?: number;
 };
 export type AgentSessionSummary = Omit<
   AgentSession,
@@ -79,10 +82,13 @@ export type AgentSessionSummary = Omit<
 export type SessionRequest =
   | { kind: 'list'; directory?: string }
   | { kind: 'read'; id: string }
+  /** These sessions were on the person's screen, as of each `updated` time. */
+  | { kind: 'seen'; sessions: SeenReport }
   | { kind: 'connect' | 'disconnect' | 'refresh'; source: HistorySource };
 export type SessionReply =
   | { kind: 'list'; sessions: AgentSessionSummary[]; connections?: HistoryConnection[] }
-  | { kind: 'session'; session: AgentSession };
+  | { kind: 'session'; session: AgentSession }
+  | { kind: 'seen' };
 export const sessionSummary = ({
   entries: _entries,
   reportHash: _hash,

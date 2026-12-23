@@ -350,6 +350,17 @@ Preview shows. A folder has a card in place of a file's preview: size, item coun
 contents, the same for this Mac and a server. Its name is in the title bar only, and its icon and
 facts keep their place while the arrows step from one folder to the next.
 
+**The Said Once Rule.** One view says a fact once. The line under the files leaves out one file's
+size where its row, tile or preview shows it, and adds up several; a measured folder's size and one
+on the Map stay there. A setting's row leaves out its category when its name starts with it. Get
+Info names one item in its title, and shows Save Changes once there is a change to save. A plane's
+icon is the one its file has in a list.
+
+**The Ordinary Word Rule.** A word typed in the palette finds what it names first. An alias that
+four or more commands carry is a category, as a group is, and ranks after any name that has the
+word. While a command or a setting has the word itself, names that only scatter its letters stay
+out. Every action goes by the plain words people use for it: Move to Trash answers to "delete".
+
 The palette keeps search in place above a scrolling list. Make results keyboard accessible, mark the
 active result and explain an empty list. Use concise names, omit tooltips that repeat visible menu
 labels and keep recent-history clearing discoverable.
@@ -401,12 +412,13 @@ where it floats.
 **The Preview Identity Rule.** Keep the footer one fixed-height line. Truncate the filename in the
 middle and retain its extension; it keeps 96 px before details give way. Dimensions give way before
 kind, then size; the complete filename and details remain in its tooltip and accessible name. Where
-a dialog's title names the file, the footer shows only the details. Selecting a file never resizes
-the frame or scrolls its column strip, and a press on another column moves nothing before its click
-lands. The strip always ends in the preview's room, empty while no file is selected; when columns
-go, that room takes their place, so the clicked row stays under the pointer for a second click. List
-columns retain their widths; the resizable preview fills the rest, at least the width its plane
-keeps for it in every folder.
+a plane's header or a dialog's title names the file, the footer shows only the details; that title
+loses its middle too and keeps the extension. Selecting a file never resizes the frame or scrolls
+its column strip, and a press on another column moves nothing before its click lands. The strip
+always ends in the preview's room, empty while no file is selected; when columns go, that room takes
+their place, so the clicked row stays under the pointer for a second click. List columns retain
+their widths; the resizable preview fills the rest, at least the width its plane keeps for it in
+every folder.
 
 **The Drop Answer Rule.** A drag says its answer at the pointer, before the drop: what it does and
 where, or why the folder does not take it. A folder that does not take it is not marked, and the

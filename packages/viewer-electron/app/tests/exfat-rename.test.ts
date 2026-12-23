@@ -24,6 +24,7 @@ import type { FileAccess } from '@/desktop/files/file-access';
 import { publish } from '@/desktop/operations/file-transfer';
 import { renameExclusive } from '@/desktop/operations/rename-exclusive';
 import { Operations } from '@/desktop/operations/operations';
+import type { Publication } from '@/desktop/operations/publication';
 import { Trash } from '@/desktop/operations/trash';
 import { privateStage } from '@/desktop/operations/staging';
 import * as removal from '@/desktop/operations/removal';
@@ -246,7 +247,8 @@ async function fixture(caller: Caller, kind: ItemKind): Promise<Fixture> {
   });
   if (caller === 'undo-trash') return { source, relative, run: () => service.undo(id) };
   const task = (Reflect.get(service, 'tasks') as Map<string, unknown>).get(id);
-  const restore = Reflect.get(service, 'restoreReplaced') as (
+  const publication = Reflect.get(service, 'publication') as Publication;
+  const restore = Reflect.get(publication, 'restoreReplaced') as (
     task: unknown,
     destination: string,
   ) => Promise<boolean>;
@@ -254,7 +256,7 @@ async function fixture(caller: Caller, kind: ItemKind): Promise<Fixture> {
     source,
     relative,
     run: async () => {
-      if (!(await restore.call(service, task, target)))
+      if (!(await restore.call(publication, task, target)))
         throw new Error(
           'Restoration refused. ' +
             service
@@ -523,13 +525,14 @@ describe.skipIf(process.platform !== 'darwin')('publication without exclusive re
       };
       throw Object.assign(new Error('Case rename failed'), { code: 'EIO' });
     };
-    const changeCase = Reflect.get(service, 'changeCase') as (
+    const publication = Reflect.get(service, 'publication') as Publication;
+    const changeCase = Reflect.get(publication, 'changeCase') as (
       source: string,
       target: string,
     ) => Promise<void>;
     let failure: unknown;
     try {
-      await changeCase.call(service, source, target);
+      await changeCase.call(publication, source, target);
     } catch (error) {
       failure = error;
     }

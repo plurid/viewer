@@ -158,7 +158,9 @@ system dialog.
 2. Expand **Local History** and choose **Connect…** beside a source you want to see. Confirm the
    local read. **Refresh** checks that source again. **Disconnect** drops its index from Viewer.
 3. Search for a project, conversation or provider. **Needs attention** shows reported requests for
-   input and failures. **Background runs** has its own list. A saved conversation can be old.
+   input and failures. **Background runs** has its own list. A saved conversation can be old. A dot
+   with **New since** marks what changed after you last saw it;
+   [what counts as seen](../reference/agent-runs.md#what-is-new) is in the reference.
 4. Choose **Open** to read one conversation. **Prepare Handoff…** makes an editable excerpt. Use
    **Copy Brief**, **Open as Chat Draft** or **Delegate…** after checking it for private text.
 5. For a combined review, choose **Catch Up…**. Check the conversations you want and choose **Run
@@ -218,7 +220,8 @@ see [Connect an agent](#connect-an-agent). See
 3. To hear it too, turn on **Say it aloud**. Viewer says who, what happened and the project folder,
    such as "Codex finished in Website".
 4. For conversations you run in a terminal or another app, turn on **Watch Codex conversations** or
-   **Watch Claude Code conversations**. Choose **Watch** in the system dialog.
+   **Watch Claude Code conversations**. Choose **Watch** in the system dialog. Viewer tells you when
+   a turn ends and when the client asks you a question. It cannot see a permission prompt.
 5. Choose **Send Test Notification** to check the banner and the voice. If nothing shows, allow
    Viewer in **System Settings → Notifications**.
 

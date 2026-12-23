@@ -15,8 +15,12 @@ export interface LayoutDocument {
   entry: FileEntry;
   /** A page drawn with its longer side `longest` pixels, as a data URL. */
   picture(page: number, longest: number): Promise<string>;
-  /** A page drawn as `picture` draws it, as JPEG bytes. */
-  drawing(page: number, longest: number): Promise<{ data: Uint8Array<ArrayBuffer> } & Size>;
+  /** A page drawn as `picture` draws it, as bytes: JPEG, or PNG where every edge counts. */
+  drawing(
+    page: number,
+    longest: number,
+    type?: 'image/jpeg' | 'image/png',
+  ): Promise<{ data: Uint8Array<ArrayBuffer> } & Size>;
   /** A page's text runs, each with its box on the page as shown (`PageText`). */
   text(page: number, limit: number): Promise<PageText[]>;
   close(): void;
@@ -87,11 +91,11 @@ export async function openLayoutDocument(
         canvas.width = canvas.height = 0;
         return url;
       },
-      async drawing(number, longest) {
+      async drawing(number, longest, type = 'image/jpeg') {
         const canvas = await drawPage(await open.getPage(number), longest);
         const { width, height } = canvas;
         const blob = await new Promise<Blob | null>((resolve) =>
-          canvas.toBlob(resolve, 'image/jpeg', pagePictureQuality),
+          canvas.toBlob(resolve, type, pagePictureQuality),
         );
         canvas.width = canvas.height = 0;
         if (!blob) throw new Error(tr('Page {number} could not be drawn.', { number }));

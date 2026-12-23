@@ -901,30 +901,30 @@ export const declaredCommandMutationProbes: Record<string, DeclaredCommandMutati
   ],
   clearWire: [
     {
-      file: '/src/desktop/bridge.ts',
-      before: 'Promise.resolve().then(() => this.declaredCommands.clearHistory()),',
+      file: '/src/desktop/windows/workspace-saves.ts',
+      before: 'Promise.resolve().then(() => this.ports.declaredCommands.clearHistory()),',
       after: 'Promise.resolve(),',
     },
   ],
   clearSettled: [
     {
-      file: '/src/desktop/bridge.ts',
+      file: '/src/desktop/windows/workspace-saves.ts',
       before:
-        'const results = await Promise.allSettled([\n        Promise.resolve().then(() => this.declaredCommands.clearHistory()),',
+        'const results = await Promise.allSettled([\n      Promise.resolve().then(() => this.ports.declaredCommands.clearHistory()),',
       after:
-        'const results = (await Promise.all([\n        Promise.resolve().then(() => this.declaredCommands.clearHistory()),',
+        'const results = (await Promise.all([\n      Promise.resolve().then(() => this.ports.declaredCommands.clearHistory()),',
     },
     {
-      file: '/src/desktop/bridge.ts',
-      before: '      ]);\n      for (const result of results)',
+      file: '/src/desktop/windows/workspace-saves.ts',
+      before: '    ]);\n    for (const result of results)',
       after:
-        "      ])).map((value) => ({ status: 'fulfilled', value }));\n      for (const result of results)",
+        "    ])).map((value) => ({ status: 'fulfilled', value }));\n    for (const result of results)",
     },
   ],
   clearFoundAfterFailure: [
     {
-      file: '/src/desktop/bridge.ts',
-      before: 'Promise.resolve().then(() => this.foundWorkspaces?.clearHistory()),',
+      file: '/src/desktop/windows/workspace-saves.ts',
+      before: 'Promise.resolve().then(() => this.ports.foundWorkspaces.clearHistory()),',
       after: 'Promise.resolve(),',
     },
   ],

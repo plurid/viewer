@@ -305,3 +305,35 @@ Trash.
      - Must see: the chart has the file's columns and its sums are right; the saved CSV opens; the
        tool comes back with the choices you made.
      - About: `tool-library`
+142. **Read the codes of many files.**
+     - Setup: a folder with a few photos or scans of your own with QR codes or barcodes, a PDF with
+       a code on its second page or later, and a picture without one.
+     - Steps: open the folder with nothing selected; choose **Read Codes…** in **⌘K**; double-click
+       the PDF's row; press **Save as CSV** twice; open a CSV in Numbers or Excel.
+     - Must see: rows appear while files are read; the picture without a code is counted under the
+       table; the PDF opens at the code's page; the second CSV has a name of its own; the
+       spreadsheet shows every content as text; no web page opened by itself.
+     - About: `read-codes`
+143. **See what is new since you last looked, and hear of a question.**
+     - Setup: notifications and **Watch Claude Code conversations** on in **Settings → Agents**, and
+       a project with a few Claude Code conversations.
+     - Steps: choose **Where Are We?** in **⌘K**, connect Claude Code under **Local History**, look
+       at the list and close it; in a terminal, ask Claude Code to ask you a question with choices
+       before it goes on; wait, answer it and let the turn end; quit Viewer and open it again;
+       choose **Where Are We?** and connect Claude Code; close the list and open it once more.
+     - Must see: one **Claude Code needs you** while the question waits, and one **finished** after
+       the turn; a dot and **New since** on that conversation only, and the count beside its
+       project; no mark the last time.
+     - About: `where-are-we`
+144. **Keep a comparison open while its files change.**
+     - Setup: a folder with two text files of your own that are nearly the same, and a copy of that
+       folder.
+     - Steps: select both files and choose **Compare Files**; scroll down and choose a change; edit
+       and save the left file in another app; type a word on the right, then save the left file in
+       the other app again; choose **Refresh**; rename the left file in Finder and name it back;
+       choose **Compare Locations…** on the folder and its copy, untick a row, change a file in the
+       folder and choose **Refresh**.
+     - Must see: the first change shows by itself and your place stays; the second waits for
+       **Refresh**, which keeps the word you typed; the renamed file is named as missing and the
+       line goes once it is back; the refreshed list keeps your ticks and marks the changed row.
+     - About: `refresh-comparison`, `compare-files`, `compare-locations`

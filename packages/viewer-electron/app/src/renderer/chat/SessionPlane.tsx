@@ -1,5 +1,5 @@
 import { tr, trMessage } from '@/domain/language/text';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChatPane } from '@/domain/contracts';
 import type { AgentSession } from '@/domain/agents/sessions';
 import { errorText } from '@/renderer/ui/error-text';
@@ -7,12 +7,14 @@ import { sourceVersion } from '@/domain/files/inspection';
 import { activeWorkspace } from '@/renderer/state/store';
 import { useWorkspace } from '@/renderer/workspace/context';
 import { CopyButton, Empty, Loading, PathField } from '@/renderer/ui/primitives';
+import { useSeen, useSeenTracker } from './seen-tracker';
 import { sessionState } from './session-state';
 import { WorkDialog } from '@/renderer/agents/WorkDialog';
 import { BriefDialog } from './BriefDialog';
 import './chat.css';
 
 import { handoff } from './session-brief';
+import { fullDate } from '@/renderer/ui/dates';
 
 export default function SessionPlane({ pane }: { pane: ChatPane }) {
   const workspace = useWorkspace();
@@ -20,6 +22,8 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
   const [brief, setBrief] = useState('');
   const [session, setSession] = useState<AgentSession>();
   const [error, setError] = useState('');
+  const status = useRef<HTMLParagraphElement>(null);
+  useSeen(useSeenTracker(), status, session?.id, session?.updated);
   useEffect(() => {
     let live = true;
     let generation = 0;
@@ -100,8 +104,8 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
       <div className="chat-context">
         <PathField path={session.directory} />
       </div>
-      <p className="session-reported-status" role="status">
-        {sessionState(session)} · {new Date(session.updated).toLocaleString()}
+      <p className="session-reported-status" role="status" ref={status}>
+        {sessionState(session)} · {fullDate(session.updated)}
         {session.work
           ? ''
           : session.history

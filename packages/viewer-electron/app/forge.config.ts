@@ -3,7 +3,6 @@ import { directMakers } from './tools/make-targets';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -16,19 +15,16 @@ import { documentTypes } from './tools/document-types';
 import { services } from './tools/services';
 import { addShortcutsExtension, shortcutsExtension } from './tools/shortcuts-extension';
 import { claimForgePhase, requireNewPackage, requireNewVite } from './tools/package-build';
-import { copyPDFRuntime } from './tools/pdf-runtime';
+import { builtLanguages } from './tools/language-files';
+import { copyPackagedModules } from './tools/packaged-modules';
+import { keepSourceMaps } from './tools/source-maps';
 import { officeRuntimeName } from './src/desktop/previews/office-runtime-manifest';
 import { prepareNativeRebuild } from './tools/native-build/rebuild';
 import { speechRuntimeName } from './src/desktop/speech/runtime-manifest';
 import { applicationCopyright } from './src/desktop/release';
 import { macOSMinimum } from './tools/native-build/macos-target';
 import { directBuildNumber } from './tools/build-number';
-import {
-  nodePtyFileUsed,
-  outsideViteOutput,
-  patchedNodePtySource,
-  trimElectronTemplate,
-} from './tools/bundle-trim';
+import { leftOutOfApp, trimElectronTemplate } from './tools/bundle-trim';
 import {
   assertMacPackagingArch,
   assertMakeOutputAvailable,
@@ -67,7 +63,7 @@ const config: ForgeConfig = {
   packagerConfig: {
     appVersion: inputs ? storeVersion(version) : version,
     asar: { unpack: '**/{node-pty,@napi-rs}/**' },
-    ignore: outsideViteOutput,
+    ignore: leftOutOfApp,
     // Packager writes appVersion into the copied manifest before this hook and signs after ASAR.
     beforeAsar: inputs ? [({ buildPath }) => restoreAlphaVersion(buildPath, version)] : [],
     extraResource: [
@@ -207,23 +203,16 @@ const config: ForgeConfig = {
       // English only, without unused purpose strings; the app is signed after this.
       await trimElectronTemplate(buildPath);
     },
-    // Vite packages its bundles only. Preserve external PDF.js ESM and native
-    // modules for Node resolution, Electron's rebuild and ASAR unpacking.
+    // Vite packages its bundles only. PDF.js and the native modules stay packages, for Node's
+    // resolution, Electron's rebuild and ASAR unpacking.
     packageAfterCopy: async (_config, buildPath, electronVersion, platform, arch) => {
       await prepareNativeRebuild({ appRoot, electronVersion, arch });
-      await copyPDFRuntime(buildPath, platform, arch, require);
-      for (const dependency of ['node-pty', 'node-addon-api']) {
-        const source = path.dirname(require.resolve(dependency + '/package.json'));
-        await fs.cp(source, path.join(buildPath, 'node_modules', dependency), {
-          recursive: true,
-          // Other platforms' prebuilds and the Windows ConPTY files stay out of the bundle.
-          filter: (file) =>
-            dependency !== 'node-pty' ||
-            nodePtyFileUsed(path.relative(source, file), platform, arch),
-        });
-      }
-      const source = path.join(buildPath, 'node_modules/node-pty/src/unix/pty.cc');
-      await fs.writeFile(source, await patchedNodePtySource(source));
+      await copyPackagedModules(buildPath, platform, arch, require);
+      // The builds of the desktop and of the windows are apart, and share the language files.
+      await builtLanguages(path.join(buildPath, '.vite'));
+    },
+    postPackage: async (_config, { outputPaths }) => {
+      for (const folder of outputPaths) await keepSourceMaps(path.join(appRoot, '.vite'), folder);
     },
   },
   makers: channel === 'direct' ? directMakers() : [],

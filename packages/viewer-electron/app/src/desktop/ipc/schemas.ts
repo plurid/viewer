@@ -1,5 +1,7 @@
 import { codeFormats, codeScaleLimits, codeWidthLimits } from '@/domain/barcodes/drawing';
 import { downloadLimit } from '@/domain/files/downloads';
+import { codeTableTextLimit } from '@/domain/barcodes/batch';
+import { detectorInputLimit } from '@/desktop/barcodes/detector';
 import { newCodeTextLimit } from '@/domain/barcodes/found';
 import { qrCorrections } from '@/domain/barcodes/qr';
 import { customActionSchema } from '@/desktop/actions/automation-schema';
@@ -32,6 +34,7 @@ import { observationSchema } from '@/domain/agents/observation';
 import { workRequestSchema } from '@/domain/agents/delegation';
 import { historySourceSchema } from '@/domain/agents/sessions';
 import { noticeRequestSchema } from '@/domain/agents/notices';
+import { seenReportSchema } from '@/domain/agents/seen-sessions';
 import { zoteroRequestSchema } from '@/domain/previews/bibliography/zotero';
 import { identifier } from '@/domain/previews/bibliography/identifiers';
 import { backupRequestSchema } from '@/domain/persistence/backup';
@@ -475,6 +478,7 @@ export const schemas = {
         .strict(),
       z.object({ kind: z.literal('list'), directory: localPath.optional() }).strict(),
       z.object({ kind: z.literal('read'), id: z.uuid() }).strict(),
+      z.strictObject({ kind: z.literal('seen'), sessions: seenReportSchema }),
     ]),
   ]),
   gitAction: z.tuple([gitActionRequestSchema]),
@@ -562,6 +566,10 @@ export const schemas = {
         })
         .strict(),
       z.object({ kind: z.literal('cancel'), id: z.uuid() }).strict(),
+      z
+        .object({ kind: z.literal('watch'), id: z.uuid(), left: localPath, right: localPath })
+        .strict(),
+      z.object({ kind: z.literal('release'), id: z.uuid() }).strict(),
     ]),
   ]),
   duplicates: z.tuple([
@@ -1062,6 +1070,20 @@ export const schemas = {
   clipboardRead: z.tuple([]),
   clipboardPaste: z.tuple([localPath]),
   imageCodes: z.tuple([id, id]),
+  pictureCodes: z.tuple([
+    z
+      .instanceof(Uint8Array)
+      .refine((bytes) => bytes.byteLength > 0 && bytes.byteLength <= detectorInputLimit),
+  ]),
+  saveCodeTable: z.tuple([
+    z
+      .object({
+        destination: localPath,
+        name: z.string().min(5).max(255).endsWith('.csv'),
+        csv: z.string().min(1).max(codeTableTextLimit),
+      })
+      .strict(),
+  ]),
   createCode: z.tuple([
     z
       .object({
@@ -1364,6 +1386,8 @@ export const methodWindows = {
   clipboardPaste: 'viewer',
   imageCodes: 'viewer',
   createCode: 'viewer',
+  pictureCodes: 'viewer',
+  saveCodeTable: 'viewer',
   fileDropPaths: 'viewer',
   fileDragStart: 'viewer',
   volumesList: 'viewer',

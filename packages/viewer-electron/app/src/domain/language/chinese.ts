@@ -1793,9 +1793,6 @@ export const chinese: Catalog = {
     'Related file path': '相关文件路径',
     'Save Note': '存储备注',
     'Watch {value} conversations': '监视 {value} 对话',
-    'Tells you when a turn ends in a conversation you run in {value}, ':
-      '当你在 {value} 中运行的对话完成一轮时通知你， ',
-    'from the end of each conversation under {value}. ': '依据是 {value} 下每个对话的结尾。 ',
     'Needs notifications on.': '需要打开通知。',
     'This version of Viewer shows no notifications.': '此版本的 Viewer 不显示通知。',
     'This version of Viewer shows notifications without the spoken line.':
@@ -3193,7 +3190,6 @@ export const chinese: Catalog = {
     'Back to Preview': '返回预览',
     'Opening for editing…': '正在打开以供编辑…',
     'Done editing': '完成编辑',
-    '{name} changed on disk since it was opened.': '“{name}”打开后，磁盘上的版本已更改。',
     'Save Over It': '存储并覆盖',
     '{name} changed on disk after these unsaved edits were made. Saving them moves the version on disk to the Trash.':
       '在进行这些未存储的编辑之后，磁盘上的“{name}”已更改。存储编辑会将磁盘上的版本移到废纸篓。',
@@ -9803,10 +9799,6 @@ export const chinese: Catalog = {
     'Show {client} history in Viewer?': '要在 Viewer 中显示 {client} 历史记录吗？',
     'All Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.':
       '在你断开连接或退出之前，所有 Viewer 窗口都可以查看此历史记录。其中可能包含私人信息。不会向模型发送任何内容。',
-    'Watch {client} conversations for finished turns?':
-      '要监视 {client} 对话以得知回合何时完成吗？',
-    'It looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
-      'Viewer 会查找客户端自己对回合结束的记录，然后显示包含项目和对话标题的通知。不会向模型发送任何内容，也不会开始或继续任何对话。仅在通知打开时，Viewer 才会读取。在你于“设置”→“智能体”中关闭之前，此权限会一直有效。',
     'Send the reviewed photo and object mask to fal.ai for Meta SAM 3D Objects. This is a paid generation using your fal account. Only these two images are sent. Selection: {prompt}':
       '将检查过的照片和物体蒙版发送到 fal.ai，以使用 Meta SAM 3D Objects。这是使用你的 fal 账户进行的付费生成。仅发送这两张图像。所选内容：{prompt}',
     'Clients with Viewer’s agent token can read and search these folders and propose changes for your review:':
@@ -12021,6 +12013,89 @@ export const chinese: Catalog = {
       'Viewer 测得孔 {number} 与孔 {number2} 之间沿 y 方向的距离为 {length}',
     'Viewer measured {length} between holes {number} and {number2} center to center':
       'Viewer 测得孔 {number} 与孔 {number2} 的中心距为 {length}',
+    'Codes actions': '码操作',
+    'Opening the codes…': '正在打开码…',
+    'Tells you when a turn ends or a question waits in a conversation you run in {client}, from the end of each conversation under {folder}.':
+      '当你在 {client} 中运行的对话完成一轮或有问题等你回答时通知你，依据是 {folder} 下每个对话的结尾。',
+    '{count} changed after you ticked them. Check them before you copy.':
+      '勾选后又有更改：{count}。请在拷贝前检查。',
+    '{count} you ticked no longer need copying: gone from the left, or now the same.':
+      '已勾选但不再需要拷贝：{count}。左侧已不存在，或现在内容相同。',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The results are from before.':
+      '“{name}”已被移动、重新命名或删除，或者其磁盘未连接。这是之前的结果。',
+    'Viewer no longer follows changes in {name}: its access was turned off or its disk was ejected. The results are from {time}.':
+      'Viewer 不再跟踪“{name}”中的更改：其访问权限已关闭，或磁盘已推出。结果时间：{time}。',
+    'Files here changed after this comparison, so its results can be out of date. Refresh compares again and keeps your ticks.':
+      '此次比较之后，这里有文件发生更改，结果可能已过时。“刷新”会重新比较并保留你的勾选。',
+    'These results are from {time}, and Viewer doesn’t know what changed since. Refresh compares again and keeps your ticks.':
+      '这些结果的时间为 {time}，Viewer 不知道此后有何更改。“刷新”会重新比较并保留你的勾选。',
+    'Changed since you looked': '自你上次查看后已更改',
+    '{name} changed on disk since it was opened. Reload replaces your unsaved edits with the version on disk. Save Over It moves that version to the Trash.':
+      '“{name}”打开后，磁盘上的版本已更改。“重新载入”会用磁盘上的版本替换你未存储的编辑。“存储并覆盖”会将该版本移到废纸篓。',
+    'Up to date · checked at {time}': '已是最新 · 检查时间 {time}',
+    'Your unsaved edits are older than {name} · refreshed at {time}':
+      '你未存储的编辑早于“{name}” · 刷新时间 {time}',
+    'Both files changed · refreshed at {time}': '两个文件均已更改 · 刷新时间 {time}',
+    '{name} changed · refreshed at {time}': '“{name}”已更改 · 刷新时间 {time}',
+    'Both files were moved, renamed or deleted, or their disk isn’t connected. The comparison shows the last versions Viewer read.':
+      '两个文件已被移动、重新命名或删除，或者其磁盘未连接。比较显示的是 Viewer 上次读取的版本。',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The comparison shows the last version Viewer read.':
+      '“{name}”已被移动、重新命名或删除，或者其磁盘未连接。比较显示的是 Viewer 上次读取的版本。',
+    '{name} changed, but Viewer couldn’t read the new version. The comparison shows the older one. {reason}':
+      '“{name}”已更改，但 Viewer 无法读取新版本。比较显示的是旧版本。{reason}',
+    '{name} changed after you made these edits. Refresh shows its new version and keeps your unsaved edits.':
+      '在你进行这些编辑之后，“{name}”已更改。“刷新”会显示其新版本并保留你未存储的编辑。',
+    '{name} changed. The comparison shows the older version.':
+      '“{name}”已更改。比较显示的是旧版本。',
+    'Refresh Comparison': '刷新比较',
+    'Open a comparison to refresh.': '打开一个比较以进行刷新。',
+    'Read Codes…': '读取码…',
+    'Select images or PDFs, or one folder.': '选择图片或 PDF，或者一个文件夹。',
+    'It holds more than the {foundCodeLimit} codes listed for one picture.':
+      '其中的码超过了每张图片最多列出的 {foundCodeLimit} 个。',
+    '{pages} of its {count} pages were read.': '已读取 {count} 页中的 {pages} 页。',
+    'Viewer reads at most {count} PDF pages at a time. Read the rest separately.':
+      'Viewer 一次最多读取 {count} 页 PDF。请单独读取其余页面。',
+    'The table is full at {count} codes. Read the remaining files separately.':
+      '表格已满（{count} 个码）。请单独读取剩余文件。',
+    'The files could not be found. They may have moved.': '找不到这些文件。它们可能已被移动。',
+    'Not on this Mac. Download it, then read again.': '不在这台 Mac 上。请先下载，然后重新读取。',
+    'No code was found.': '未找到码。',
+    'Listing the files…': '正在列出文件…',
+    '{finished} of {total} files read · {codes}':
+      '已读取 {finished} 个文件，共 {total} 个 · {codes}',
+    'Stopped after {finished} of {total} files · {codes}':
+      '读取 {finished} 个文件后停止，共 {total} 个 · {codes}',
+    '{files} read · {codes}': '已读取{files} · {codes}',
+    'Nothing read yet': '尚未读取任何内容',
+    'Press Read Codes to read the QR codes and barcodes in these files.':
+      '点按“读取码”以读取这些文件中的二维码和条形码。',
+    'The files could not be read': '无法读取这些文件',
+    'Codes are listed here as they are found.': '找到的码会陆续列在这里。',
+    'No codes yet': '还没有码',
+    'The reading stopped before it found one.': '读取在找到码之前已停止。',
+    'No codes found': '未找到码',
+    'No QR code or barcode was found in these files.': '在这些文件中未找到二维码或条形码。',
+    'Nothing to read': '没有可读取的内容',
+    'There is no image or PDF here.': '这里没有图片或 PDF。',
+    'Saving the table in {folder}': '正在将表格存储到“{folder}”',
+    'Read Codes': '读取码',
+    'Read Again': '重新读取',
+    'Files read': '已读取的文件',
+    'Return, or a double-click on the row': '按 Return 键或连按该行',
+    'Open File': '打开文件',
+    'Save as CSV': '存储为 CSV',
+    'New since {time}': '{time} 以来的新内容',
+    'left out': '已略去',
+    'Kind of code': '码的种类',
+    Content: '内容',
+    Repeated: '重复',
+    '{times} times': '{times} 次',
+    'Times found': '出现次数',
+    'Watch {client} conversations for finished turns and questions?':
+      '要监视 {client} 对话以得知回合何时完成以及何时有提问吗？',
+    'It looks for the client’s own record that a turn ended or that it asks you a question, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
+      'Viewer 会查找客户端自己对回合结束或向你提问的记录，然后显示包含项目和对话标题的通知。不会向模型发送任何内容，也不会开始或继续任何对话。仅在通知打开时，Viewer 才会读取。在你于“设置”→“智能体”中关闭之前，此权限会一直有效。',
   },
   counted: {
     '{count} action': { other: '{count} 个操作' },
@@ -12187,5 +12262,9 @@ export const chinese: Catalog = {
     '{count} word': { other: '{count} 个字词' },
     '{count} symbolic link': { other: '{count} 个符号链接' },
     '{count} place': { other: '{count} 处' },
+    'Viewer reads {limit} files at a time. {count} more was not read: read it separately.': {
+      other: 'Viewer 一次读取 {limit} 个文件。还有 {count} 个未读取：请单独读取。',
+    },
+    '{count} new since {time}': { other: '{time} 以来有 {count} 个新对话' },
   },
 };

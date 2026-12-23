@@ -21,6 +21,7 @@ import { requestAction } from '@/renderer/actions/commands';
 import type { IconName } from '@/renderer/ui/Icon';
 import { captureTarget, toolFiles } from './target';
 import { localServerCommands } from '@/renderer/local-servers/commands';
+import { codeCommands } from '@/renderer/codes/commands';
 import { layoutCommands } from '@/renderer/layout/commands';
 import { checkCommands, checkResultCommands } from '@/renderer/fabrication/commands';
 import { editableMedia } from '@/domain/operations/transforms';
@@ -347,6 +348,7 @@ export function programCommands(
         ),
     },
     ...layoutCommands(workspace),
+    ...codeCommands(workspace),
     ...checkCommands(workspace),
     ...checkResultCommands(workspace),
     {

@@ -5,9 +5,14 @@
  */
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 
-/** Startup in order: Electron ready, first window, its page loaded, then the first bootstrap. */
+/**
+ * Startup in order: Electron ready, services made, settings and language read, first window, then
+ * the first bootstrap while its page loads.
+ */
 export type StartupMark =
   | 'main:ready'
+  | 'main:services'
+  | 'main:settings'
   | 'main:window'
   | 'main:loaded'
   | 'bootstrap:start'
@@ -131,3 +136,20 @@ export class PerformanceMeter {
 }
 
 export const performanceMeter = new PerformanceMeter();
+
+/** The reports in a run's output, in order; a line cut off by the end of the output is left out. */
+export function performanceReportsIn(output: string): PerformanceReport[] {
+  const reports: PerformanceReport[] = [];
+  for (const line of output.split('\n')) {
+    const at = line.indexOf(performanceReportPrefix);
+    if (at < 0) continue;
+    try {
+      reports.push(
+        JSON.parse(line.slice(at + performanceReportPrefix.length)) as PerformanceReport,
+      );
+    } catch {
+      // the last line can still be arriving
+    }
+  }
+  return reports;
+}

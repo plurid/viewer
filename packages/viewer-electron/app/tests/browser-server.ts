@@ -638,10 +638,8 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
     }
     case 'compare': {
       const request = args[0] as ComparisonRequest;
-      if (request.kind === 'cancel') {
-        comparisons.cancel(request.id);
-        return null;
-      }
+      if (request.kind === 'cancel') comparisons.cancel(request.id);
+      if (request.kind !== 'run') return null;
       return comparisons.run(
         request.id,
         scoped(request.left),

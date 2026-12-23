@@ -15,6 +15,7 @@ import {
 } from '@/domain/agents/sessions';
 import type { AgentCoordinator } from './coordinator';
 import type { ProjectHistory } from './history';
+import { SeenSessionStore } from './seen-sessions';
 import { DocumentStore } from '@/desktop/persistence/document-store';
 
 const schema = z
@@ -27,6 +28,7 @@ const schema = z
 /** Only the client's explicit reports belong in the persisted store. */
 export class AgentSessions {
   private store: DocumentStore<AgentSession[]>;
+  private seen: SeenSessionStore;
   private writing: Promise<unknown> = Promise.resolve();
   constructor(
     directory: string,
@@ -42,6 +44,7 @@ export class AgentSessions {
     this.store = new DocumentStore(path.join(directory, 'agent-sessions-v1.json'), (value) =>
       schema.parse(value),
     );
+    this.seen = new SeenSessionStore(directory);
   }
   report(
     clientID: string,
@@ -140,6 +143,10 @@ export class AgentSessions {
     return work;
   }
   async request(request: SessionRequest, owner?: number): Promise<SessionReply> {
+    if (request.kind === 'seen') {
+      await this.seen.report(request.sessions);
+      return { kind: 'seen' };
+    }
     if (request.kind !== 'list' && request.kind !== 'read') {
       if (!this.history || owner === undefined)
         throw new Error('Local project history is unavailable in this window.');
@@ -151,16 +158,17 @@ export class AgentSessions {
     const values = (await this.store.load()) ?? [];
     if (request.kind === 'list') {
       const directory = request.directory ? await realpath(request.directory) : undefined;
+      const sessions = [
+        ...values.map(sessionSummary),
+        ...(this.history?.list() ?? []),
+        ...(owner && this.work ? await this.work.sessions(owner) : []),
+      ]
+        .filter((value) => !directory || value.directory === directory)
+        .sort((left, right) => right.updated - left.updated);
       return {
         kind: 'list',
         ...(this.history ? { connections: this.history.connections() } : {}),
-        sessions: [
-          ...values.map(sessionSummary),
-          ...(this.history?.list() ?? []),
-          ...(owner && this.work ? await this.work.sessions(owner) : []),
-        ]
-          .filter((value) => !directory || value.directory === directory)
-          .sort((left, right) => right.updated - left.updated),
+        sessions: await this.seen.mark(sessions),
       };
     }
     const session = values.find((value) => value.id === request.id);
@@ -174,9 +182,6 @@ export class AgentSessions {
     return { kind: 'session', session };
   }
   flush() {
-    return this.writing.then(
-      () => {},
-      () => {},
-    );
+    return Promise.allSettled([this.writing, this.seen.flush()]).then(() => {});
   }
 }

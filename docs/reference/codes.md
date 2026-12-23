@@ -1,8 +1,8 @@
 # QR codes and barcodes
 
-Viewer reads the QR codes and barcodes in a picture and makes QR code files, on the Mac, without
-sending anything to a website. Both are for a person: no agent reads or makes a code. What is
-planned beyond this page is in [research](../research/qr-codes.md).
+Viewer reads the QR codes and barcodes in pictures and PDFs and makes QR code files, on the Mac,
+without sending anything to a website. Both are for a person: no agent reads or makes a code. What
+is planned beyond this page is in [research](../research/qr-codes.md).
 
 ## Read the codes in a picture
 
@@ -55,6 +55,44 @@ Each entry has the kind of content, the kind of code, one line that names it, an
   that does not add up, a Wi-Fi network with no password or with WEP, and that a payment slip's
   fields are read from the code and confirmed by no bank.
 - Text longer than 8,192 characters is shown as text and not read for fields.
+
+## Read the codes of many files
+
+**Read Codes…** (`read-codes`) is in **⌘K** and under **More file actions** on a right-click, on
+macOS. It reads the images and PDFs selected, or one folder: the one selected, or the one shown when
+nothing is. A folder's own files are read, not those of the folders inside it. The codes come in a
+Codes plane, one row a code, while the files are read. **Stop** ends the reading and keeps the rows.
+
+| Column           | Holds                                                                 |
+| ---------------- | --------------------------------------------------------------------- |
+| **File**         | The file's name                                                       |
+| **Page**         | The page, for a PDF                                                   |
+| **Kind of code** | QR code, EAN-13, Code 128 and so on                                   |
+| **Content**      | The text it holds; a password or shared secret is said to be left out |
+| **Repeated**     | How many rows hold the same content, when more than one does          |
+
+- **Open File**, **Return** or a double-click opens the row's file at its page, with the code
+  outlined. A file changed since it was read has to be read again first.
+- **⌘C** or **Copy** copies the selected cell; **Shift** with a click or an arrow key selects more.
+- **Save as CSV** writes `Codes.csv` in the folder read, or in the first file's folder, as a job in
+  **File Operations** with Undo. A taken name gets a free one; nothing is replaced. The file adds
+  the folder and how many times each content was found.
+- In the CSV and in several copied cells, one that a spreadsheet would run as a formula, such as
+  `=1+1` or `+40…`, starts with an apostrophe. One cell copied alone is exact.
+- **Open in Browser** and **Open in Mail App** follow the same rule as in one picture, above.
+- Files without a code, those that could not be read, those read in part and those not downloaded
+  are counted under the table and listed by name with the reason. Viewer downloads none of them.
+
+| Limit                | Value                                                                    |
+| -------------------- | ------------------------------------------------------------------------ |
+| Files at a time      | 500; a note says how many more there are                                 |
+| Pages                | 200 of one PDF, 2,000 of all together                                    |
+| Codes                | 5,000, or 4 million characters; 64 in one picture or page                |
+| Read at once         | Two files                                                                |
+| Size of a drawn page | 3,072 pixels on its longer side, about 260 to the inch for A4 and Letter |
+
+What was read stays in the window: it is not saved with the workspace. A Codes plane that comes back
+with its workspace reads nothing until **Read Codes** is pressed.
 
 ## Make a QR code
 

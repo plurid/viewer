@@ -35,7 +35,7 @@ const probes: Record<string, MutationProbe> = {
   },
   approvalParent: {
     file: '/src/desktop/bridge.ts',
-    before: 'definitionWindow.length ? definitionWindow[0] : this.window',
+    before: 'definitionWindow.length ? definitionWindow[0] : this.records.front',
     after: 'definitionWindow[0]',
   },
   closedApprovalParent: {

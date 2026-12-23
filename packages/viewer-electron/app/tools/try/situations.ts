@@ -50,7 +50,7 @@ export const situations: readonly Situation[] = [
   {
     id: 'everyday-work',
     title: 'Read, edit, change and arrange',
-    checks: [114, 115, 116, 117, 118, 119, 120, 141],
+    checks: [114, 115, 116, 117, 118, 119, 120, 141, 142],
     open: 'files',
   },
   {

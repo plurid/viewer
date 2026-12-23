@@ -682,15 +682,14 @@
 .key-capture button {
   min-width: 120px;
   height: 28px;
-  font:
-    600 var(--text-body)/1 ui-monospace,
-    Menlo,
-    monospace;
+  font-weight: 500;
+  /* the interface's own face, as menus write their keys */
+  letter-spacing: 0.06em;
 }
 .key-capture small {
   position: absolute;
   top: calc(100% + 2px);
-  right: 0;
+  inset-inline-end: 0;
   z-index: 1;
   padding: 1px var(--gap-small);
   border-radius: var(--radius-control);

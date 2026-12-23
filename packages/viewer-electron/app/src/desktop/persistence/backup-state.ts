@@ -316,6 +316,8 @@ export function restoreBackupState(
           quantities: mapKeys(base.quantities),
           thicknesses: mapKeys(base.thicknesses),
         };
+      case 'codes':
+        return { ...base, ...(base.sources ? { sources: base.sources.map(map) } : {}) };
       case 'canvas':
         return { ...base, canvasID: id(base.canvasID) };
       case 'chat':
@@ -551,7 +553,8 @@ export function backupRoots(
   const folders = new Set(extra);
   for (const space of state.workspaces) {
     for (const pane of space.panes) {
-      if (pane.type === 'layout') pane.sources.forEach((file) => folders.add(path.dirname(file)));
+      if (pane.type === 'layout' || pane.type === 'codes')
+        pane.sources?.forEach((file) => folders.add(path.dirname(file)));
       folders.add(
         [
           'folder',
@@ -571,6 +574,7 @@ export function backupRoots(
           'overview',
           'help',
           'transcript',
+          'codes',
           'layout',
           'tools',
         ].includes(pane.type)

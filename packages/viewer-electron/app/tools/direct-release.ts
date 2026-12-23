@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { temporaryRoot } from './temporary';
 import { cloneTree } from './clone';
+import { sourceMapsFolder } from './source-maps';
 import { directBuildNumber } from './build-number';
 import { macOSMinimum } from './native-build/macos-target';
 import { sourceHash } from './qualification/source';
@@ -273,6 +274,11 @@ async function main() {
   );
   const stapled = await stapleApplicationRetained(app);
   await exec('/usr/sbin/spctl', ['--assess', '--type', 'execute', '--verbose=4', stapled]);
+  // The maps stay beside the release's evidence, to read a crash report from this build.
+  await cloneTree(
+    path.join(path.dirname(app), sourceMapsFolder),
+    path.join(directory, sourceMapsFolder),
+  );
   const stage = await mkdtemp(path.join(directory, 'stage-')),
     dmg = path.join(directory, name + '.dmg');
   try {

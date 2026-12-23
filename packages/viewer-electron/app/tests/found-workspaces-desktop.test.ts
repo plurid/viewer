@@ -1,6 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFile, writeFile } from 'node:fs/promises';
-import type { FoundWorkspaces } from '@/desktop/workspaces/found-workspaces';
+import { WorkspaceSaves } from '@/desktop/windows/workspace-saves';
+import { createFoundWorkspaces } from '@/desktop/workspaces/desktop-workspaces';
+import type { FolderFacts } from '@/desktop/workspaces/folder-facts';
+import type { SettingsSnapshot } from '@/domain/services';
+import { WindowRecords } from '@/desktop/windows/window-records';
+import type { FileAccess } from '@/desktop/files/file-access';
 import { Desktop } from '@/desktop/bridge';
 import { DefinedWorkspaces } from '@/desktop/workspaces/defined-workspaces';
 import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
@@ -40,15 +45,6 @@ it('the desktop Clear port preserves remembered entries older than ninety days',
   vi.mocked(Date.now).mockReturnValue(now);
   const sessions = new WorkspaceSessions();
   sessions.seed({ ...state, workspaces: [sampleWorkspace()], activeWorkspace: 'open' });
-  const desktop = Object.create(Desktop.prototype) as Desktop;
-  Object.assign(desktop, {
-    home,
-    folderFacts: { pass: () => ({ relaunches: 0, exhausted: false }), probe: vi.fn() },
-    workspaceSessions: sessions,
-    definedWorkspaces: memory,
-    settings: { snapshot: () => ({ settings: defaultSettings(home) }) },
-    fileAccess: { historyScope: () => ({}), historyScopeRoot: () => undefined },
-  });
   await writeFile(
     directory + '/found-workspaces-v1.json',
     JSON.stringify({
@@ -58,8 +54,25 @@ it('the desktop Clear port preserves remembered entries older than ninety days',
       probes: [],
     }),
   );
-  const create = Reflect.get(desktop, 'createFoundWorkspaces') as (path: string) => FoundWorkspaces;
-  const found = create.call(desktop, directory);
+  const found = createFoundWorkspaces({
+    directory,
+    home,
+    facts: {
+      pass: () => ({ relaunches: 0, exhausted: false }),
+      probe: vi.fn(),
+    } as unknown as FolderFacts,
+    sessions,
+    settings: { snapshot: () => ({ settings: defaultSettings(home) }) as SettingsSnapshot },
+    definitions: () => undefined,
+    memory,
+    fileAccess: {
+      historyScope: () => ({}) as ReturnType<FileAccess['historyScope']>,
+      historyScopeRoot: () => undefined,
+    },
+    write: async () => {},
+    rekeyed: vi.fn(),
+    initialFolder: () => home,
+  });
   services.push(found);
   await found.clearHistory();
   const stored = JSON.parse(await readFile(found.store.file, 'utf8'));
@@ -72,19 +85,27 @@ it('carries dismissed workspace offers through Viewer moves and clears found one
     remapOffers: vi.fn(async () => {}),
     clearFoundOffers: vi.fn(async () => {}),
   };
+  const folders = { remap: vi.fn() };
   Object.assign(desktop, {
     workspaceSessions: { remapFolderHistory: vi.fn(), folderHistoryRevision: 1 },
-    foundWorkspaces: { remap: vi.fn(async () => {}), clearHistory: vi.fn(async () => {}) },
-    declaredCommands: { clearHistory: vi.fn(async () => {}) },
+    foundWorkspaces: { remap: vi.fn(async () => {}) },
     definitions,
-    folderChecks: { remap: vi.fn() },
-    windows: new Map(),
+    folders,
+    records: new WindowRecords({ sessions: new WorkspaceSessions() }),
     options: {},
   });
   const changes = [{ source: '/Users/sample/code/acme', destination: '/Users/sample/code/site' }];
   desktop.emit({ type: 'file-changes', changes } as never);
   expect(definitions.remapOffers).toHaveBeenCalledWith(changes);
-  const clear = Reflect.get(desktop, 'clearHistoryRecords') as () => Promise<void>;
-  await clear.call(desktop);
+  expect(folders.remap).toHaveBeenCalledWith(changes);
+  const declaredCommands = { clearHistory: vi.fn(async () => {}) };
+  const foundWorkspaces = { clearHistory: vi.fn(async () => {}), historyChanged: vi.fn() };
+  await new WorkspaceSaves({
+    declaredCommands,
+    foundWorkspaces,
+    definitions,
+  } as unknown as ConstructorParameters<typeof WorkspaceSaves>[0]).clearHistoryRecords();
+  expect(declaredCommands.clearHistory).toHaveBeenCalledOnce();
+  expect(foundWorkspaces.clearHistory).toHaveBeenCalledOnce();
   expect(definitions.clearFoundOffers).toHaveBeenCalledOnce();
 });

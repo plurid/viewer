@@ -187,25 +187,28 @@ cannot change which app the receipt identifies.
 
 Archive the source maps for every published version and build, for both editions and each
 architecture. This is a release-owner step; release tooling does not make a separate map archive.
-The main and renderer Vite configurations already generate maps. Keep the generated JavaScript and
-its matching `.map` files from that exact release run, preserving their relative directories under
-`.vite/build/` and `.vite/renderer/main_window/`. Do this before another build replaces `.vite`.
+Packaging leaves the maps out of the app and puts them in `source-maps/` beside it, in
+`packages/viewer-electron/app/out/Viewer-<platform>-<architecture>/`. Keep that whole folder:
+`build/` belongs to `.vite/build/` in the app and `renderer/main_window/` to
+`.vite/renderer/main_window/`. Do this before the next build, which moves the folder to the Trash
+with its app. The matching JavaScript is in the app's `app.asar`.
 
 Keep this archive outside the mutable build output, alongside the exact source commit, version,
-build, edition, architecture and SHA-256 checksums of the JavaScript and maps. For a direct release,
-keep `notarization.json` and its source hash with it; compare the JavaScript with the retained app
-identified by that receipt. For the Store, keep the matching submitted app, its version/build and
-source commit with the maps. Preserve embedded `sourcesContent`, or retain that exact source tree
-when a map has none. These retention steps do not alter the app or the files it ships.
+build, edition, architecture and SHA-256 checksums of the app's `app.asar` and the maps. For a
+direct release, keep `notarization.json` and its source hash with it; compare `app.asar` with the
+one in the retained app identified by that receipt. For the Store, keep the matching submitted app,
+its version/build and source commit with the maps. Preserve embedded `sourcesContent`, or retain
+that exact source tree when a map has none. These retention steps do not alter the app or the files
+it ships.
 
 To investigate a location from **Copy Report…**:
 
 1. Select the archive matching the report's version, build and edition. Verify its recorded
    checksums. A rebuild from the same source is not evidence of matching generated code.
-2. Find the map beside the reported generated file. A renderer location such as
-   `assets/index-B3.js:12:76` uses `.vite/renderer/main_window/assets/index-B3.js.map`. A
+2. Find the map of the reported generated file. A renderer location such as
+   `assets/index-B3.js:12:76` uses `source-maps/renderer/main_window/assets/index-B3.js.map`. A
    main-process location under `Contents/Resources/app.asar/.vite/build/main.cjs` uses
-   `.vite/build/main.cjs.map`.
+   `source-maps/build/main.cjs.map`.
 3. Resolve its line and column with Node's built-in source-map reader, using the archived map:
 
    ```sh

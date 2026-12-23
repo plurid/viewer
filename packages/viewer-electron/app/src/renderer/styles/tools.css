@@ -173,10 +173,6 @@
 .file-row {
   position: relative;
 }
-.folder-disclosure {
-  position: absolute;
-  top: 8px;
-}
 .file-group-label {
   height: 26px;
   line-height: 26px;

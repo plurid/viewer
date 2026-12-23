@@ -148,6 +148,7 @@ export function useFileDrop(
               scrollTop: scroll.scrollTop,
               scrollWidth: scroll.scrollWidth,
               scrollHeight: scroll.scrollHeight,
+              rightToLeft: getComputedStyle(scroll).direction === 'rtl',
               scroll: (x: number, y: number) => {
                 scroll.scrollLeft += x;
                 scroll.scrollTop += y;

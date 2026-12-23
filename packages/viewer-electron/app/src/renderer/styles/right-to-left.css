@@ -56,6 +56,11 @@
 :root[data-reading='rtl'] .icon-mirrored {
   transform: scaleX(-1);
 }
+/* the open folder's mark is at the start of its row */
+:root[data-reading='rtl'] .file-column .file-row.is-path-ancestor:not(.is-selected),
+:root[data-reading='rtl'] .file-column.is-ancestor-column .file-row.is-selected {
+  box-shadow: inset -3px 0 var(--muted);
+}
 /* played from left to right, so its arrows stay */
 :root[data-reading='rtl']
   :is(.media-playback-controls, .media-range-controls, .music-transport)

@@ -8,6 +8,7 @@ import './notes.css';
 import { flushNotes } from './sessions';
 import { TrashNoteDialog } from './TrashNoteDialog';
 import { IconButton } from '@/renderer/ui/primitives';
+import { fullDate } from '@/renderer/ui/dates';
 
 export function NotesDialog({
   workspace,
@@ -102,7 +103,7 @@ export function NotesDialog({
                 <strong>{note.title}</strong>
                 <small>
                   {note.kind === 'checklist' ? tr('Checklist') : tr('Markdown note')} ·{' '}
-                  {new Date(note.updated).toLocaleString()}
+                  {fullDate(note.updated)}
                 </small>
               </button>
               <IconButton

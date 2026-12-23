@@ -675,6 +675,8 @@ export const PreviewHost = memo(function PreviewHost({
             // the file's own kind, as the Kind column names it, not the module that shows it
             kind={hexShown ? hexModule.label : kindLabel(current ?? resource.entry)}
             details={facts}
+            // a plane's header names its file; the preview beside a folder's rows names its own
+            named={!paneID}
           />
           {!supplied && (
             <IconButton

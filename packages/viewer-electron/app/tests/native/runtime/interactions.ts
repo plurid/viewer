@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import type { NativeScenarioHarness } from './harness';
+import { pressKey } from './keyboard';
 import { animationFrames, click, countOf, exists, focus, textOf } from './page';
 import { pageCall } from './page-function';
 
@@ -67,16 +68,13 @@ export class NativeInteractions {
   }
 
   async key(key: string, code: string, modifiers = 0, commands?: string[]): Promise<void> {
-    const virtual = virtualKeyCodes[key];
-    for (const type of ['keyDown', 'keyUp'])
-      await this.app.command('Input.dispatchKeyEvent', {
-        type,
-        key,
-        code,
-        modifiers,
-        ...(type === 'keyDown' && commands ? { commands } : {}),
-        ...(virtual ? { windowsVirtualKeyCode: virtual } : {}),
-      });
+    await pressKey((method, params) => this.app.command(method, params), {
+      key,
+      code,
+      modifiers,
+      commands,
+      virtualKeyCode: virtualKeyCodes[key],
+    });
   }
 
   async text(selector: string, text: string): Promise<void> {

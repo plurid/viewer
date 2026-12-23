@@ -8,6 +8,7 @@ import ServerPlane from '@/renderer/local-servers/ServerPlane';
 import { addServerPane, removePanes } from '@/renderer/state/panes';
 import { initialize, flushState } from '@/renderer/state/store';
 import { choiceLabel } from './support/choice-button';
+import { showWindow } from './support/window-visibility';
 vi.mock('@/renderer/workspace/context', () => ({
   useWorkspace: () => ({ openBrowser: vi.fn() }),
 }));
@@ -89,6 +90,7 @@ afterEach(async () => {
   cleanup();
   await flushState(false);
   vi.useRealTimers();
+  showWindow(true);
 });
 
 describe('local server plane', () => {
@@ -157,5 +159,17 @@ describe('local server plane', () => {
     expect(api.localServerInspect).not.toHaveBeenCalled();
     expect(api.localServerAction).not.toHaveBeenCalledWith('native-server', 'stop');
     expect(api.localServerAction).not.toHaveBeenCalledWith('native-server', 'close');
+  });
+  it('reads nothing while the window is hidden, and at once when it is shown again', async () => {
+    vi.useFakeTimers();
+    render(createElement(ServerPlane, { pane, active: true }));
+    await act(async () => {});
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start' })));
+    api.localServerInspect.mockClear();
+    await act(async () => showWindow(false));
+    await act(async () => vi.advanceTimersByTimeAsync(10_000));
+    expect(api.localServerInspect).not.toHaveBeenCalled();
+    await act(async () => showWindow(true));
+    expect(api.localServerInspect).toHaveBeenCalledTimes(1);
   });
 });

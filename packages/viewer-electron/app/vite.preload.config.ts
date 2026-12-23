@@ -1,6 +1,7 @@
+import { sourceMaps } from './tools/source-maps.ts';
 import { defineConfig } from 'vite';
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   // `@/` is src, as tsconfig.json says
   resolve: { tsconfigPaths: true },
-  build: { sourcemap: true, rollupOptions: { external: ['electron'] } },
-});
+  build: { sourcemap: sourceMaps(command), rollupOptions: { external: ['electron'] } },
+}));

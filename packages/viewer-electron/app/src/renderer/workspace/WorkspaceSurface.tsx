@@ -169,6 +169,7 @@ const LazyJournalPlane = lazy(() => import('@/renderer/journal/JournalPlane'));
 const LazyOverviewPlane = lazy(() => import('@/renderer/overview/OverviewPlane'));
 const LazyHelpPlane = lazy(() => import('@/renderer/help/HelpPlane'));
 const LazyTranscriptPlane = lazy(() => import('@/renderer/live-input/TranscriptPlane'));
+const LazyCodesPlane = lazy(() => import('@/renderer/codes/CodesPlane'));
 const LazyTaskPlane = lazy(() => import('@/renderer/tasks/TaskPlane'));
 const LazyReceiptPlane = lazy(() => import('@/renderer/tasks/ReceiptPlane'));
 const LazyCheckPlane = lazy(() => import('@/renderer/fabrication/CheckPlane'));
@@ -249,6 +250,21 @@ function TranscriptContent() {
     <PreviewFrame activate={() => setActivePane(pane.id)}>
       <Suspense fallback={<Loading label={tr('Opening the transcript…')} />}>
         <LazyTranscriptPlane pane={pane} />
+      </Suspense>
+    </PreviewFrame>
+  );
+}
+
+function CodesContent() {
+  const plane = usePluridPlane();
+  const pane = useViewer((state) =>
+    activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
+  );
+  if (pane?.type !== 'codes') return <Empty title={tr('This plane is closed')} />;
+  return (
+    <PreviewFrame activate={() => setActivePane(pane.id)}>
+      <Suspense fallback={<Loading label={tr('Opening the codes…')} />}>
+        <LazyCodesPlane pane={pane} />
       </Suspense>
     </PreviewFrame>
   );
@@ -502,6 +518,7 @@ const planes: PluridPlane<React.ComponentType>[] = [
   { route: '/overviews/:id', component: marked(OverviewContent), pinnable: false },
   { route: '/help/:id', component: marked(HelpContent), pinnable: false },
   { route: '/transcripts/:id', component: marked(TranscriptContent), pinnable: false },
+  { route: '/codes/:id', component: marked(CodesContent), pinnable: false },
   { route: '/tools/:id', component: marked(ToolLibraryContent), pinnable: false },
   { route: '/canvases/:id', component: marked(CanvasContent), pinnable: false },
   { route: '/chats/:id', component: marked(ChatContent), pinnable: false },

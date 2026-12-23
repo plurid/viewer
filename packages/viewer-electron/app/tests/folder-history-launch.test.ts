@@ -4,11 +4,12 @@ import { temporaryRoot } from '@tools/temporary';
 import { checkHistoryFolder } from '@/desktop/files/folder-history';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Desktop } from '@/desktop/bridge';
-import { BackgroundFolderHistory } from '@/desktop/files/folder-history';
+import { RememberedFolders } from '@/desktop/windows/remembered-folders';
+import { WorkspaceSaves } from '@/desktop/windows/workspace-saves';
+import { WorkspaceStartup } from '@/desktop/windows/workspace-startup';
+import { stubWindow, windowRecords } from './support/window-records';
 import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
 import { defaultSettings } from '@/domain/services';
-import type { Bootstrap, DesktopEvent, SavedState } from '@/domain/contracts';
-import type { FolderVisitSave, FolderVisitReply } from '@/domain/files/folder-visit-changes';
 import type { DefinitionCatalog } from '@/domain/workspaces/definitions/schema';
 
 vi.mock('electron', () => ({ app: { getPath: () => '/fixtures' } }));
@@ -23,17 +24,33 @@ export function launchFixture(
   const state = sessions.open(1, '/fixtures');
   sessions.close(1);
   state.visits = Object.fromEntries(paths.map((path) => [path, { count: 1, last: 1 }]));
-  const preparation = new BackgroundFolderHistory();
-  const desktop = Object.create(Desktop.prototype) as Desktop;
-  const events: DesktopEvent[] = [];
   const settings = { settings: defaultSettings('/fixtures') };
-  const record = { paths: [], launches: [], window: { isDestroyed: () => false } };
-  Object.assign(desktop, {
-    home: '/fixtures',
-    agentCommands: new Map(),
-    storage: { load: async () => ({ state }) },
-    fileAccess: { load: async () => {}, require: async () => {} },
+  const opened = new WorkspaceSessions();
+  const { records, dispatches } = windowRecords(opened);
+  records.add(stubWindow(1).window, 'viewer');
+  const prepared = vi.fn();
+  const folders = new RememberedFolders({
+    checks: { check, paths: cached, clear: () => {}, remap: () => {}, close: async () => {} },
+    sessions: opened,
+    prepared,
+  });
+  const shared = {
+    sessions: opened,
+    records,
+    folders,
+    storage: { load: async () => ({ state }), save: async () => {}, layoutProtected: false },
     settings: { load: async () => {}, seedFolders: async () => {}, snapshot: () => settings },
+    settingsChanged: () => {},
+    diagnoseFailure: () => {},
+  };
+  const startup = new WorkspaceStartup({
+    ...shared,
+    home: '/fixtures',
+    sampleHome: false,
+    serversAvailable: false,
+    dispatches,
+    saves: { withPreferences: (value: unknown) => value },
+    fileAccess: { load: async () => {} },
     definitions: {
       load: async () => {},
       snapshot: (): DefinitionCatalog => ({
@@ -53,31 +70,18 @@ export function launchFixture(
       }),
     },
     credentials: { load: async () => {}, ids: () => [] },
-    folderHistoryPrepared: preparation,
-    folderChecks: { check, paths: cached },
-    workspaceSessions: new WorkspaceSessions(),
-    windows: new Map([[1, record]]),
-    assignWorkspace: () => {},
     initialFolder: () => '/fixtures',
-    withPreferences: (value: unknown) => value,
-    reconfigureIndex: async () => {},
+    index: { reconfigure: async () => {} },
     files: { warmPreviews: async () => {} },
     actions: { load: async () => {} },
     watchRules: { start: async () => {} },
-    configureAgents: async () => {},
-    requireRecord: () => record,
-    emit: (event: DesktopEvent) => events.push(event),
-    openPaths: [],
-    options: {},
+    agentAccess: { configure: async () => {} },
+  } as unknown as ConstructorParameters<typeof WorkspaceStartup>[0]);
+  return Object.assign(() => startup.bootstrap(1), {
+    stop: () => folders.cancel(),
+    prepared,
+    shared,
   });
-  return Object.assign(
-    () =>
-      (Reflect.get(desktop, 'bootstrap') as (sender: number) => Promise<Bootstrap>).call(
-        desktop,
-        1,
-      ),
-    { stop: () => preparation.clear(), events, desktop },
-  );
 }
 
 it('returns the real bootstrap before a remembered folder check can answer', async () => {
@@ -156,7 +160,7 @@ it('keeps cleared cached paths out of a subsequently bootstrapped window', async
   launch.stop();
 });
 
-it('broadcasts the background checked folders to windows that are already open', async () => {
+it('hands over the background checked folders for windows that are already open', async () => {
   vi.useFakeTimers();
   const launch = launchFixture(
     async (path) => ({ directory: true, path }),
@@ -164,42 +168,40 @@ it('broadcasts the background checked folders to windows that are already open',
   );
   expect((await launch()).checkedFolders).toEqual([]);
   await vi.advanceTimersByTimeAsync(1);
-  const event = launch.events.find((event) => event.type === 'workspaces');
-  expect(event?.type === 'workspaces' && event.checkedFolders).toEqual(['/fixtures/Downloads']);
+  expect(launch.prepared).toHaveBeenCalledExactlyOnceWith(
+    { '/fixtures/Downloads': '/fixtures/Downloads' },
+    ['/fixtures/Downloads'],
+  );
   launch.stop();
 });
 
-it('starts workspace finding only after folder history preparation completes', async () => {
+it('reports the folder history prepared only after its check completes', async () => {
   vi.useFakeTimers();
   const launch = launchFixture(async () => ({ directory: true }));
-  const start = vi.fn();
-  Reflect.set(launch.desktop, 'foundWorkspaces', { start });
   await launch();
-  expect(start).not.toHaveBeenCalled();
+  expect(launch.prepared).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(1);
-  expect(start).toHaveBeenCalledOnce();
+  expect(launch.prepared).toHaveBeenCalledOnce();
   launch.stop();
 });
 
 it('clears found history at Clear and schedules finding after Undo restores visits', async () => {
   const launch = launchFixture(async () => ({ directory: true }));
   const state = (await launch()).state!;
-  const found = { start: vi.fn(), clearHistory: vi.fn(async () => {}), historyChanged: vi.fn() };
-  Reflect.set(launch.desktop, 'foundWorkspaces', found);
-  Reflect.set(launch.desktop, 'declaredCommands', { clearHistory: async () => {} });
-  Reflect.set(launch.desktop, 'chats', { retain: () => {} });
-  Reflect.set(launch.desktop, 'activity', {
-    at: async (_target: unknown, run: () => Promise<unknown>) => run(),
-    run: async (_kind: string, _action: string, run: () => Promise<unknown>) => run(),
-  });
-  Object.assign(Reflect.get(launch.desktop, 'storage'), { save: async () => {} });
-  Object.assign(Reflect.get(launch.desktop, 'folderChecks'), { clear: () => {} });
-  const save = Reflect.get(launch.desktop, 'saveWorkspaces') as (
-    input: SavedState,
-    sender: number,
-    visits: FolderVisitSave,
-  ) => Promise<FolderVisitReply>;
-  const cleared = await save.call(launch.desktop, { ...state, visits: {}, recents: [] }, 1, {
+  const found = { clearHistory: vi.fn(async () => {}), historyChanged: vi.fn() };
+  const saves = new WorkspaceSaves({
+    ...launch.shared,
+    foundWorkspaces: found,
+    declaredCommands: { clearHistory: async () => {} },
+    definitions: { clearFoundOffers: async () => {} },
+    chats: { retain: () => {} },
+    activity: {
+      at: async (_target: unknown, run: () => Promise<unknown>) => run(),
+      run: async (_kind: string, _action: string, run: () => Promise<unknown>) => run(),
+    },
+    emit: () => {},
+  } as unknown as ConstructorParameters<typeof WorkspaceSaves>[0]);
+  const cleared = await saves.save({ ...state, visits: {}, recents: [] }, 1, {
     id: 'clear',
     base: state.visits ?? {},
     clear: true,
@@ -207,7 +209,7 @@ it('clears found history at Clear and schedules finding after Undo restores visi
   expect(cleared.visits).toEqual({});
   expect(found.clearHistory).toHaveBeenCalledOnce();
   expect(found.historyChanged).not.toHaveBeenCalled();
-  await save.call(launch.desktop, state, 1, {
+  await saves.save(state, 1, {
     id: 'undo',
     base: {},
     clear: false,
@@ -217,4 +219,26 @@ it('clears found history at Clear and schedules finding after Undo restores visi
   });
   expect(found.historyChanged).toHaveBeenCalledOnce();
   launch.stop();
+});
+
+/** The desktop's own answer to a prepared history: finding starts, then every window is told. */
+it('starts workspace finding and tells the open windows once the history is prepared', () => {
+  const desktop = Object.create(Desktop.prototype) as Desktop;
+  const sessions = new WorkspaceSessions();
+  sessions.open(1, '/fixtures');
+  const start = vi.fn();
+  const { records } = windowRecords();
+  const first = stubWindow(1);
+  records.add(first.window, 'viewer');
+  Object.assign(desktop, {
+    foundWorkspaces: { start },
+    workspaceSessions: sessions,
+    records,
+    options: {},
+  });
+  Reflect.get(desktop, 'historyPrepared').call(desktop, {}, ['/fixtures/Downloads']);
+  expect(start).toHaveBeenCalledOnce();
+  expect(first.sent).toMatchObject([
+    { type: 'workspaces', checkedFolders: ['/fixtures/Downloads'] },
+  ]);
 });

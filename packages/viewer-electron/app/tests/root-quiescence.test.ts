@@ -25,7 +25,12 @@ describe('quiescing a root', () => {
     const start = bridge.indexOf('  private async quiesceRoot(');
     expect(start).toBeGreaterThan(0);
     const method = bridge.slice(start, bridge.indexOf('\n  }\n', start));
-    for (const service of ['watchRules.revoke', 'watchers.revoke', 'terminals.quiesce'])
+    for (const service of [
+      'watchRules.revoke',
+      'watchers.revoke',
+      'comparisonSources.revoke',
+      'terminals.quiesce',
+    ])
       expect(method).toContain(`this.${service}(root)`);
   });
 

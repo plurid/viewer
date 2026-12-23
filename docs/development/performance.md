@@ -4,6 +4,54 @@ Use a named workload and retain its source, binary, settings, input hashes and r
 small generated file is a useful regression, not a substitute for large documents, network mounts or
 long sessions.
 
+## Measure a release
+
+`tools/performance/release.ts` gives each release the same few numbers: the time to the first paint
+and to a usable folder, the script the window loaded by then, the memory of each process after it
+settles, processor time over an idle minute, and the app's size. Quit other heavy programs, then run
+from the app directory:
+
+```sh
+VIEWER_TEST_PRESERVE=1 VIEWER_TEST_NO_REMOVAL=1 \
+node --import tsx tools/performance/release.ts "<packaged-Viewer-executable>"
+```
+
+It runs hidden on a generated folder of 500 files and takes about four minutes. The result goes to
+`out/perf/<time>/release.json`, and the comparison with the last one is printed. A change is called
+better or worse only past a margin set for each number (`headlineMetrics` in
+`tools/performance/measurements.ts`); those margins are first guesses, to be corrected after two
+runs of one build.
+
+- Eight starts share one new profile. The first is reported by itself. The next two are left out,
+  because Chromium keeps compiled code only after a few starts; the middle of the last five is the
+  usual start.
+- Memory and idle time come from a start without `VIEWER_PERF`, whose reports are work of their own.
+- Memory adds up what `ps` calls resident, which counts shared pages in every process. Compare it
+  with an earlier run, not with Activity Monitor.
+- The hidden window counts as visible to its page, so the idle minute includes work a covered window
+  would pause.
+- A run on a busy Mac is saved and says so. Measure again before you draw a conclusion.
+
+## Startup code
+
+The first window loads only what its first screen shows.
+
+- **A part that opens later is a `lazyComponent`** (`renderer/ui/lazy.ts`). It renders nothing until
+  its code arrives, then shows at once: `React.lazy` can hold a part back for 300 ms after its
+  fallback appeared.
+- **What an ordinary first action needs is fetched while the window is idle**, with
+  `preloadWhenIdle`. The window's own late parts are in `renderer/app/late-parts.tsx`. The command
+  palette keeps what is typed before its code arrives.
+- **Workspace code loads beside the start's own code**, not after it (`renderer.tsx`).
+- **Chromium may keep the compiled interface** in the profile (`codeCache` in
+  `desktop/windows/application-session.ts`), by a hash of its source, so an update is compiled anew.
+
+Work a window repeats goes through `whileVisible` (`renderer/app/while-visible.ts`): no timer runs
+while the window is hidden, and the work catches up at once when it is shown.
+
+`tests/startup-imports.test.ts` fails when a reader, editor or terminal library joins the first
+screen.
+
 ## Responsiveness
 
 `tests/native/responsiveness.ts` measures a packaged build in a hidden window:
@@ -32,10 +80,11 @@ For each workload it records:
 - main-thread delay;
 - frame intervals and long tasks.
 
-Startup marks come from both processes: `main:*` and `bootstrap:*` from the main process,
-`viewer:bootstrap` and `viewer:first-rows` from the renderer. The scenario sets `VIEWER_PERF=1`,
-which makes the main process print a `VIEWER_PERF` JSON report four times a second
-(`src/desktop/diagnostics/performance.ts`). Without that variable the meter does nothing.
+Startup marks come from both processes: `main:*` and `bootstrap:*` from the main process (ready,
+services made, settings read, window made, page loaded), `viewer:bootstrap` and `viewer:first-rows`
+from the renderer. The scenario sets `VIEWER_PERF=1`, which makes the main process print a
+`VIEWER_PERF` JSON report four times a second (`src/desktop/diagnostics/performance.ts`). Without
+that variable the meter does nothing.
 
 Results go to `out/perf/<time>/responsiveness.json`. Compare runs of the same scenario on the same
 machine, and don't poll the app over IPC during a workload: the polling becomes part of the result.

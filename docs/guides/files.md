@@ -344,7 +344,12 @@ filter and how to save a search.
 - Choose **Calculate Size** to measure folders and keep the list in view. Folders are not measured
   until you ask, so a large disk stays fast to browse.
 - **Find Duplicates…** lists identical files in the selected folders.
-- **Compare Locations…** shows what differs between two folders.
+- **Compare Locations…** shows what differs between two folders. Tick the items to copy from left to
+  right, then choose **Review Copy to Right…**. When a file in either folder changes, one line says
+  that the results can be out of date. **Refresh** compares again and keeps your ticks. Rows that
+  are new or different say **Changed since you looked**, and new items are not ticked for you. When
+  a folder's access is turned off or its disk is ejected, the line names the folder Viewer no longer
+  follows.
 
 ## Trash and Put Back
 

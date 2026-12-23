@@ -58,6 +58,8 @@ const paths = {
   // the camera's Frame plane only; fitting content to its view is `fit`
   frame: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
   fit: 'M3 5h18v14H3V5Zm5 4h8v6H8V9Z',
+  // one pixel of a picture for one of the screen: 1:1 in fit's frame
+  'actual-size': 'M3 5h18v14H3V5Zm4 5 1.5-1v6m6-5 1.5-1v6M12 10.5h.01M12 13.5h.01',
   // a plane's Layout menu: move, size and align
   arrange: 'M3 3h7v9H3V3Zm11 0h7v5h-7V3Zm0 9h7v9h-7v-9ZM3 16h7v5H3v-5Z',
   'zoom-in': 'M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM16 16l5 5M10.5 7.5v6m-3-3h6',

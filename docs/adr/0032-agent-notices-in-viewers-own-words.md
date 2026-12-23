@@ -36,6 +36,12 @@ Claude Code reply that stopped for a reason other than a tool call. It reports t
 after the watch began, once the conversation has rested, and reads with the checks every history
 read uses. It keeps and indexes nothing.
 
+Since 2026-12-23 it also reports a question the client waits on, by the same rule: only from the
+client's own record (`src/desktop/agents/history-questions.ts`). A call of a tool that does nothing
+but ask is that record, and its result is the answer: Codex's `request_user_input`, Claude Code's
+`AskUserQuestion` and `ExitPlanMode`. Viewer reads the conversation once more before it tells, so a
+question answered meanwhile stays quiet.
+
 The spoken line, `settings.notifications.spoken`, is Viewer's own sentence: the client's name, what
 happened and the project folder's name, reduced to letters and digits. The goal, the title and any
 text an agent wrote are shown and never spoken. The line goes to `/usr/bin/say` on standard input
@@ -46,9 +52,11 @@ Nothing is spoken while dictation records.
 
 The person hears about finished work without keeping a window open, and a notice can be trusted to
 be Viewer's own statement. A turn that waits for a permission prompt inside the client is not
-reported: its transcript holds no record of that. Antigravity has no watch, because Viewer reads no
-transcript of its conversations. The App Store edition has no watch and no spoken line until a
-signed build is qualified.
+reported: its transcript holds no record of that. Codex leaves its approval requests out of the
+saved conversation (`codex-rs/rollout/src/policy.rs`), and in both clients a call that waits for
+permission looks the same as one that is running. A pause is no evidence of either. Antigravity has
+no watch, because Viewer reads no transcript of its conversations. The App Store edition has no
+watch and no spoken line until a signed build is qualified.
 
 See [Agent runs, history and window access](../reference/agent-runs.md#notifications),
 [Private agent authority](0002-private-agent-authority-v2.md) and

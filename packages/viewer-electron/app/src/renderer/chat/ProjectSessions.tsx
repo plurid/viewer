@@ -13,7 +13,10 @@ import { PathLabel } from '@/renderer/ui/PathLabel';
 import { Empty } from '@/renderer/ui/primitives';
 import { briefLimit } from './session-brief';
 import { useSessionSelection } from './SessionSelection';
-import { sessionState } from './session-state';
+import { SessionRow } from './SessionRow';
+import { useSeenTracker } from './seen-tracker';
+import { needsAttention, sinceTime } from './session-state';
+import { fullTime } from '@/renderer/ui/dates';
 import './chat.css';
 
 type Change = 'connect' | 'disconnect' | 'refresh';
@@ -47,7 +50,7 @@ export function HistoryControls({
                       plural(item.count, 'session'),
                       item.skipped ? tr('{count} skipped', { count: item.skipped }) : '',
                       item.limited ? tr('Partial list') : '',
-                      tr('Checked ') + new Date(item.checked).toLocaleTimeString(),
+                      tr('Checked ') + fullTime(item.checked),
                     ]
                       .filter(Boolean)
                       .join(' · ')
@@ -89,8 +92,19 @@ export function HistoryControls({
   );
 }
 
-const attention = (item: AgentSessionSummary) =>
-  item.status === 'waiting' || item.status === 'failed';
+/** How many of a project's conversations are new, those behind **Show More** included. */
+function ProjectNews({ sessions }: { sessions: AgentSessionSummary[] }) {
+  const since = sessions.flatMap((session) => session.newSince ?? []);
+  if (!since.length) return null;
+  return (
+    <span className="session-new">
+      {countedText(since.length, '{count} new since {time}', '{count} new since {time}', {
+        time: sinceTime(Math.min(...since)),
+      })}
+    </span>
+  );
+}
+
 const pageSize = 30;
 export function ProjectSessions({
   sessions,
@@ -103,16 +117,17 @@ export function ProjectSessions({
   open(item: AgentSessionSummary): void;
   busy: boolean;
 }) {
+  const tracker = useSeenTracker();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [limit, setLimit] = useState(pageSize);
   const tokens = query.toLocaleLowerCase().trim().split(/\s+/);
   const all = sessions.filter((item) => !item.background);
-  const needs = all.filter(attention).length;
+  const needs = all.filter(needsAttention).length;
   const working = all.filter((item) => item.status === 'working').length;
   const selected = sessions.filter((s) => {
     if (filter === 'background' ? !s.background : s.background) return false;
-    if (filter === 'attention' && !attention(s)) return false;
+    if (filter === 'attention' && !needsAttention(s)) return false;
     if (filter === 'working' && s.status !== 'working') return false;
     if (filter === 'history' && !s.history) return false;
     if (filter === 'work' && !s.work) return false;
@@ -122,7 +137,9 @@ export function ProjectSessions({
   const groups = new Map<string, AgentSessionSummary[]>();
   for (const session of selected
     .slice()
-    .sort((a, b) => Number(attention(b)) - Number(attention(a)) || b.updated - a.updated)) {
+    .sort(
+      (a, b) => Number(needsAttention(b)) - Number(needsAttention(a)) || b.updated - a.updated,
+    )) {
     const group = groups.get(session.directory) ?? [];
     group.push(session);
     groups.set(session.directory, group);
@@ -196,31 +213,36 @@ export function ProjectSessions({
         );
         return (
           <section key={directory} className="session-project">
-            <h3>{directory ? <PathLabel path={directory} /> : tr('No project reported')}</h3>
+            <h3>
+              {directory ? <PathLabel path={directory} /> : tr('No project reported')}
+              <ProjectNews sessions={rows} />
+            </h3>
             {slice.map((s) => (
-              <div className="task-tool-row" key={s.id}>
-                {selection.picked && s.directory && (
-                  <input
-                    type="checkbox"
-                    aria-label={tr('Include {title}', { title: s.title })}
-                    checked={selection.picked.includes(s.id)}
-                    disabled={
-                      selection.busy ||
-                      (selection.count >= briefLimit && !selection.picked.includes(s.id))
-                    }
-                    onChange={() => selection.toggle(s.id)}
-                  />
-                )}
-                <div>
-                  <strong>{s.title}</strong>
-                  <small data-attention={attention(s)}>
-                    {s.clientName} · {sessionState(s)} · {new Date(s.updated).toLocaleString()}
-                  </small>
-                </div>
-                <button disabled={busy || selection.busy} onClick={() => open(s)}>
-                  {attach ? tr('Attach') : s.directory ? tr('Open') : tr('Details')}
-                </button>
-              </div>
+              <SessionRow
+                key={s.id}
+                session={s}
+                tracker={tracker}
+                before={
+                  selection.picked &&
+                  s.directory && (
+                    <input
+                      type="checkbox"
+                      aria-label={tr('Include {title}', { title: s.title })}
+                      checked={selection.picked.includes(s.id)}
+                      disabled={
+                        selection.busy ||
+                        (selection.count >= briefLimit && !selection.picked.includes(s.id))
+                      }
+                      onChange={() => selection.toggle(s.id)}
+                    />
+                  )
+                }
+                after={
+                  <button disabled={busy || selection.busy} onClick={() => open(s)}>
+                    {attach ? tr('Attach') : s.directory ? tr('Open') : tr('Details')}
+                  </button>
+                }
+              />
             ))}
             {rows.length > slice.length && (
               <button

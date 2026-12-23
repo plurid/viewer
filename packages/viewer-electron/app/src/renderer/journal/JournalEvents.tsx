@@ -4,6 +4,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import type { Workspace } from '@/domain/contracts';
 import { journalSummary, type JournalRecord } from '@/domain/journal/events';
 import { baseName } from '@/domain/workspaces/planes';
+import { fullDate, logTime } from '@/renderer/ui/dates';
 
 export function journalPlaneName(space: Workspace | undefined, id: string | undefined): string {
   const pane = space?.panes.find((pane) => pane.id === id);
@@ -106,9 +107,9 @@ export function JournalEvents({
               <time
                 role="gridcell"
                 dateTime={new Date(record.at).toISOString()}
-                title={new Date(record.at).toLocaleString()}
+                title={fullDate(record.at)}
               >
-                {new Date(record.at).toLocaleTimeString([], { hour12: false })}
+                {logTime(record.at)}
               </time>
               <span role="gridcell" className="journal-level">
                 {tr(record.level)}

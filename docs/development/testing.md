@@ -113,6 +113,17 @@ views and sidebar navigation, previews, file conflicts, Undo, and restoring a wo
 native quit. Leave the variable unset to include the preceding checks for alignment, selection,
 Settings, services and plane ownership. The scenarios `file-workflows` and `refinements` use the
 Mac's own clipboard: the first leaves a generated folder on it, the second puts back what was there.
+Set `VIEWER_TEST_NO_CLIPBOARD=1` to leave the clipboard alone: both scenarios skip those steps, say
+so in their output and run the rest.
+
+`tests/electron-smoke.ts` only starts the app and the scenario. `tests/native/scenarios/index.ts`
+lists each scenario name with its steps and closing checks, one file per family beside it;
+`tests/native/smoke/` holds the session they drive, and `tests/native/runtime/` what every native
+driver shares. A scenario clicks through the session's `click`, or `pointer.click` for a bare point,
+which move the pointer there before the button goes down, so hover and plane entry happen as they do
+for a person. To check a plane that left the view, use `panPlanesAway(plane)`: the pointer enters
+the plane, the space pans, and the pointer leaves. Give each clipboard step its own function and run
+it through `clipboardStep`.
 
 Routine native tests use hidden offscreen windows, isolated profiles and generated files. Hidden
 macOS tests use Chromium’s temporary key store by default so they can start without a login keychain

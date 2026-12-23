@@ -62,7 +62,31 @@ of.
    Space** keeps the files as linked planes. Viewer reuses matching previews in that branch. **⌥⌘Z**
    undoes the arrangement in one step.
 
-To inspect differences between two files, choose **Compare Files**.
+## Compare two files
+
+1. Select two text files or two pictures. Right-click and choose **More file actions → Compare
+   Files**, or use **⌘K**. To compare a file with its last commit, choose **Compare with HEAD**.
+2. Choose **Side by side** or **Unified** for text. For pictures, choose **Slider**, **Onion skin**,
+   **Side by side** or **Difference**.
+3. **Previous Change** and **Next Change** step through the text. Type on the right side to edit
+   that file, then choose **Save**.
+
+A comparison follows its files on this Mac. When one changes, the comparison shows the new version,
+keeps your place, and says at the end of its toolbar which file changed and when.
+
+Unsaved edits are never replaced:
+
+- When the left file changes, one line says so and the comparison stays as it is. **Refresh** shows
+  the new version beside your edits, and keeps them. The toolbar then says that your edits are older
+  than the left file, until you save.
+- When the file you are editing changes, the editor asks what to do. **Reload** replaces your edits
+  with the file on disk. **Save Over It** moves the file on disk to the Trash and saves your edits.
+
+A file that was moved, renamed or deleted is named, and the comparison keeps showing the last
+version Viewer read. **Refresh Comparison** in **⌘K** checks the files at any time.
+
+**Compare with HEAD** follows the working file. Its other side stays at the commit it names. After a
+new commit, choose **Compare with HEAD** again.
 
 ## Each kind of file has its own controls
 
@@ -172,6 +196,9 @@ barcodes. On macOS, open the picture, press **⌘K** and choose **Show Codes**.
 - A Wi-Fi password or a two-factor secret stays as dots until you choose **Show**.
 - Nothing opens by being read. **Open in Browser** is there for a web address when you want it, and
   the full address is shown first.
+
+To read many pictures and PDFs at once, select them, or open their folder, and choose **Read
+Codes…** in **⌘K**: every code comes in one table, which **Save as CSV** keeps.
 
 [QR codes and barcodes](../reference/codes.md) lists the kinds of code and content Viewer reads.
 

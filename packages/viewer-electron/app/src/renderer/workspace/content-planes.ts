@@ -7,6 +7,8 @@ import { browserAddress } from '@/domain/previews/browser';
 import { helpHome } from '@/domain/help/pages';
 import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { activeWorkspace, getState, updatePane } from '@/renderer/state/store';
+import { codeBatchLimits, codeFileKind } from '@/domain/barcodes/batch';
+import { startCodeReading } from '@/renderer/codes/session';
 import { parentPath } from '@/domain/workspaces/planes';
 import { addContentPane } from '@/renderer/state/panes';
 import { localServerSessions } from '@/renderer/local-servers/runtime';
@@ -22,6 +24,7 @@ type ContentPlaneActions = Pick<
   | 'openOverview'
   | 'openHelp'
   | 'openTranscript'
+  | 'openCodes'
   | 'newChat'
   | 'openAgentSession'
   | 'openChat'
@@ -216,6 +219,22 @@ export function contentPlaneActions({
         addContentPane({ id, type: 'transcript', path: folder || getState().bootstrap.home });
       }
       controller().focusPane(id, { activate: true });
+    },
+    openCodes(folder, files, parentID) {
+      // the plane keeps what one reading takes; the reading itself says what was past that
+      const sources = files
+        ?.filter((file) => codeFileKind(file))
+        .slice(0, codeBatchLimits.files)
+        .map((file) => file.path);
+      const pane = {
+        id: crypto.randomUUID(),
+        type: 'codes' as const,
+        path: folder,
+        ...(sources ? { sources } : {}),
+      };
+      registerContent(pane, parentID);
+      controller().focusPane(pane.id, { activate: true });
+      void startCodeReading(pane.id, { folder, files: sources }, files);
     },
     openHelp(page) {
       const existing = activeWorkspace().panes.find((pane) => pane.type === 'help');

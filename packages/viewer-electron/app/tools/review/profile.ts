@@ -248,6 +248,8 @@ export async function writeProfile(
   }
   if (setup.reportedSessions) {
     const { AgentSessions } = await import('@/desktop/agents/sessions');
+    const { DocumentStore } = await import('@/desktop/persistence/document-store');
+    const { seenSessionsSchema } = await import('@/domain/agents/seen-sessions');
     const { realpath } = await import('node:fs/promises');
     const sessions = new AgentSessions(directory, () => {});
     for (const [status, title, name] of [
@@ -285,6 +287,22 @@ export async function writeProfile(
         },
         realpath,
       );
+    }
+    if (setup.reportedSessions === 'seen') {
+      const reply = await sessions.request({ kind: 'list' });
+      if (reply.kind !== 'list') throw new Error('Expected the reported sessions.');
+      // the last look, long before two of the reports, showed only the third
+      const looked = Date.UTC(2026, 9, 12, 9, 5);
+      const store = new DocumentStore(path.join(directory, 'agent-seen-v1.json'), (value) =>
+        seenSessionsSchema.parse(value),
+      );
+      await store.save({
+        since: looked,
+        looked,
+        sessions: reply.sessions
+          .filter((session) => session.status === 'done')
+          .map(({ id, updated }) => ({ id, updated, looked })),
+      });
     }
   }
   if (setup.commandReceipt) {

@@ -55,6 +55,16 @@ export function paneTitle(pane: Pane, collectionName?: string): string {
       return tr('Help');
     case 'transcript':
       return tr('Live Transcript');
+    case 'codes':
+      return (
+        tr('Codes') +
+        ' · ' +
+        (!pane.sources
+          ? name
+          : pane.sources.length === 1
+            ? baseName(pane.sources[0]!)
+            : plural(pane.sources.length, 'file'))
+      );
     case 'chat':
       return tr('Chat');
     case 'server':

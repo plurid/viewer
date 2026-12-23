@@ -1,6 +1,7 @@
 import { ReaderRefusal } from '@/domain/previews/reader-problem';
 import { describe, expect, it, vi } from 'vitest';
-import { AsyncLocalStorage } from 'node:async_hooks';
+import type { IpcMainInvokeEvent } from 'electron';
+import { RequestGate } from '@/desktop/ipc/request-gate';
 import type { ApiHandlers } from '@/desktop/ipc/schemas';
 import { methodWindows, schemas, settingsEvents } from '@/desktop/ipc/schemas';
 import { writeFile } from 'node:fs/promises';
@@ -9,38 +10,95 @@ import { temporaryRoot } from '@tools/temporary';
 import { SettingsService } from '@/desktop/preferences/settings';
 import { createWindowHandlers } from '@/desktop/ipc/window-handlers';
 import { Desktop } from '@/desktop/bridge';
-import type { DesktopEvent } from '@/domain/contracts';
+import type { ApiMethod } from '@/domain/contracts';
 import { paneTypes } from '@/domain/contracts';
 import type { SessionKeys } from '@/domain/preferences/session-keys';
 import { createCommandLineHandlers } from '@/desktop/ipc/command-line-handlers';
 import { createMediaHandlers } from '@/desktop/ipc/media-handlers';
 import { createPasteboardHandlers } from '@/desktop/ipc/pasteboard-handlers';
+import { stubWindow, windowRecords } from './support/window-records';
 import { createLicenseHandlers } from '@/desktop/ipc/license-handlers';
 
+type GatePorts = ConstructorParameters<typeof RequestGate>[0];
+const within: GatePorts['activity']['within'] = (_origin, work) => work();
+
 function requestFixture(handlers: Partial<ApiHandlers> = {}) {
-  const desktop = Object.create(Desktop.prototype) as Desktop;
   const diagnose = vi.fn();
   const windowHandlers = createWindowHandlers({ host: { diagnose } } as unknown as Parameters<
     typeof createWindowHandlers
   >[0]);
-  const windows = new Map();
-  Object.assign(desktop, {
-    handlerTable: { ...windowHandlers, ...handlers },
-    activity: { within: (_target: unknown, work: () => unknown) => work() },
-    options: { diagnose },
-    windows,
+  const { records, dispatches } = windowRecords();
+  const gate = new RequestGate({
+    records,
+    dispatches,
+    activity: { within },
     allowedURL: () => true,
+    handlers: () => ({ ...windowHandlers, ...handlers }) as ApiHandlers,
+    publicText: (text) => text,
   });
-  const invoke = Reflect.get(desktop, 'request').bind(desktop);
   const request = (method: string, args: unknown[], id = 1) => {
     const frame = { url: 'viewer-app://app/index.html' };
-    windows.set(id, {
-      role: method === 'settingsPatch' ? 'settings' : 'viewer',
-      window: { isDestroyed: () => false },
-    });
-    return invoke({ sender: { id, mainFrame: frame }, senderFrame: frame }, method, args);
+    records.add(stubWindow(id).window, method === 'settingsPatch' ? 'settings' : 'viewer');
+    const event = { sender: { id, mainFrame: frame }, senderFrame: frame };
+    return gate.request(event as unknown as IpcMainInvokeEvent, method, args);
   };
   return { request, diagnose };
+}
+
+/** The desktop's own handler table over the few services a test gives it. */
+function handlerTable(
+  windows: ReturnType<typeof windowRecords>,
+  services: Record<string, unknown>,
+): ApiHandlers {
+  const desktop = Object.create(Desktop.prototype) as Desktop;
+  Object.assign(desktop, { transforms: {}, operations: {}, saves: {}, ...windows, ...services });
+  return Reflect.get(desktop, 'createHandlers').call(desktop);
+}
+
+/** An agent's command waiting in a window, and the gate its requests come through. */
+function dispatchFixture(owner: number, operationsStart: () => string, services = {}) {
+  const windows = windowRecords();
+  const { window, sent } = stubWindow(owner);
+  windows.records.add(window, 'viewer');
+  const gate = new RequestGate({
+    ...windows,
+    activity: { within },
+    allowedURL: () => true,
+    handlers: () =>
+      handlerTable(windows, {
+        operations: {
+          start: operationsStart,
+          load: vi.fn(),
+          all: vi.fn(() => []),
+          dismiss: vi.fn(),
+          cancel: vi.fn(),
+          resolve: vi.fn(),
+          undo: vi.fn(),
+          redo: vi.fn(),
+        },
+        fabrication: { rememberOperation: vi.fn(async () => {}) },
+        options: { openSettings: vi.fn() },
+        settings: { snapshot: vi.fn() },
+        ...services,
+      }),
+    publicText: (text) => text,
+  });
+  const pending = windows.dispatches.send(owner, {
+    type: 'agent-command',
+    command: 'duplicate',
+    target: {
+      workspaceID: 'w',
+      rootID: 'r',
+      paneID: 'p',
+      directory: '/Granted',
+      selection: [],
+    },
+  });
+  const event = sent.find((item) => item.type === 'agent-command');
+  const issuedID = event?.type === 'agent-command' ? event.id : undefined;
+  const call = (method: ApiMethod, args: unknown, dispatchID?: unknown) =>
+    gate.call(method, args, owner, dispatchID);
+  return { pending, issuedID, call };
 }
 
 describe('IPC method table', () => {
@@ -255,20 +313,10 @@ describe('IPC method table', () => {
       install: vi.fn(async () => status),
       uninstall: vi.fn(async () => ({ ...status, installed: false })),
     };
-    const desktop = Object.create(Desktop.prototype) as Desktop;
-    Reflect.set(desktop, 'shellCommand', installer);
-    Reflect.set(
-      desktop,
-      'windows',
-      new Map([
-        [1, { role: 'viewer' }],
-        [2, { role: 'settings' }],
-      ]),
-    );
-    Reflect.set(desktop, 'transforms', {});
-    Reflect.set(desktop, 'operations', {});
-    const createHandlers = Reflect.get(desktop, 'createHandlers') as () => ApiHandlers;
-    const handler = createHandlers.call(desktop).shellCommand;
+    const windows = windowRecords();
+    windows.records.add(stubWindow(1).window, 'viewer');
+    windows.records.add(stubWindow(2).window, 'settings');
+    const handler = handlerTable(windows, { shellCommand: installer }).shellCommand;
     await expect(handler(['status'], 1)).resolves.toEqual(status);
     await expect(handler(['install'], 1)).resolves.toEqual(status);
     expect(() => handler(['uninstall'], 1)).toThrow('Settings');
@@ -336,25 +384,12 @@ describe('IPC method table', () => {
   it('forwards session-keys events to Settings windows when temporary bindings change', () => {
     expect(settingsEvents).toContain('session-keys');
     const desktop = Object.create(Desktop.prototype) as Desktop;
-    const viewerSent: DesktopEvent[] = [];
-    const settingsSent: DesktopEvent[] = [];
-    const makeWindow = (id: number, sent: DesktopEvent[]) => ({
-      isDestroyed: () => false,
-      webContents: {
-        id,
-        isDestroyed: () => false,
-        send: (_channel: string, event: DesktopEvent) => sent.push(event),
-      },
-    });
-    Reflect.set(
-      desktop,
-      'windows',
-      new Map([
-        [1, { window: makeWindow(1, viewerSent), originID: 'o-1', role: 'viewer' }],
-        [2, { window: makeWindow(2, settingsSent), originID: 'o-2', role: 'settings' }],
-      ]),
-    );
-    Reflect.set(desktop, 'options', {});
+    const { records } = windowRecords();
+    const viewer = stubWindow(1);
+    const settings = stubWindow(2);
+    records.add(viewer.window, 'viewer');
+    records.add(settings.window, 'settings');
+    Object.assign(desktop, { records, options: {} });
     let current: SessionKeys = {
       bindings: [{ table: 'prefix', keys: ['x'], line: 'refresh' }],
       aliases: [],
@@ -370,8 +405,8 @@ describe('IPC method table', () => {
       emit: (event) => desktop.emit(event),
     });
     handlers.sessionKeysDiscard([], 2);
-    expect(viewerSent.some((event) => event.type === 'session-keys')).toBe(true);
-    expect(settingsSent.some((event) => event.type === 'session-keys')).toBe(true);
+    expect(viewer.sent.some((event) => event.type === 'session-keys')).toBe(true);
+    expect(settings.sent.some((event) => event.type === 'session-keys')).toBe(true);
   });
   it('checks fileAccess.require before touching disk in imageInspect and pdfInspect', async () => {
     const requireAccess = vi.fn(async () => {
@@ -568,138 +603,60 @@ describe('the workspace snapshot agents read (2026-10-23)', () => {
 });
 describe('desktop-issued per-request agent dispatch IDs', () => {
   it('isolates person actions from concurrent agent commands and never lets a tagged or expired dispatch elevate', async () => {
-    const desktop = Object.create(Desktop.prototype) as Desktop;
-    const sent: { id?: string; type?: string }[] = [];
-    const windowStub = {
-      isDestroyed: () => false,
-      webContents: {
-        id: 1,
-        isDestroyed: () => false,
-        send: (_channel: string, event: { id?: string; type?: string }) => sent.push(event),
-      },
-    };
     const notesRequest = vi.fn(async () => ({ kind: 'list' as const, notes: [] }));
     const operationsStart = vi.fn(() => 'job-1');
-    const executionsStart = vi.fn(async () => 'exec-1');
-    Reflect.set(desktop, 'windows', new Map([[1, { role: 'viewer', window: windowStub }]]));
-    Reflect.set(desktop, 'agentCommands', new Map());
-    Reflect.set(desktop, 'issuedDispatches', new Map());
-    Reflect.set(desktop, 'requestDispatch', new AsyncLocalStorage());
-    Reflect.set(desktop, 'activity', { within: (_ctx: unknown, work: () => unknown) => work() });
-    Reflect.set(desktop, 'notes', { request: notesRequest });
-    Reflect.set(desktop, 'receipts', { request: vi.fn() });
-    Reflect.set(desktop, 'flushes', { request: vi.fn() });
-    Reflect.set(desktop, 'operations', {
-      start: operationsStart,
-      load: vi.fn(),
-      all: vi.fn(() => []),
-      dismiss: vi.fn(),
-      cancel: vi.fn(),
-      resolve: vi.fn(),
-      undo: vi.fn(),
-      redo: vi.fn(),
-    });
-    Reflect.set(desktop, 'fabrication', { rememberOperation: vi.fn(async () => {}) });
-    Reflect.set(desktop, 'executions', {
-      start: executionsStart,
-      startManual: vi.fn(),
-      list: vi.fn(),
-      cancel: vi.fn(),
-    });
-    Reflect.set(desktop, 'transforms', {});
-    Reflect.set(desktop, 'options', { openSettings: vi.fn() });
-    Reflect.set(desktop, 'settings', { snapshot: vi.fn() });
-
-    const dispatchAgentEvent = Reflect.get(desktop, 'dispatchAgentEvent') as (
-      owner: number,
-      payload: unknown,
-    ) => Promise<void>;
-    const call = Reflect.get(desktop, 'call') as (
-      method: string,
-      args: unknown,
-      senderID: number,
-      dispatchID?: unknown,
-    ) => unknown;
-
     // Start a pending agent command on window 1; capture the desktop-issued dispatch ID.
-    const pending = dispatchAgentEvent.call(desktop, 1, {
-      type: 'agent-command',
-      command: 'duplicate',
-      target: {
-        workspaceID: 'w',
-        rootID: 'r',
-        paneID: 'p',
-        directory: '/Granted',
-        selection: [],
-      },
+    const { pending, issuedID, call } = dispatchFixture(1, operationsStart, {
+      notes: { request: notesRequest },
+      receipts: { request: vi.fn() },
+      executions: { start: vi.fn(), startManual: vi.fn(), list: vi.fn(), cancel: vi.fn() },
     });
-    const issuedID = sent.find((event) => event.type === 'agent-command')?.id;
     expect(typeof issuedID).toBe('string');
 
     // 1. Person's own actions without a dispatch ID succeed and are attributed to 'person' despite the pending agent command.
-    await expect(call.call(desktop, 'notes', [{ kind: 'list' }], 1)).resolves.toEqual({
+    await expect(call('notes', [{ kind: 'list' }])).resolves.toEqual({
       kind: 'list',
       notes: [],
     });
-    await call.call(desktop, 'operate', [{ kind: 'duplicate', sources: ['/Granted/a.txt'] }], 1);
+    await call('operate', [{ kind: 'duplicate', sources: ['/Granted/a.txt'] }]);
     expect(operationsStart).toHaveBeenLastCalledWith(
       { kind: 'duplicate', sources: ['/Granted/a.txt'] },
       'person',
     );
 
     // 2. Agent command's calls echoing the desktop-issued dispatch ID are attributed to 'agent' and refused for private/program APIs.
-    await expect(call.call(desktop, 'notes', [{ kind: 'list' }], 1, issuedID)).rejects.toThrow(
+    await expect(call('notes', [{ kind: 'list' }], issuedID)).rejects.toThrow(
       'Notes are private to the person.',
     );
-    await call.call(
-      desktop,
-      'operate',
-      [{ kind: 'duplicate', sources: ['/Granted/a.txt'] }],
-      1,
-      issuedID,
-    );
+    await call('operate', [{ kind: 'duplicate', sources: ['/Granted/a.txt'] }], issuedID);
     expect(operationsStart).toHaveBeenLastCalledWith(
       { kind: 'duplicate', sources: ['/Granted/a.txt'] },
       'agent',
     );
     await expect(
-      call.call(
-        desktop,
+      call(
         'customExecute',
         [
           'action-1',
           { workspaceID: 'w', rootID: 'r', paneID: 'p', directory: '/Granted', selection: [] },
           {},
         ],
-        1,
         issuedID,
       ),
     ).rejects.toThrow('Agents cannot run programs or shell scripts.');
 
     // 3. Unissued or wrong-window dispatch IDs are rejected before reaching any handler.
     expect(() =>
-      call.call(
-        desktop,
-        'operate',
-        [{ kind: 'duplicate', sources: ['/Granted/a.txt'] }],
-        1,
-        'forged-id',
-      ),
+      call('operate', [{ kind: 'duplicate', sources: ['/Granted/a.txt'] }], 'forged-id'),
     ).toThrow('dispatch');
 
     // 4. After the agent command finishes, a late call echoing its expired desktop-issued ID STILL lowers authority to 'agent'.
-    call.call(desktop, 'agentCommandResult', [issuedID], 1);
+    call('agentCommandResult', [issuedID]);
     await pending;
-    await expect(call.call(desktop, 'notes', [{ kind: 'list' }], 1, issuedID)).rejects.toThrow(
+    await expect(call('notes', [{ kind: 'list' }], issuedID)).rejects.toThrow(
       'Notes are private to the person.',
     );
-    await call.call(
-      desktop,
-      'operate',
-      [{ kind: 'duplicate', sources: ['/Granted/a.txt'] }],
-      1,
-      issuedID,
-    );
+    await call('operate', [{ kind: 'duplicate', sources: ['/Granted/a.txt'] }], issuedID);
     expect(operationsStart).toHaveBeenLastCalledWith(
       { kind: 'duplicate', sources: ['/Granted/a.txt'] },
       'agent',
@@ -709,73 +666,15 @@ describe('desktop-issued per-request agent dispatch IDs', () => {
   it('retains actor agent past the 25-second timeout when a late tagged IPC call arrives', async () => {
     vi.useFakeTimers();
     try {
-      const desktop = Object.create(Desktop.prototype) as Desktop;
-      const sent: { id?: string; type?: string }[] = [];
-      const windowStub = {
-        isDestroyed: () => false,
-        webContents: {
-          id: 7,
-          isDestroyed: () => false,
-          send: (_channel: string, event: { id?: string; type?: string }) => sent.push(event),
-        },
-      };
       const operationsStart = vi.fn(() => 'job-1');
-      Reflect.set(desktop, 'windows', new Map([[7, { role: 'viewer', window: windowStub }]]));
-      Reflect.set(desktop, 'agentCommands', new Map());
-      Reflect.set(desktop, 'issuedDispatches', new Map());
-      Reflect.set(desktop, 'requestDispatch', new AsyncLocalStorage());
-      Reflect.set(desktop, 'activity', { within: (_ctx: unknown, work: () => unknown) => work() });
-      Reflect.set(desktop, 'operations', {
-        start: operationsStart,
-        load: vi.fn(),
-        all: vi.fn(() => []),
-        dismiss: vi.fn(),
-        cancel: vi.fn(),
-        resolve: vi.fn(),
-        undo: vi.fn(),
-        redo: vi.fn(),
-      });
-      Reflect.set(desktop, 'fabrication', { rememberOperation: vi.fn(async () => {}) });
-      Reflect.set(desktop, 'transforms', {});
-      Reflect.set(desktop, 'options', { openSettings: vi.fn() });
-      Reflect.set(desktop, 'settings', { snapshot: vi.fn() });
-
-      const dispatchAgentEvent = Reflect.get(desktop, 'dispatchAgentEvent') as (
-        owner: number,
-        payload: unknown,
-      ) => Promise<void>;
-      const call = Reflect.get(desktop, 'call') as (
-        method: string,
-        args: unknown,
-        senderID: number,
-        dispatchID?: unknown,
-      ) => unknown;
-
-      const pending = dispatchAgentEvent.call(desktop, 7, {
-        type: 'agent-command',
-        command: 'duplicate',
-        target: {
-          workspaceID: 'w',
-          rootID: 'r',
-          paneID: 'p',
-          directory: '/Granted',
-          selection: [],
-        },
-      });
-      const issuedID = sent.find((event) => event.type === 'agent-command')?.id;
+      const { pending, issuedID, call } = dispatchFixture(7, operationsStart);
       expect(typeof issuedID).toBe('string');
 
       const settled = pending.catch((error) => error);
       await vi.advanceTimersByTimeAsync(25_001);
       expect(await settled).toBeInstanceOf(Error);
 
-      await call.call(
-        desktop,
-        'operate',
-        [{ kind: 'duplicate', sources: ['/Granted/a.txt'] }],
-        7,
-        issuedID,
-      );
+      await call('operate', [{ kind: 'duplicate', sources: ['/Granted/a.txt'] }], issuedID);
       expect(operationsStart).toHaveBeenLastCalledWith(
         { kind: 'duplicate', sources: ['/Granted/a.txt'] },
         'agent',

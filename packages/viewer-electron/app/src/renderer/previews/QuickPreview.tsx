@@ -278,6 +278,7 @@ function OnePreview({
   return (
     <Dialog
       title={baseName(path)}
+      fileTitle
       wide
       className="quick-preview-dialog"
       tools={<QuickPreviewTools />}

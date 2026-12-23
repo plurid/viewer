@@ -1,6 +1,40 @@
+import { tr } from '@/domain/language/text';
+import type { SettingDefinition } from '@/domain/preferences/catalog';
 import { providerKinds, providerPresets } from '@/domain/models/providers';
 import type { ApplicationSettings } from '@/domain/services';
 import { commonSearchExclusions } from '@/domain/search/exclusions';
+
+const contains = (texts: readonly string[], typed: string) =>
+  texts.join(' ').toLowerCase().includes(typed);
+/**
+ * The settings whose words hold what is typed, those found in the person's own language before
+ * those only their English words find. A section keeps its rows together, under one heading.
+ */
+export function settingsMatching(
+  definitions: readonly SettingDefinition[],
+  query: string,
+): SettingDefinition[] {
+  const typed = query.trim().toLowerCase();
+  const found = definitions.flatMap((definition) => {
+    const texts = [
+      definition.label,
+      definition.category,
+      definition.detail ?? '',
+      definition.section ?? '',
+    ].filter(Boolean);
+    const own = contains(
+      texts.map((text) => tr(text)),
+      typed,
+    );
+    if (!own && !contains(texts, typed)) return [];
+    return [{ definition, own, group: definition.section ?? definition.path }];
+  });
+  const leading = new Set(found.filter(({ own }) => own).map(({ group }) => group));
+  return [
+    ...found.filter(({ group }) => leading.has(group)),
+    ...found.filter(({ group }) => !leading.has(group)),
+  ].map(({ definition }) => definition);
+}
 
 /** Categories whose settings live in dedicated editors, offered when a search matches them. */
 export function settingsDiscovery(settings: ApplicationSettings, query: string) {
@@ -56,7 +90,6 @@ export function settingsDiscovery(settings: ApplicationSettings, query: string) 
     // a category is found by its own name too: "shortcut" finds Shortcuts (2026-10-23)
   ].filter(
     (item) =>
-      query &&
-      (item.category + ' ' + item.terms).toLowerCase().includes(query.trim().toLowerCase()),
+      query && contains([item.category, tr(item.category), item.terms], query.trim().toLowerCase()),
   );
 }

@@ -352,7 +352,10 @@ export function FileEditor({
       {header ? createPortal(toolbar, header) : toolbar}
       {conflict === 'changed' && (
         <p className="inline-warning editing-bar" role="alert">
-          {tr('{name} changed on disk since it was opened.', { name })}
+          {tr(
+            '{name} changed on disk since it was opened. Reload replaces your unsaved edits with the version on disk. Save Over It moves that version to the Trash.',
+            { name },
+          )}
           <button onClick={() => void reload().catch(report)}>{tr('Reload')}</button>
           <button onClick={() => void saveOver().catch(report)}>{tr('Save Over It')}</button>
           <button onClick={() => setConflict(null)}>{tr('Cancel')}</button>

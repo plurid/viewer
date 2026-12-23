@@ -27,6 +27,24 @@ and title. Opening a file reads the final 1 MiB and shows up to 100 recent user 
 messages, each up to 8,000 characters. Lines over 131,072 characters are skipped. A changed file
 requires a refresh. The installed client lists can also be partial.
 
+### What is new
+
+A conversation that changed after you last saw it has a small dot and **New since** with the time of
+that look. Its project shows how many are new, those behind **Show More** included, and the earliest
+of those times.
+
+- A conversation counts as seen once its row, or the conversation itself, has been in sight for a
+  second with nothing moving, in a window that has your focus. One further down the list, covered or
+  too small to read stays new.
+- Marks stay until you close the list. The next time you open it, what you saw is no longer marked.
+- Nothing is marked before your first look. A conversation that already existed then, and that you
+  have not seen, becomes new when it changes.
+- Viewer keeps this across restarts in `agent-seen-v1.json` in its private data: for up to 2,000
+  conversations an ID, the time of the version you saw and the time you saw it. It holds no title,
+  folder or message. **Disconnect** leaves these entries.
+- Connected history is read when you connect or refresh it, so a mark follows the last **Refresh**.
+- An agent cannot read the marks or clear them.
+
 **Catch Up…** starts with the latest conversation from each of up to 16 matching projects. Only
 conversations with a project can contribute. A brief uses the first available user message and
 recent messages, excluding tool entries. Check the excerpts for private details, including paths or
@@ -180,11 +198,11 @@ sharing permits at most 10 matches with one provider and a goal of up to 8,000 c
 **Notify when an agent finishes or needs you** in **Settings → Agents** shows a macOS notification.
 It is off until you turn it on. A notification never starts, resumes or approves anything.
 
-| Source                                      | Tells you when                                                                                    |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| A run you start in Viewer                   | It completes, finishes a batch and waits for evidence, needs a decision, fails or reaches a limit |
-| A session a connected client reports        | Its status becomes `waiting`, `done` or `failed`                                                  |
-| A watched Codex or Claude Code conversation | A turn ends. A Claude Code turn that ends in a usage limit or a provider error reads **failed**   |
+| Source                                      | Tells you when                                                                                                                               |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| A run you start in Viewer                   | It completes, finishes a batch and waits for evidence, needs a decision, fails or reaches a limit                                            |
+| A session a connected client reports        | Its status becomes `waiting`, `done` or `failed`                                                                                             |
+| A watched Codex or Claude Code conversation | A turn ends, or the client asks you a question and waits. A Claude Code turn that ends in a usage limit or a provider error reads **failed** |
 
 **Stop Now**, **Finish Batch** on a waiting run and closing the window show nothing: you did those
 yourself.
@@ -222,15 +240,29 @@ and looks for the client's own record that the turn ended:
 | Codex       | The conversation ends with its `task_complete` event                                           |
 | Claude Code | Its last reply stopped for a reason other than a tool call, or a turn duration follows a reply |
 
+In the same lines Viewer looks for a question that the client recorded without an answer:
+
+| Client      | It waits for you when                                                                                 |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| Codex       | A `request_user_input` call has no output                                                             |
+| Claude Code | An `AskUserQuestion` call, or an `ExitPlanMode` call that presents a plan for approval, has no result |
+
+The notification reads **Codex needs you** or **Claude Code needs you**, once for each question. A
+question you answer before the conversation rests shows nothing. The question's own words are
+neither shown nor spoken.
+
+**A permission prompt is not reported.** Neither client's conversation file tells one apart: a
+command that waits for your permission is recorded the same way as a command that is running. Viewer
+does not guess it from a conversation that has gone quiet.
+
 Viewer then reads the first 64 KiB for the project and the title. A Codex title can also come from
 the last 4 MiB of `~/.codex/session_index.jsonl`.
 
-- Only a turn that ends after the watch began is reported. Editing or reopening a conversation shows
-  nothing.
+- Only a turn that ends, or a question asked, after the watch began is reported. Editing or
+  reopening a conversation shows nothing.
 - A turn you interrupt shows nothing.
 - A Codex background run and a helper's conversation show nothing: they report to the agent that
   started them.
-- Viewer cannot tell that a client waits for your permission in the middle of a turn.
 - Links, another user's files and lines over 131,072 characters are skipped, as in
   [local history](#local-history).
 - Nothing is indexed, kept or sent to a model. A watch does not connect **Local History**, and

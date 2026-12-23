@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EditorSelection, EditorState, StateEffect, Transaction } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import {
@@ -20,6 +20,13 @@ import { useMeasuredAtRest } from '@/renderer/previews/editor/measure';
 import { editorLanguages } from '@/renderer/previews/editor/languages';
 import { trimTrailingWhitespace } from '@/domain/editing/documents';
 import { report } from '@/renderer/state/store';
+import {
+  placeIn,
+  placeSelection,
+  readPlace,
+  restoreScroll,
+  type EditorPlace,
+} from './editor-place';
 
 export interface DiffNavigation {
   next(): void;
@@ -31,9 +38,18 @@ export const MergeContext = createContext<{
   mode: 'split' | 'unified';
   editable: boolean;
   navigation: { current: DiffNavigation | null };
-}>({ original: '', mode: 'split', editable: false, navigation: { current: null } });
+  /** Where the person was, kept by the plane: a new version of the right file is a new editor. */
+  place: { current: EditorPlace | null };
+}>({
+  original: '',
+  mode: 'split',
+  editable: false,
+  navigation: { current: null },
+  place: { current: null },
+});
 
-/** Mode changes preserve the right document's selection and CodeMirror history field. */
+/** A change of mode or of the left text keeps the right document, its selection and its CodeMirror
+ * history field; every change keeps the scroll position and the chosen difference. */
 export default function MergeEditor(props: TextEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const previous = useRef<EditorState | undefined>(undefined);
@@ -41,13 +57,20 @@ export default function MergeEditor(props: TextEditorProps) {
   useMeasuredAtRest(views);
   const callbacks = useRef(props);
   callbacks.current = props;
-  const { original, mode, editable, navigation } = useContext(MergeContext);
+  const { original, mode, editable, navigation, place } = useContext(MergeContext);
+  const keepPlace = useRef<(() => void) | undefined>(undefined);
+  // a layout effect ends while the editor is still in the page, where it can be measured
+  useLayoutEffect(() => () => keepPlace.current?.(), []);
+  // an edited text is the editor's own; a read-only one is replaced by its newer version
+  const shownText = editable ? '' : props.text;
 
   useEffect(() => {
     if (!host.current) return;
     const retained = previous.current;
     const retainedHistory = retained?.field(historyField);
-    const text = retained?.sliceDoc() ?? props.text;
+    const text = (editable ? retained?.sliceDoc() : undefined) ?? props.text;
+    const kept = place.current && placeIn(place.current, text.replace(/\r\n?/g, '\n'));
+    const selection = kept ? placeSelection(kept) : undefined;
     const extensions = [
       history(),
       ...(retainedHistory ? [historyField.init(() => retainedHistory)] : []),
@@ -77,7 +100,7 @@ export default function MergeEditor(props: TextEditorProps) {
             EditorView.editable.of(false),
           ],
         },
-        b: { doc: text, selection: retained?.selection, extensions },
+        b: { doc: text, selection, extensions },
       });
       view = merged.b;
     } else {
@@ -85,12 +108,22 @@ export default function MergeEditor(props: TextEditorProps) {
         parent: host.current,
         state: EditorState.create({
           doc: text,
-          selection: retained?.selection,
+          selection,
           extensions: [...extensions, unifiedMergeView({ original, mergeControls: false })],
         }),
       });
     }
     setViews(merged ? [merged.a, view] : [view]);
+    // side by side, both texts scroll as one
+    const scroller = merged?.dom ?? view.scrollDOM;
+    if (kept) {
+      restoreScroll(view, scroller, kept);
+      // unless the person went on elsewhere while the files were read
+      if (kept.focused && document.activeElement === document.body) view.focus();
+    }
+    keepPlace.current = () => {
+      if (view.dom.isConnected) place.current = readPlace(view, scroller);
+    };
     let live = true;
     if (props.language) {
       void editorLanguages[props.language]?.()
@@ -139,6 +172,8 @@ export default function MergeEditor(props: TextEditorProps) {
     return () => {
       live = false;
       setViews([]);
+      keepPlace.current?.();
+      keepPlace.current = undefined;
       previous.current = view.state;
       callbacks.current.onFinal?.(view.state.sliceDoc());
       callbacks.current.onHandle(null);
@@ -148,7 +183,7 @@ export default function MergeEditor(props: TextEditorProps) {
     };
     // Document ownership stays with FileEditor; a new source is a new component key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [original, mode, editable, navigation, props.settings, props.language]);
+  }, [original, mode, editable, navigation, place, shownText, props.settings, props.language]);
 
   return (
     <div className="diff-text-editor text-editor" ref={host} style={editorFont(props.settings)} />

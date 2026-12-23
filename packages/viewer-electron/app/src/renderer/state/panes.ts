@@ -19,6 +19,7 @@ import type {
   OverviewPane,
   HelpPane,
   TranscriptPane,
+  CodesPane,
   BrowserPane,
   MediaPane,
   LayoutPane,
@@ -282,6 +283,7 @@ export function addContentPane(
     | OverviewPane
     | HelpPane
     | TranscriptPane
+    | CodesPane
     | ServerPane
     | BrowserPane
     | MediaPane

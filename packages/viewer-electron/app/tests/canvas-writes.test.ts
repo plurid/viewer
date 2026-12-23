@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CanvasState } from '@/domain/canvases/document';
-import { canvasInputWriter, flushCanvasWrites } from '@/renderer/canvases/writes';
+import { canvasInputWriter } from '@/renderer/canvases/input-writer';
+import { flushCanvasWrites } from '@/renderer/canvases/writes';
 import { deferred } from './support/deferred';
 
 describe('canvas input persistence', () => {

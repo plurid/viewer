@@ -4,6 +4,7 @@ import type { FileEntry } from '@/domain/contracts';
 import { gitBadge, type GitResult, type GitStatus } from '@/domain/comparison/git';
 import type { GitSnapshot, KnownRepository } from '@/domain/comparison/git';
 import { useViewer } from '@/renderer/state/store';
+import { whileVisible } from '@/renderer/app/while-visible';
 import { useWorkspace } from '@/renderer/workspace/context';
 import { pathContains } from '@/domain/files/paths';
 import { errorText } from '@/renderer/ui/error-text';
@@ -38,7 +39,7 @@ const folders = new Map<string, Subscription>();
 
 /** How often shown folders' Git status is read again, while the window is visible. */
 const pollInterval = 5000;
-let ticker: ReturnType<typeof setInterval> | undefined;
+let unfollow: (() => void) | undefined;
 
 /**
  * Every shown folder is read at once: folders of one repository then share a single scan
@@ -49,16 +50,14 @@ function refreshShown(): void {
     if (subscription.listeners.size) void refresh(path, subscription).catch(() => {});
 }
 function follow(): void {
-  if (ticker) return;
-  ticker = setInterval(() => {
-    if (!document.hidden) refreshShown();
-  }, pollInterval);
+  if (unfollow) return;
+  unfollow = whileVisible(refreshShown, pollInterval);
   window.addEventListener('focus', refreshShown);
 }
 function unfollowWhenUnused(): void {
   if ([...folders.values()].some((subscription) => subscription.listeners.size)) return;
-  clearInterval(ticker);
-  ticker = undefined;
+  unfollow?.();
+  unfollow = undefined;
   window.removeEventListener('focus', refreshShown);
 }
 

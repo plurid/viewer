@@ -1,5 +1,5 @@
 import { tr, trMessage } from '@/domain/language/text';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import type { ExecutionTask } from '@/domain/automation/actions';
 import { announce, report } from '@/renderer/state/store';
 import { followSnapshot } from '@/renderer/state/requests';
@@ -7,6 +7,7 @@ import type { DesktopEvent } from '@/domain/contracts';
 import { Panel, PanelSection } from '@/renderer/ui/Panel';
 import { Button, CopyButton, PathField } from '@/renderer/ui/primitives';
 import { useWorkspace } from '@/renderer/workspace/context';
+import { whileVisible } from '@/renderer/app/while-visible';
 import { useWindowEvent } from '@/renderer/app/window-events';
 import { plural } from '@/domain/plural';
 import { processOutcome } from '@/renderer/ui/status-labels';
@@ -25,11 +26,14 @@ export function ExecutionPanel() {
     setExpanded(true);
   });
   const running = tasks.filter((task) => task.status === 'running').length;
-  useEffect(() => {
-    if (!running) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [running]);
+  const timed = running > 0 && expanded && !dismissed && !quick.visible;
+  // before paint, so an opened panel never shows the seconds it was closed at
+  useLayoutEffect(() => {
+    if (!timed) return;
+    const tick = () => setNow(Date.now());
+    tick();
+    return whileVisible(tick, 1000);
+  }, [timed]);
   useEffect(() => {
     const following = followSnapshot<ExecutionTask[], DesktopEvent>({
       load: () => window.viewer.executionList(),

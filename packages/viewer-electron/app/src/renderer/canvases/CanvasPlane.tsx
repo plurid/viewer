@@ -1,6 +1,7 @@
 import { tr, trMessage } from '@/domain/language/text';
 import { ReconstructionPanel } from './ReconstructionPanel';
-import { canvasInputWriter, flushCanvasWrites } from './writes';
+import { canvasInputWriter } from './input-writer';
+import { flushCanvasWrites } from './writes';
 import { acceptsDrop, droppedPaths } from '@/renderer/explorer/sections';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CanvasPane as Pane } from '@/domain/contracts';

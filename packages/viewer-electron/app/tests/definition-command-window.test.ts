@@ -25,7 +25,7 @@ const profile = { id: 'custom', name: 'Custom', executable: '/bin/zsh', args: ['
 beforeEach(async () => {
   root = await realpath(await temporaryRoot('viewer-command-window-'));
   desktop = Object.create(Desktop.prototype) as Desktop;
-  Reflect.set(desktop, 'window', front);
+  Reflect.set(desktop, 'records', { front });
   native.ask.mockClear();
   vi.mocked(owner.isDestroyed).mockReturnValue(false);
   confirmations = new ExecutionConfirmations(root, (...args) =>

@@ -1873,10 +1873,6 @@ export const japanese: Catalog = {
     'Related file path': '関連ファイルのパス',
     'Save Note': 'メモを保存',
     'Watch {value} conversations': '{value}の会話を監視',
-    'Tells you when a turn ends in a conversation you run in {value}, ':
-      '{value}で実行中の会話で応答が終わると知らせます。 ',
-    'from the end of each conversation under {value}. ':
-      '{value}内の各会話の末尾だけを読み取ります。 ',
     'Needs notifications on.': '通知をオンにする必要があります。',
     'This version of Viewer shows no notifications.':
       'このバージョンのViewerは通知を表示しません。',
@@ -3339,8 +3335,6 @@ export const japanese: Catalog = {
     'Back to Preview': 'プレビューに戻る',
     'Opening for editing…': '編集用に開いています…',
     'Done editing': '編集を終了',
-    '{name} changed on disk since it was opened.':
-      '“{name}”は、開いた後にディスク上で変更されました。',
     'Save Over It': '上書き保存',
     '{name} changed on disk after these unsaved edits were made. Saving them moves the version on disk to the Trash.':
       '“{name}”は、この未保存の編集の後にディスク上で変更されました。編集を保存すると、ディスク上のバージョンはゴミ箱に入ります。',
@@ -10438,10 +10432,6 @@ export const japanese: Catalog = {
     'Show {client} history in Viewer?': '{client}の履歴をViewerに表示しますか?',
     'All Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.':
       '接続を解除するか終了するまで、Viewerのすべてのウインドウでこの履歴を見られます。個人的な情報が含まれることがあります。モデルには何も送信されません。',
-    'Watch {client} conversations for finished turns?':
-      '{client}の会話を監視して、応答の完了を知らせますか?',
-    'It looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
-      'クライアント自身が残す応答完了の記録を探し、プロジェクトと会話のタイトルを通知に表示します。モデルには何も送信されず、何も開始または再開されません。読み取るのは、通知がオンの間だけです。「設定」→「エージェント」でオフにするまで、この許可は続きます。',
     'Send the reviewed photo and object mask to fal.ai for Meta SAM 3D Objects. This is a paid generation using your fal account. Only these two images are sent. Selection: {prompt}':
       '確認した写真とオブジェクトのマスクを、Meta SAM 3D Objects用にfal.aiへ送信します。これはfalのアカウントを使う有料の生成です。送信するのはこの2つの画像だけです。選択: {prompt}',
     'Clients with Viewer’s agent token can read and search these folders and propose changes for your review:':
@@ -13046,6 +13036,92 @@ export const japanese: Catalog = {
       'Viewerの計測では、穴{number}と穴{number2}のy方向の間隔は{length}',
     'Viewer measured {length} between holes {number} and {number2} center to center':
       'Viewerの計測では、穴{number}と穴{number2}の中心間距離は{length}',
+    'Codes actions': 'コードのアクション',
+    'Opening the codes…': 'コードを開いています…',
+    'Tells you when a turn ends or a question waits in a conversation you run in {client}, from the end of each conversation under {folder}.':
+      '{client}で実行中の会話で応答が終わったときや、質問が回答を待っているときに知らせます。{folder}内の各会話の末尾だけを読み取ります。',
+    '{count} changed after you ticked them. Check them before you copy.':
+      'チェックした後に変更されたもの: {count}。コピーする前に確認してください。',
+    '{count} you ticked no longer need copying: gone from the left, or now the same.':
+      'チェック済みでコピーが不要になったもの: {count}。左側からなくなったか、同じ内容になりました。',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The results are from before.':
+      '“{name}”は移動、名称変更、または削除されたか、ディスクが接続されていません。これは以前の結果です。',
+    'Viewer no longer follows changes in {name}: its access was turned off or its disk was ejected. The results are from {time}.':
+      'Viewerは“{name}”の変更を追跡しなくなりました。アクセスがオフになったか、ディスクが取り出されました。結果の時刻: {time}',
+    'Files here changed after this comparison, so its results can be out of date. Refresh compares again and keeps your ticks.':
+      'この比較の後にここのファイルが変更されたため、結果が古い可能性があります。“更新”をクリックすると、チェックを残したまま比較し直します。',
+    'These results are from {time}, and Viewer doesn’t know what changed since. Refresh compares again and keeps your ticks.':
+      'これは{time}の結果で、その後の変更はわかりません。“更新”をクリックすると、チェックを残したまま比較し直します。',
+    'Changed since you looked': '前回見た後に変更',
+    '{name} changed on disk since it was opened. Reload replaces your unsaved edits with the version on disk. Save Over It moves that version to the Trash.':
+      '“{name}”は、開いた後にディスク上で変更されました。“再読み込み”は未保存の編集をディスク上のバージョンに置き換えます。“上書き保存”はそのバージョンをゴミ箱に入れます。',
+    'Up to date · checked at {time}': '最新 · {time}に確認',
+    'Your unsaved edits are older than {name} · refreshed at {time}':
+      '未保存の編集は“{name}”より古いものです · {time}に更新',
+    'Both files changed · refreshed at {time}': '両方のファイルが変更されました · {time}に更新',
+    '{name} changed · refreshed at {time}': '“{name}”が変更されました · {time}に更新',
+    'Both files were moved, renamed or deleted, or their disk isn’t connected. The comparison shows the last versions Viewer read.':
+      '両方のファイルが移動、名称変更、または削除されたか、ディスクが接続されていません。Viewerが最後に読み取ったバージョンを比較に表示しています。',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The comparison shows the last version Viewer read.':
+      '“{name}”は移動、名称変更、または削除されたか、ディスクが接続されていません。Viewerが最後に読み取ったバージョンを比較に表示しています。',
+    '{name} changed, but Viewer couldn’t read the new version. The comparison shows the older one. {reason}':
+      '“{name}”は変更されましたが、新しいバージョンを読み取れませんでした。比較には古いバージョンを表示しています。{reason}',
+    '{name} changed after you made these edits. Refresh shows its new version and keeps your unsaved edits.':
+      'この編集の後に“{name}”が変更されました。“更新”をクリックすると、未保存の編集を残したまま新しいバージョンを表示します。',
+    '{name} changed. The comparison shows the older version.':
+      '“{name}”が変更されました。比較には古いバージョンを表示しています。',
+    'Refresh Comparison': '比較を更新',
+    'Open a comparison to refresh.': '更新する比較を開いてください。',
+    'Read Codes…': 'コードを読み取る…',
+    'Select images or PDFs, or one folder.': '画像かPDF、または1つのフォルダを選択してください。',
+    'It holds more than the {foundCodeLimit} codes listed for one picture.':
+      '1つの画像について表示できる{foundCodeLimit}個を超えるコードが含まれています。',
+    '{pages} of its {count} pages were read.': '{count}ページ中{pages}ページを読み取りました。',
+    'Viewer reads at most {count} PDF pages at a time. Read the rest separately.':
+      'Viewerが一度に読み取れるPDFは{count}ページまでです。残りは別に読み取ってください。',
+    'The table is full at {count} codes. Read the remaining files separately.':
+      '表がいっぱいです({count}個のコード)。残りのファイルは別に読み取ってください。',
+    'The files could not be found. They may have moved.':
+      'ファイルが見つかりませんでした。移動された可能性があります。',
+    'Not on this Mac. Download it, then read again.':
+      'このMacにありません。ダウンロードしてから、もう一度読み取ってください。',
+    'No code was found.': 'コードは見つかりませんでした。',
+    'Listing the files…': 'ファイルを一覧にしています…',
+    '{finished} of {total} files read · {codes}':
+      '{total}個中{finished}個のファイルを読み取り済み · {codes}',
+    'Stopped after {finished} of {total} files · {codes}':
+      '{total}個中{finished}個のファイルで停止 · {codes}',
+    '{files} read · {codes}': '{files}を読み取り済み · {codes}',
+    'Nothing read yet': 'まだ何も読み取っていません',
+    'Press Read Codes to read the QR codes and barcodes in these files.':
+      'これらのファイルのQRコードとバーコードを読み取るには、“コードを読み取る”をクリックしてください。',
+    'The files could not be read': 'ファイルを読み取れませんでした',
+    'Codes are listed here as they are found.': '見つかったコードから順にここに表示されます。',
+    'No codes yet': 'コードはまだありません',
+    'The reading stopped before it found one.': 'コードが見つかる前に読み取りが停止しました。',
+    'No codes found': 'コードが見つかりません',
+    'No QR code or barcode was found in these files.':
+      'これらのファイルにQRコードやバーコードは見つかりませんでした。',
+    'Nothing to read': '読み取るものがありません',
+    'There is no image or PDF here.': 'ここには画像もPDFもありません。',
+    'Saving the table in {folder}': '表を“{folder}”に保存中',
+    'Read Codes': 'コードを読み取る',
+    'Read Again': 'もう一度読み取る',
+    'Files read': '読み取ったファイル',
+    'Return, or a double-click on the row': 'Returnキー、または行をダブルクリック',
+    'Open File': 'ファイルを開く',
+    'Save as CSV': 'CSVとして保存',
+    'New since {time}': '{time}以降の新着',
+    'left out': '省略',
+    'Kind of code': 'コードの種類',
+    Content: '内容',
+    Repeated: '重複',
+    '{times} times': '{times}回',
+    'Times found': '見つかった回数',
+    'Watch {client} conversations for finished turns and questions?':
+      '{client}の会話を監視して、応答の完了と質問を知らせますか?',
+    'It looks for the client’s own record that a turn ended or that it asks you a question, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
+      'クライアント自身が残す応答完了や質問の記録を探し、プロジェクトと会話のタイトルを通知に表示します。モデルには何も送信されず、何も開始または再開されません。読み取るのは、通知がオンの間だけです。「設定」→「エージェント」でオフにするまで、この許可は続きます。',
   },
   counted: {
     '{count} action': { other: '{count}個のアクション' },
@@ -13215,5 +13291,10 @@ export const japanese: Catalog = {
     '{count} word': { other: '{count}語' },
     '{count} symbolic link': { other: '{count}個のシンボリックリンク' },
     '{count} place': { other: '{count}か所' },
+    'Viewer reads {limit} files at a time. {count} more was not read: read it separately.': {
+      other:
+        'Viewerが一度に読み取るファイルは{limit}個です。残りの{count}個は読み取っていません。別に読み取ってください。',
+    },
+    '{count} new since {time}': { other: '{time}以降の新着{count}件' },
   },
 };

@@ -1,16 +1,18 @@
 import { tr } from '@/domain/language/text';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DiffPane as DiffRecord } from '@/domain/contracts';
 import type { DiffSource } from '@/domain/comparison/diff';
 import { FileEditor } from '@/renderer/editing/FileEditor';
 import { Failure, Loading } from '@/renderer/ui/primitives';
-import { updatePane } from '@/renderer/state/store';
+import { updatePane, useViewer } from '@/renderer/state/store';
 import MergeEditor, { MergeContext, type DiffNavigation } from './MergeEditor';
 import ImageDiff from './ImageDiff';
+import { OutdatedLine, RefreshNote } from './ComparisonStatus';
+import type { EditorPlace } from './editor-place';
+import { registerComparison } from './open-comparisons';
 import { useComparisonSession } from './useComparisonSession';
 import { imageComparisonMode, imageComparisonModes, textComparisonModes } from './modes';
-import { useViewer } from '@/renderer/state/store';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { FileName } from '@/renderer/ui/FileName';
 import { PathLabel } from '@/renderer/ui/PathLabel';
@@ -34,12 +36,19 @@ function SourceName({ source }: { source: DiffSource }) {
 
 export default function DiffPlane({ pane }: { pane: DiffRecord }) {
   const navigation = useRef<DiffNavigation | null>(null);
+  const place = useRef<EditorPlace | null>(null);
   const [generation, setGeneration] = useState(0);
   const [editing, setEditing] = useState(true);
   const editorSettings = useViewer((state) => effectiveWindowSettings(state).editor);
 
-  const session = useComparisonSession(pane.id, pane.left, pane.right, generation);
-  const loaded = session.status === 'ready' ? session.content : null;
+  const { state, refresh } = useComparisonSession(pane.id, pane.left, pane.right, generation);
+  const loaded = state.status === 'ready' ? state.content : null;
+  const failed = state.status === 'failed';
+  const startAgain = () => setGeneration((value) => value + 1);
+  useEffect(
+    () => registerComparison(pane.id, failed ? startAgain : refresh),
+    [pane.id, failed, refresh],
+  );
 
   const mode: 'split' | 'unified' = pane.mode === 'unified' ? 'unified' : 'split';
   const context = useMemo(
@@ -48,19 +57,16 @@ export default function DiffPlane({ pane }: { pane: DiffRecord }) {
       mode,
       editable: pane.right.kind === 'file' && editing,
       navigation,
+      place,
     }),
     [loaded?.original, mode, pane.right.kind, editing],
   );
 
-  if (session.status === 'failed')
+  if (state.status === 'failed')
     return (
-      <Failure
-        title={tr("Can't compare these files")}
-        detail={session.error}
-        onRetry={() => setGeneration((value) => value + 1)}
-      />
+      <Failure title={tr("Can't compare these files")} detail={state.error} onRetry={startAgain} />
     );
-  if (!loaded) return <Loading label={tr('Opening comparison…')} />;
+  if (state.status !== 'ready' || !loaded) return <Loading label={tr('Opening comparison…')} />;
   const modes = loaded.image ? imageComparisonModes : textComparisonModes;
   const readOnly = (reason?: string) => (
     <>
@@ -97,7 +103,16 @@ export default function DiffPlane({ pane }: { pane: DiffRecord }) {
             <button onClick={() => navigation.current?.next()}>{tr('Next Change')}</button>
           </>
         )}
+        {state.refreshed && (
+          <RefreshNote refreshed={state.refreshed} unsavedEdits={!!pane.bufferID} />
+        )}
       </div>
+      <OutdatedLine
+        outdated={state.outdated}
+        unsavedEdits={!!pane.bufferID}
+        refreshing={state.refreshing}
+        onRefresh={refresh}
+      />
       <div className="diff-sources">
         <SourceName source={pane.left} />
         <SourceName source={pane.right} />
@@ -115,7 +130,7 @@ export default function DiffPlane({ pane }: { pane: DiffRecord }) {
               unavailable={readOnly}
               onClose={() => {
                 setEditing(false);
-                setGeneration((value) => value + 1);
+                startAgain();
               }}
               onSaveAs={(file) =>
                 updatePane(pane.id, {

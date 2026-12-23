@@ -316,7 +316,7 @@ export default function ImagePreview(
         },
         {
           id: 'image-actual-size',
-          icon: 'image',
+          icon: 'actual-size',
           label: 'Actual Size',
           aliases: ['100%', 'one to one', 'pixels', 'zoom to 100%'],
           available: available && scale > 0,

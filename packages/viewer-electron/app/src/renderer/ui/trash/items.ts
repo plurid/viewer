@@ -1,6 +1,7 @@
 import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import type { TrashItem } from '@/domain/files/trash';
+import { fullDay } from '@/renderer/ui/dates';
 import type { IconName } from '@/renderer/ui/Icon';
 
 /** A Trash item in the shape the shared selection model and file icons expect. */
@@ -27,7 +28,7 @@ export const asFile = (item: TrashItem): FileEntry => ({
 export const trashDate = (value?: string | number) => {
   if (!value) return tr('No date');
   const time = new Date(value);
-  return Number.isNaN(time.valueOf()) ? tr('No date') : time.toLocaleDateString();
+  return Number.isNaN(time.valueOf()) ? tr('No date') : fullDay(time.valueOf());
 };
 export type MenuAction = {
   id: string;

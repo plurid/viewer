@@ -30,6 +30,7 @@ import { buffersGeneration, heldBuffer, subscribeBuffers } from '@/renderer/edit
 import { GitBranch } from '@/renderer/git/status';
 import { DiscoverButton, PinnedTools } from '@/renderer/commands/PinnedTools';
 import { effectiveWindowUI } from '@/renderer/state/effective-ui';
+import { planeIcon } from './plane-icon';
 import { RelatedPlanes } from './RelatedPlanes';
 import { useShortcutGlyphs } from '@/renderer/keys/hints';
 import { headerItem, headerMenu, spillMenu, useHeaderOverflow } from './header-overflow';
@@ -320,24 +321,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
           if (pane?.type === 'folder') run('path');
         }}
       >
-        <Icon
-          name={
-            onServer
-              ? 'network'
-              : pane?.type === 'folder'
-                ? 'folder'
-                : pane?.type === 'terminal'
-                  ? 'terminal'
-                  : pane?.type === 'server'
-                    ? 'code'
-                    : pane?.type === 'help'
-                      ? 'help'
-                      : pane?.type === 'transcript'
-                        ? 'microphone'
-                        : 'file'
-          }
-          size={16}
-        />
+        <Icon name={onServer ? 'network' : planeIcon(pane)} size={16} />
         {onServer && server && baseName(pane.path) === '/' ? (
           // the server's top folder goes by the server's name
           <span className="plane-title">{server.connection.name}</span>
@@ -484,9 +468,11 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
                           ? tr('Transcript actions')
                           : pane?.type === 'layout'
                             ? tr('Layout actions')
-                            : pane?.type === 'server'
-                              ? tr('Server actions')
-                              : tr('Preview actions')
+                            : pane?.type === 'codes'
+                              ? tr('Codes actions')
+                              : pane?.type === 'server'
+                                ? tr('Server actions')
+                                : tr('Preview actions')
           }
           aria-haspopup="dialog"
           aria-expanded={menu?.kind === 'actions'}

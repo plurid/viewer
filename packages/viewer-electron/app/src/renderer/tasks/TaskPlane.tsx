@@ -24,6 +24,7 @@ import './tasks.css';
 import { SessionsDialog } from '@/renderer/chat/SessionsDialog';
 import type { AgentSessionSummary } from '@/domain/agents/sessions';
 import { statusLabel } from '@/renderer/ui/status-labels';
+import { fullDate, fullTime } from '@/renderer/ui/dates';
 
 /** What a task's tool is, in words: never the stored kind, such as `git-changes`. */
 const referenceKinds: Readonly<{ [Kind in TaskReference['kind']]: string }> = {
@@ -61,6 +62,7 @@ const paneKinds: Readonly<{ [Type in Pane['type']]: string }> = {
   overview: tr('Overview'),
   help: tr('Help'),
   transcript: tr('Live transcript'),
+  codes: tr('Codes'),
   task: tr('Task'),
   receipt: tr('Command receipt'),
 };
@@ -198,7 +200,7 @@ export default function TaskPlane({ pane, active }: { pane: Record; active: bool
         <p className="muted">
           {area.checkout.branch ?? tr('Folder task')}
           {area.checkout.commit ? ' · ' + area.checkout.commit.slice(0, 12) : ''}{' '}
-          {tr('· checked {value}', { value: new Date(area.checkout.observed).toLocaleString() })}
+          {tr('· checked {value}', { value: fullDate(area.checkout.observed) })}
         </p>
         <div className="task-actions">
           <button
@@ -315,7 +317,7 @@ export default function TaskPlane({ pane, active }: { pane: Record; active: bool
                       (session) => session.id === ref.externalSessionID,
                     );
                     return session
-                      ? `${sessionState(session)} · ${new Date(session.updated).toLocaleTimeString()}`
+                      ? `${sessionState(session)} · ${fullTime(session.updated)}`
                       : tr('Open to see its last report');
                   })()
                 : ref.kind === 'receipt'

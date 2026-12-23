@@ -1,3 +1,4 @@
+import type { CodeTableRequest } from './barcodes/batch';
 import type { FoundCodes, NewCodeRequest } from './barcodes/found';
 import type { PlaneFolderView } from './preferences/folder-presentation';
 import type { ObservationRequest, ObservationReply, WatchSummary } from './agents/observation';
@@ -162,6 +163,7 @@ import type { FolderSizeTask, ApplicationChoices, NativeApplication } from './fi
 import type { DiskUsage, DiskUsageAction } from './files/disk-usage';
 import type { FileChange } from './files/changes';
 import type { ComparisonRequest, ComparisonResult } from './comparison/folders';
+import type { ComparisonSourcesReport } from './comparison/sources';
 import type { DuplicateRequest, DuplicateResult } from './comparison/duplicates';
 import type { OperationPlanRequest, OperationPlanReply } from './operations/operation-plan';
 import type { CheckpointRequest, CheckpointReply } from './operations/change-plan';
@@ -435,6 +437,18 @@ export interface TranscriptPane {
   /** The folder a saved transcript is offered in. */
   path: string;
 }
+/**
+ * The codes of the images and PDFs chosen, or of a folder's own, in one table. What was read is the
+ * window's and is not saved with the plane: a restored one waits for Read Codes.
+ */
+export interface CodesPane {
+  id: string;
+  type: 'codes';
+  /** The folder read, or the one the first file is in; the CSV is saved there. */
+  path: string;
+  /** The files chosen; absent when the folder's own are read. */
+  sources?: string[];
+}
 export interface TaskPane {
   id: string;
   type: 'task';
@@ -471,7 +485,8 @@ export type Pane =
   | JournalPane
   | OverviewPane
   | HelpPane
-  | TranscriptPane;
+  | TranscriptPane
+  | CodesPane;
 /** Runtime kind catalog stays exhaustive as new plane records are added. */
 export const paneTypes = {
   task: 'task',
@@ -497,6 +512,7 @@ export const paneTypes = {
   overview: 'overview',
   help: 'help',
   transcript: 'transcript',
+  codes: 'codes',
 } as const satisfies { [Kind in Pane['type']]: Kind };
 export interface Workspace {
   id: string;
@@ -952,6 +968,7 @@ export type DesktopEvent =
   | { type: 'action'; plan: ActionPlan }
   | { type: 'file-changes'; changes: FileChange[]; folderHistoryRevision?: number }
   | { type: 'folder-changed'; path: string }
+  | { type: 'comparison-sources'; report: ComparisonSourcesReport }
   | { type: 'lens-changed'; folder: string }
   | { type: 'watch-error'; path: string; message: string; code?: string }
   | { type: 'search'; batch: SearchBatch }
@@ -1280,6 +1297,10 @@ export interface ViewerAPI {
   clipboardPaste(destination: string): Promise<ClipboardPaste | null>;
   /** The QR codes and barcodes in the picture a preview shows of a resource. */
   imageCodes(id: string, requestID: string): Promise<FoundCodes>;
+  /** The codes in a page this window drew, as PNG bytes. */
+  pictureCodes(png: Uint8Array<ArrayBuffer>): Promise<FoundCodes>;
+  /** Starts the job that writes a Codes table as a new CSV file. Resolves to the job's ID. */
+  saveCodeTable(request: CodeTableRequest): Promise<string>;
   /** Starts the job that writes a new, checked QR code file. Resolves to the job's ID. */
   createCode(request: NewCodeRequest): Promise<string>;
   fileDropPaths(files: File[]): Promise<string[]>;

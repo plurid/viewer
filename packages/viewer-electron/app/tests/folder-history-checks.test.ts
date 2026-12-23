@@ -1,13 +1,11 @@
-import { Desktop } from '@/desktop/bridge';
+import { RememberedFolders } from '@/desktop/windows/remembered-folders';
+import { WorkspaceSaves } from '@/desktop/windows/workspace-saves';
+import { createWorkspaceDefinitions } from '@/desktop/workspaces/desktop-workspaces';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
 import { defaultSettings } from '@/domain/services';
 import { temporaryRoot } from '@tools/temporary';
 import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
-import { BackgroundFolderHistory } from '@/desktop/files/folder-history';
-import type { SavedState } from '@/domain/contracts';
-import type { FolderVisitSave } from '@/domain/files/folder-visit-changes';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { CheckedFolder } from '@/domain/files/folder-checks';
 import { FolderHistoryChecks } from '@/desktop/windows/folder-history-checks';
@@ -75,13 +73,6 @@ afterEach(() => {
 it('keeps definition roots in their own lanes and cache while folder history remains immediately usable', async () => {
   const history = new FolderHistoryChecks('/fixtures/history-worker.cjs');
   const definitions = new FolderHistoryChecks('/fixtures/history-worker.cjs');
-  const desktop = Object.create(Desktop.prototype) as Desktop;
-  Object.assign(desktop, {
-    home: '/home/sample',
-    folderChecks: history,
-    definitionRootChecks: definitions,
-    settings: { snapshot: () => ({ settings: defaultSettings('/home/sample') }) },
-  });
   const directory = await temporaryRoot('viewer-definition-checker-wiring-');
   await writeFile(
     path.join(directory, 'workspaces.jsonc'),
@@ -100,17 +91,14 @@ it('keeps definition roots in their own lanes and cache while folder history rem
       },
     }),
   );
-  const create = Reflect.get(desktop, 'createWorkspaceDefinitions') as (
-    directory: string,
-    access: () => Promise<void>,
-    emit: () => void,
-  ) => WorkspaceDefinitions;
-  const service = create.call(
-    desktop,
+  const service = createWorkspaceDefinitions({
     directory,
-    async () => {},
-    () => {},
-  );
+    home: '/home/sample',
+    rootChecks: definitions,
+    settings: { snapshot: () => ({ settings: defaultSettings('/home/sample') }) },
+    access: async () => {},
+    emit: () => {},
+  } as unknown as Parameters<typeof createWorkspaceDefinitions>[0]);
   try {
     await service.load();
     vi.useFakeTimers();
@@ -263,7 +251,6 @@ it.each([
       clearRevision: 0,
       restored: {},
     });
-    const desktop = Object.create(Desktop.prototype) as Desktop;
     const emitted = vi.fn();
     const clearDeclared = vi.fn(async () => {
       if (failed === 'declared') throw new Error('Declared store EACCES');
@@ -272,29 +259,25 @@ it.each([
       if (failed === 'found') throw new Error('Found store EACCES');
     });
     const diagnose = vi.fn();
-    Object.assign(desktop, {
-      workspaceSessions: sessions,
-      folderChecks: checks,
-      folderHistoryPrepared: new BackgroundFolderHistory(),
+    const saves = new WorkspaceSaves({
+      sessions,
+      folders: new RememberedFolders({ checks, sessions, prepared: () => {} }),
       declaredCommands: { clearHistory: clearDeclared },
       foundWorkspaces: { clearHistory: clearFound, historyChanged: vi.fn() },
+      definitions: { clearFoundOffers: async () => {} },
       chats: { retain: () => {} },
-      storage: { save: async () => {} },
+      storage: { save: async () => {}, layoutProtected: false },
+      settings: { snapshot: () => ({ ui: state.ui, look: state.look, revision: 0 }) },
       activity: {
         at: (_context: unknown, work: () => Promise<unknown>) => work(),
         run: (_kind: string, _name: string, work: () => Promise<unknown>) => work(),
       },
-      withPreferences: (value: unknown) => value,
+      records: { assignWorkspace: () => {} },
       emit: emitted,
-      assignWorkspace: () => {},
-      options: { diagnose },
-    });
-    const save = Reflect.get(desktop, 'saveWorkspaces') as (
-      input: SavedState,
-      owner: number,
-      metadata: FolderVisitSave,
-    ) => Promise<unknown>;
-    const reply = await save.call(desktop, { ...state, visits: {}, recents: [] }, 1, {
+      settingsChanged: () => {},
+      diagnoseFailure: diagnose,
+    } as unknown as ConstructorParameters<typeof WorkspaceSaves>[0]);
+    const reply = await saves.save({ ...state, visits: {}, recents: [] }, 1, {
       id: 'clear',
       base: state.visits,
       clear,

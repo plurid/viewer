@@ -1,6 +1,7 @@
 import { appendFile, mkdir, realpath, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it, vi } from 'vitest';
+import { claudeQuestion, codexQuestion } from '@/desktop/agents/history-questions';
 import { claudeTurnEnd, codexTurnEnd } from '@/desktop/agents/history-turns';
 import { HistoryWatch } from '@/desktop/agents/history-watch';
 import type { AgentNotice } from '@/domain/agents/notices';
@@ -93,6 +94,76 @@ it('reads the end of a Codex turn from its completion event', () => {
   expect(
     codexTurnEnd(lines([{ type: 'event_msg', payload: { type: 'task_complete' } }])),
   ).toBeUndefined();
+});
+
+const calls = (seconds: number, name: string, id: string, reply = 'reply-1') => ({
+  type: 'assistant',
+  timestamp: at(seconds),
+  message: {
+    id: reply,
+    role: 'assistant',
+    stop_reason: 'tool_use',
+    content: [{ type: 'tool_use', name, id, input: {} }],
+  },
+});
+const result = (seconds: number, id: string) => ({
+  type: 'user',
+  timestamp: at(seconds),
+  message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, content: 'Yes' }] },
+});
+
+it('reads a question Claude Code left open, and none that was answered', () => {
+  const asks = calls(3, 'AskUserQuestion', 'ask');
+  expect(claudeQuestion(lines([prompt(1), asks]))).toEqual({
+    call: 'ask',
+    at: Date.parse(at(3)),
+  });
+  expect(claudeQuestion(lines([prompt(1), calls(3, 'ExitPlanMode', 'plan')]))?.call).toBe('plan');
+  // another tool of the same reply finishes while the question stays open
+  expect(
+    claudeQuestion(lines([prompt(1), calls(2, 'Read', 'read'), asks, result(4, 'read')]))?.call,
+  ).toBe('ask');
+  // the client's own notes, and a helper's work, answer nothing
+  expect(claudeQuestion(lines([asks, prompt(4, { isMeta: true }), { type: 'x' }]))?.call).toBe(
+    'ask',
+  );
+
+  expect(claudeQuestion(lines([asks, result(4, 'ask')]))).toBeUndefined();
+  expect(claudeQuestion(lines([asks, prompt(4)]))).toBeUndefined();
+  expect(claudeQuestion(lines([asks, calls(5, 'Read', 'read', 'reply-2')]))).toBeUndefined();
+  expect(claudeQuestion(lines([{ ...asks, isSidechain: true }]))).toBeUndefined();
+  expect(claudeQuestion(lines([{ ...asks, timestamp: undefined }]))).toBeUndefined();
+  // a command that waits for permission looks the same as one that runs: nothing is claimed
+  expect(claudeQuestion(lines([prompt(1), calls(2, 'Bash', 'run')]))).toBeUndefined();
+});
+
+const codexCall = (timestamp: string, name: string, id: string) => ({
+  type: 'response_item',
+  timestamp,
+  payload: { type: 'function_call', name, call_id: id, arguments: '{}' },
+});
+const codexOutput = (timestamp: string, id: string) => ({
+  type: 'response_item',
+  timestamp,
+  payload: { type: 'function_call_output', call_id: id, output: '{}' },
+});
+
+it('reads a question Codex left open, and none that was answered', () => {
+  const asks = codexCall(at(3), 'request_user_input', 'ask');
+  const event = (type: string) => ({ type: 'event_msg', timestamp: at(5), payload: { type } });
+  expect(codexQuestion(lines([event('task_started'), asks, event('token_count')]))).toEqual({
+    call: 'ask',
+    at: Date.parse(at(3)),
+  });
+  expect(codexQuestion(lines([asks, codexOutput(at(4), 'other')]))?.call).toBe('ask');
+  expect(codexQuestion(lines([asks, codexOutput(at(4), 'ask')]))).toBeUndefined();
+  expect(codexQuestion(lines([asks, event('turn_aborted')]))).toBeUndefined();
+  expect(codexQuestion(lines([asks, event('task_started')]))).toBeUndefined();
+  // this one lets the turn go on, and a command says nothing of a permission prompt
+  expect(
+    codexQuestion(lines([codexCall(at(3), 'request_user_input_async', 'later')])),
+  ).toBeUndefined();
+  expect(codexQuestion(lines([codexCall(at(3), 'shell', 'run')]))).toBeUndefined();
 });
 
 const codexID = '01a16c2b-2246-4001-802e-28465bc4845a';
@@ -212,6 +283,54 @@ it('tells of a Codex turn that ends after the watch began, once', async () => {
   expect(f.notices[1]!.key).not.toBe(f.notices[0]!.key);
   f.watch.close();
   expect(f.roots.size).toBe(0);
+});
+
+it('tells of a question once while it waits, and never of one already answered', async () => {
+  const f = await fixture();
+  await f.writeCodex('cli', [
+    codexCall('2026-10-12T09:00:00.000Z', 'request_user_input', 'asked-before-the-watch'),
+  ]);
+  await f.watch.start('codex');
+  const changed = () => f.roots.get(f.codexRoot)!.changed(f.codexName);
+  changed();
+  await f.rest();
+  expect(f.notices).toEqual([]);
+  await f.append(f.codexFile, codexOutput(f.later(1), 'asked-before-the-watch'));
+
+  await f.append(f.codexFile, codexCall(f.later(2), 'request_user_input', 'first'));
+  changed();
+  await vi.waitFor(() => expect(f.notices).toHaveLength(1));
+  expect(f.notices[0]).toMatchObject({
+    kind: 'waiting',
+    client: 'Codex',
+    directory: f.directory,
+    title: 'Compare both budgets',
+  });
+  // what is written while it waits is no second question
+  await f.append(f.codexFile, { type: 'token_usage_record' });
+  changed();
+  await f.rest();
+  expect(f.notices).toHaveLength(1);
+
+  // answered before the conversation came to rest
+  await f.append(f.codexFile, codexOutput(f.later(3), 'first'));
+  await f.append(f.codexFile, codexCall(f.later(4), 'request_user_input', 'second'));
+  await f.append(f.codexFile, codexOutput(f.later(5), 'second'));
+  changed();
+  await f.rest();
+  expect(f.notices).toHaveLength(1);
+
+  await f.append(f.codexFile, codexCall(f.later(6), 'request_user_input', 'third'));
+  changed();
+  await vi.waitFor(() => expect(f.notices).toHaveLength(2));
+  expect(f.notices[1]!.key).not.toBe(f.notices[0]!.key);
+
+  // a run another agent started asks that agent
+  await f.writeCodex('exec', [codexCall(f.later(7), 'request_user_input', 'background')]);
+  changed();
+  await f.rest();
+  expect(f.notices).toHaveLength(2);
+  f.watch.close();
 });
 
 it('says nothing of turns that ended before the watch, background runs and other files', async () => {

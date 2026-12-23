@@ -435,13 +435,3 @@
 .browser-column-resizer:focus-visible {
   background: var(--selection);
 }
-
-.folder-disclosure {
-  padding: 0;
-  width: 12px;
-  height: 20px;
-  flex: 0 0 12px;
-  background: transparent;
-  border: 0;
-  color: var(--muted);
-}

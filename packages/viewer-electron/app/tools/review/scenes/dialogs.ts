@@ -250,6 +250,17 @@ const dialogs: DialogScene[] = [
     selector: '.session-project',
   },
   {
+    id: 'whats-new',
+    title: 'What is new since the last look',
+    command: 'Where Are We?',
+    setup: { folder: samples, reportedSessions: 'seen' },
+    selector: '.session-project .session-new',
+    rules: [
+      'Two conversations have a dot and New since with a time; the third has neither.',
+      'Each project with news counts it on the line of its name, at the end.',
+    ],
+  },
+  {
     id: 'handoff',
     title: 'Review a handoff',
     command: 'Where Are We?',

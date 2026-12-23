@@ -6,6 +6,7 @@ import { receiptMarkdown } from '@/domain/automation/receipts';
 import { processOutcome } from '@/renderer/ui/status-labels';
 import { errorText } from '@/renderer/ui/error-text';
 import { CopyButton, Failure, Loading, PathField } from '@/renderer/ui/primitives';
+import { fullDate } from '@/renderer/ui/dates';
 import './tasks.css';
 export function receiptOutcome(receipt: Pick<CommandReceipt, 'status' | 'exitCode'>): string {
   return processOutcome(receipt);
@@ -92,7 +93,7 @@ export default function ReceiptPlane({ pane, active }: { pane: Record; active: b
       <header>
         <strong>{receiptOutcome(receipt)}</strong>
         <span className="muted">
-          {new Date(receipt.started).toLocaleString()}
+          {fullDate(receipt.started)}
           {receipt.ended !== undefined
             ? ' · ' + ((receipt.ended - receipt.started) / 1000).toFixed(1) + 's'
             : ''}

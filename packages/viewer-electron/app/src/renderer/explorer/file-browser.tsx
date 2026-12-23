@@ -382,6 +382,8 @@ export function useFileBrowser(input: FileBrowserInput) {
     selecting,
     selected,
     entries,
+    /** Whether the view shows each file's size: the Map never does, List while it has the column. */
+    showsSizes: mode === 'list' ? presentation.list.visible.size : mode !== 'map',
     tree,
     columns,
     directory,
@@ -420,6 +422,7 @@ export function FileBrowserView({
   }
 }
 
+const none: readonly FileEntry[] = [];
 /** The line under a files plane's items: how many there are, how many are chosen and their size. */
 export function FolderStatus({
   browser,
@@ -434,7 +437,9 @@ export function FolderStatus({
   /** The size of what is chosen, where the view has its own. */
   size?: ReactNode;
 }): ReactNode {
-  const { selected } = browser;
+  const { selected, showsSizes } = browser;
+  // a file's size is beside its name already; a folder's is said here once it is measured
+  const said = showsSizes && selected.length === 1 && !selected[0]!.directory;
   return (
     <footer className="folder-status">
       <span>
@@ -443,7 +448,7 @@ export function FolderStatus({
           ? ` · ${countedText(selected.length, '{count} selected', '{count} selected')}`
           : ''}
       </span>
-      {size ?? <SelectionSize entries={selected} fallback={fallback} />}
+      {size ?? <SelectionSize entries={said ? none : selected} fallback={fallback} />}
     </footer>
   );
 }

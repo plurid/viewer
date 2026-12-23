@@ -1862,10 +1862,6 @@ export const norwegian: Catalog = {
     'Related file path': 'Bane til relatert fil',
     'Save Note': 'Lagre notatet',
     'Watch {value} conversations': 'Følg med på samtaler i {value}',
-    'Tells you when a turn ends in a conversation you run in {value}, ':
-      'Forteller deg når en tur er ferdig i en samtale du kjører i {value}, ',
-    'from the end of each conversation under {value}. ':
-      'ut fra slutten av hver samtale under {value}. ',
     'Needs notifications on.': 'Krever at varslinger er på.',
     'This version of Viewer shows no notifications.':
       'Denne versjonen av Viewer viser ikke varslinger.',
@@ -3321,8 +3317,6 @@ export const norwegian: Catalog = {
     'Back to Preview': 'Tilbake til forhåndsvisning',
     'Opening for editing…': 'Åpner for redigering…',
     'Done editing': 'Avslutt redigeringen',
-    '{name} changed on disk since it was opened.':
-      '{name} er endret på disken siden den ble åpnet.',
     'Save Over It': 'Lagre over den',
     '{name} changed on disk after these unsaved edits were made. Saving them moves the version on disk to the Trash.':
       '{name} ble endret på disken etter disse ulagrede redigeringene. Når du lagrer dem, flyttes versjonen på disken til papirkurven.',
@@ -10418,10 +10412,6 @@ export const norwegian: Catalog = {
     'Show {client} history in Viewer?': 'Vise historikken fra {client} i Viewer?',
     'All Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.':
       'Alle Viewer-vinduer kan se denne historikken til du kobler fra eller avslutter. Den kan inneholde privat informasjon. Ingenting sendes til en modell.',
-    'Watch {client} conversations for finished turns?':
-      'Følge med på samtaler i {client} for å se når svarene er ferdige?',
-    'It looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
-      'Viewer ser etter klientens egen oppføring om at en tur er avsluttet, og viser så et varsel med prosjektet og tittelen på samtalen. Ingenting sendes til en modell, og ingenting startes eller gjenopptas. Viewer leser bare mens varslinger er på. Dette er tillatt til du slår det av i Innstillinger → Agenter.',
     'Send the reviewed photo and object mask to fal.ai for Meta SAM 3D Objects. This is a paid generation using your fal account. Only these two images are sent. Selection: {prompt}':
       'Send det gjennomgåtte bildet og objektmasken til fal.ai for Meta SAM 3D Objects. Dette er en betalt generering med fal-kontoen din. Bare disse to bildene sendes. Utvalg: {prompt}',
     'Clients with Viewer’s agent token can read and search these folders and propose changes for your review:':
@@ -12967,6 +12957,90 @@ export const norwegian: Catalog = {
       'Viewer målte {length} mellom hull {number} og {number2} langs y',
     'Viewer measured {length} between holes {number} and {number2} center to center':
       'Viewer målte {length} mellom hull {number} og {number2} fra senter til senter',
+    'Codes actions': 'Handlinger for koder',
+    'Opening the codes…': 'Åpner kodene…',
+    'Tells you when a turn ends or a question waits in a conversation you run in {client}, from the end of each conversation under {folder}.':
+      'Forteller deg når en tur er ferdig eller et spørsmål venter i en samtale du kjører i {client}, ut fra slutten av hver samtale under {folder}.',
+    '{count} changed after you ticked them. Check them before you copy.':
+      'Endret etter at du krysset av: {count}. Se over dem før du kopierer.',
+    '{count} you ticked no longer need copying: gone from the left, or now the same.':
+      'Krysset av, men trenger ikke kopieres lenger: {count}. Borte fra venstre side, eller like nå.',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The results are from before.':
+      '{name} er flyttet, har fått nytt navn eller er slettet, eller disken er ikke tilkoblet. Resultatene er fra før det.',
+    'Viewer no longer follows changes in {name}: its access was turned off or its disk was ejected. The results are from {time}.':
+      'Viewer følger ikke lenger endringer i {name}: Tilgangen er slått av, eller disken er løst ut. Resultatene er fra {time}.',
+    'Files here changed after this comparison, so its results can be out of date. Refresh compares again and keeps your ticks.':
+      'Filer her er endret etter denne sammenligningen, så resultatene kan være utdaterte. Oppdater sammenligner på nytt og beholder avkryssingene.',
+    'These results are from {time}, and Viewer doesn’t know what changed since. Refresh compares again and keeps your ticks.':
+      'Disse resultatene er fra {time}, og Viewer vet ikke hva som er endret siden. Oppdater sammenligner på nytt og beholder avkryssingene.',
+    'Changed since you looked': 'Endret siden du så på den',
+    '{name} changed on disk since it was opened. Reload replaces your unsaved edits with the version on disk. Save Over It moves that version to the Trash.':
+      '{name} er endret på disken siden den ble åpnet. Last inn på nytt erstatter de ulagrede redigeringene dine med versjonen på disken. Lagre over den flytter den versjonen til papirkurven.',
+    'Up to date · checked at {time}': 'Oppdatert · sjekket {time}',
+    'Your unsaved edits are older than {name} · refreshed at {time}':
+      'De ulagrede redigeringene dine er eldre enn {name} · oppdatert {time}',
+    'Both files changed · refreshed at {time}': 'Begge filene er endret · oppdatert {time}',
+    '{name} changed · refreshed at {time}': '{name} er endret · oppdatert {time}',
+    'Both files were moved, renamed or deleted, or their disk isn’t connected. The comparison shows the last versions Viewer read.':
+      'Begge filene er flyttet, har fått nytt navn eller er slettet, eller disken er ikke tilkoblet. Sammenligningen viser de siste versjonene Viewer leste.',
+    '{name} was moved, renamed or deleted, or its disk isn’t connected. The comparison shows the last version Viewer read.':
+      '{name} er flyttet, har fått nytt navn eller er slettet, eller disken er ikke tilkoblet. Sammenligningen viser den siste versjonen Viewer leste.',
+    '{name} changed, but Viewer couldn’t read the new version. The comparison shows the older one. {reason}':
+      '{name} er endret, men Viewer kunne ikke lese den nye versjonen. Sammenligningen viser den eldre. {reason}',
+    '{name} changed after you made these edits. Refresh shows its new version and keeps your unsaved edits.':
+      '{name} ble endret etter at du gjorde disse redigeringene. Oppdater viser den nye versjonen og beholder de ulagrede redigeringene dine.',
+    '{name} changed. The comparison shows the older version.':
+      '{name} er endret. Sammenligningen viser den eldre versjonen.',
+    'Refresh Comparison': 'Oppdater sammenligningen',
+    'Open a comparison to refresh.': 'Åpne en sammenligning for å oppdatere den.',
+    'Read Codes…': 'Les koder…',
+    'Select images or PDFs, or one folder.': 'Velg bilder eller PDF-er, eller én mappe.',
+    'It holds more than the {foundCodeLimit} codes listed for one picture.':
+      'Det inneholder flere enn de {foundCodeLimit} kodene som vises for ett bilde.',
+    '{pages} of its {count} pages were read.': '{pages} av {count} sider ble lest.',
+    'Viewer reads at most {count} PDF pages at a time. Read the rest separately.':
+      'Viewer leser høyst {count} PDF-sider om gangen. Les resten for seg.',
+    'The table is full at {count} codes. Read the remaining files separately.':
+      'Tabellen er full med {count} koder. Les de gjenværende filene for seg.',
+    'The files could not be found. They may have moved.': 'Fant ikke filene. De kan være flyttet.',
+    'Not on this Mac. Download it, then read again.':
+      'Ikke på denne Macen. Last ned filen, og les på nytt.',
+    'No code was found.': 'Fant ingen kode.',
+    'Listing the files…': 'Lager liste over filene…',
+    '{finished} of {total} files read · {codes}': '{finished} av {total} filer lest · {codes}',
+    'Stopped after {finished} of {total} files · {codes}':
+      'Stoppet etter {finished} av {total} filer · {codes}',
+    '{files} read · {codes}': '{files} lest · {codes}',
+    'Nothing read yet': 'Ingenting er lest ennå',
+    'Press Read Codes to read the QR codes and barcodes in these files.':
+      'Klikk på Les koder for å lese QR-kodene og strekkodene i disse filene.',
+    'The files could not be read': 'Kunne ikke lese filene',
+    'Codes are listed here as they are found.': 'Kodene vises her etter hvert som de blir funnet.',
+    'No codes yet': 'Ingen koder ennå',
+    'The reading stopped before it found one.': 'Lesingen stoppet før den fant noen.',
+    'No codes found': 'Fant ingen koder',
+    'No QR code or barcode was found in these files.':
+      'Fant ingen QR-kode eller strekkode i disse filene.',
+    'Nothing to read': 'Ingenting å lese',
+    'There is no image or PDF here.': 'Det er ingen bilder eller PDF-er her.',
+    'Saving the table in {folder}': 'Lagrer tabellen i {folder}',
+    'Read Codes': 'Les koder',
+    'Read Again': 'Les på nytt',
+    'Files read': 'Leste filer',
+    'Return, or a double-click on the row': 'Retur eller dobbeltklikk på raden',
+    'Open File': 'Åpne filen',
+    'Save as CSV': 'Lagre som CSV',
+    'New since {time}': 'Nytt siden {time}',
+    'left out': 'utelatt',
+    'Kind of code': 'Type kode',
+    Content: 'Innhold',
+    Repeated: 'Gjentatt',
+    '{times} times': '{times} ganger',
+    'Times found': 'Antall funn',
+    'Watch {client} conversations for finished turns and questions?':
+      'Følge med på samtaler i {client} for å se når svarene er ferdige og når det kommer spørsmål?',
+    'It looks for the client’s own record that a turn ended or that it asks you a question, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
+      'Viewer ser etter klientens egen oppføring om at en tur er avsluttet, eller om at den stiller deg et spørsmål, og viser så et varsel med prosjektet og tittelen på samtalen. Ingenting sendes til en modell, og ingenting startes eller gjenopptas. Viewer leser bare mens varslinger er på. Dette er tillatt til du slår det av i Innstillinger → Agenter.',
   },
   counted: {
     '{count} action': { one: '{count} handling', other: '{count} handlinger' },
@@ -13226,5 +13300,13 @@ export const norwegian: Catalog = {
     '{count} word': { one: '{count} ord', other: '{count} ord' },
     '{count} symbolic link': { one: '{count} symbolsk lenke', other: '{count} symbolske lenker' },
     '{count} place': { one: '{count} sted', other: '{count} steder' },
+    'Viewer reads {limit} files at a time. {count} more was not read: read it separately.': {
+      one: 'Viewer leser {limit} filer om gangen. {count} til ble ikke lest: Les den for seg.',
+      other: 'Viewer leser {limit} filer om gangen. {count} til ble ikke lest: Les dem for seg.',
+    },
+    '{count} new since {time}': {
+      one: '{count} ny siden {time}',
+      other: '{count} nye siden {time}',
+    },
   },
 };

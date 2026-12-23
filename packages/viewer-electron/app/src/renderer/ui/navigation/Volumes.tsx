@@ -2,6 +2,7 @@ import { tr, trMessage } from '@/domain/language/text';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Volume } from '@/domain/files/volumes';
 import { formatBytes } from '@/domain/files/entries';
+import { whileVisible } from '@/renderer/app/while-visible';
 import { Dialog, IconButton, Loading } from '@/renderer/ui/primitives';
 import { Icon } from '@/renderer/ui/Icon';
 import { errorText } from '@/renderer/ui/error-text';
@@ -36,14 +37,12 @@ export function Volumes({
     const requests = sequence;
     live.current = true;
     void refresh();
-    const interval = setInterval(() => {
-      if (live.current) void refresh();
-    }, 5000);
+    const stop = whileVisible(() => void refresh(), 5000);
     return () => {
       live.current = false;
       // Invalidate replies to requests started before closing.
       requests.current++;
-      clearInterval(interval);
+      stop();
     };
   }, [refresh]);
   return (

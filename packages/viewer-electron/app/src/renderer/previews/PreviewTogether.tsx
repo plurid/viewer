@@ -2,6 +2,7 @@ import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useMemo, useState } from 'react';
 import { baseName } from '@/domain/workspaces/planes';
 import { getState, quickPreview } from '@/renderer/state/store';
+import { FileName } from '@/renderer/ui/FileName';
 import { Dialog } from '@/renderer/ui/primitives';
 import { useWorkspace } from '@/renderer/workspace/context';
 import { PreviewHost } from './PreviewHost';
@@ -98,7 +99,9 @@ export function PreviewTogether({ session }: { session: Session }) {
               views.leader = index;
             }}
           >
-            <strong title={path}>{baseName(path)}</strong>
+            <strong title={path}>
+              <FileName name={baseName(path)} />
+            </strong>
             <PreviewHost path={path} comparison={tiles[index]} renderFooter={() => null} />
           </section>
         ))}

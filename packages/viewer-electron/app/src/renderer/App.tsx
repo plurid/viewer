@@ -1,63 +1,45 @@
 import { tr, trMessage } from '@/domain/language/text';
-import { openDefinition, receiveDefinitions } from './state/definitions';
+import { openDefinition } from './state/definitions';
 import { FolderHistoryRecovery } from './ui/FolderHistoryRecovery';
 import { forgetUnavailableFolder } from './state/places';
 import { WindowDialogs, type WindowDialog } from './app/WindowDialogs';
 import { SpeechControls } from './speech/SpeechControls';
-import { routeFileKeyboard } from './explorer/selection';
 import { AgentReview } from './actions/AgentReview';
 import { useAgentCatalog } from './app/useAgentCatalog';
-import { commandAtAgentOrigin, resolveAgentOrigin } from './app/agent-origin';
-import { withAgentDispatch } from './app/agent-dispatch';
+import { useDesktopEvents } from './app/useDesktopEvents';
+import { useWindowKeys } from './app/useWindowKeys';
+import { OpenCheckPanel, Trash, Volumes, WindowPalette, preloadLateParts } from './app/late-parts';
 import {
   effectiveWindowLook,
   effectiveWindowSettings,
   effectiveWindowUI,
 } from './state/effective-ui';
 import type { SpatialOverviewHandle } from './workspace/overlays/useSpatialOverview';
-import { errorMessage } from '@/domain/errors';
 import { homeText } from '@/domain/files/path-label';
-import { flushWindowDocuments, flushWorkspace } from './state/persistence';
-import { failedFlush } from '@/domain/persistence/flush';
-import { prepareNoteTrash, finishNoteTrash } from './notes/sessions';
-import { savePatch } from './state/core';
-import { receiveWorkspaces } from './state/workspaces';
 import type { LaunchRequest } from '@/domain/workspaces/launch';
 import { parentPath } from '@/domain/workspaces/planes';
 import { useWorkspaceController } from './workspace/controller';
-import { executeAgentNavigation } from './workspace/agent-navigation';
 import { showInFolder } from './workspace/show-in-folder';
 import { programCommands } from './commands/programs';
 import { ExecutionPanel } from './terminals/ExecutionPanel';
-import { agentTerminalWork, receiveTerminalAuthority } from './terminals/start-authority';
-import { trimTerminals, deferTerminalStart } from './terminals/sessions';
-import { explorerCommandIDs, windowKeyCommand } from './explorer/input';
+import { trimTerminals } from './terminals/sessions';
 /** Native window chrome stays quiet; commands follow the active file, folder or preview. */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { type PluridApplicationHandle } from '@plurid/plurid-react';
 import type { FolderPane } from '@/domain/contracts';
-import { agentDispatchRefusal } from '@/domain/agents/safety';
 import { selectedFiles, focusPlane } from './workspace/sessions';
 import {
   activeWorkspace,
   announce,
   dismissNotice,
-  flushState,
   getState,
   newWorkspace,
-  previewSelection,
-  receiveJob,
-  receiveSettings,
-  receiveFileChanges,
-  receiveProgress,
   rememberCommand,
   report,
   restoreWorkspace,
-  setJobs,
   undoSignature,
   setOperationsOpen,
   switchWorkspace,
-  refreshClipboard,
   useViewer,
 } from './state/store';
 import { WorkspaceContext, type SpatialTool } from './workspace/context';
@@ -82,7 +64,6 @@ import { useArrivals } from './operations/useArrivals';
 import { useOperationsIndicator } from './operations/useOperationsIndicator';
 import { DropHint } from './explorer/DropHint';
 import { QuickPreview } from './previews/QuickPreview';
-import { previewDocuments } from './previews/document-cache';
 import { useTitlebar } from './ui/titlebar';
 import { useTheme, useThemeVariables } from './ui/theme';
 import { useKeySequences } from './keys/sequences';
@@ -94,26 +75,19 @@ import { CommandsContext, useCommands, useCommandSource } from './commands/conte
 import { CommandRegistry, type CommandContext } from './commands/registry';
 import { windowCommands } from './commands/window';
 import type { WatchSummary } from '@/domain/agents/observation';
-import { CommandPalette } from './commands/CommandPalette';
 import { quickPreviewRequest } from './commands/quick-preview';
 import type { PaletteMode } from './commands/palette-modes';
 import type { LineHost } from './command-line/host';
 import { runLine } from './command-line/run';
-import { receiveSessionKeys } from './keys/session';
-import { editable } from './commands/editing';
 import { subscribeEditingPlanes } from './editing/planes';
 import { recoverBuffers } from './editing/unsaved';
 import { Sidebar } from './ui/navigation/Sidebar';
 
 import { ContextMenu } from './ui/ContextMenu';
 import { OpenWithDialog } from './ui/navigation/OpenWithDialog';
-import { Volumes } from './ui/navigation/Volumes';
-import { Trash } from './ui/trash/Trash';
 import { trashLocation } from '@/domain/files/trash';
 import { openWorkspacePath } from './workspace/open-path';
-import { requestRefresh } from './state/refresh';
 import { useWindowEvent } from './app/window-events';
-import { invalidateFolderSizes, receiveFolderSize } from './explorer/sizes';
 import {
   commandGlyphs,
   resolvedShortcut,
@@ -121,12 +95,9 @@ import {
   withShortcut,
 } from '@/domain/preferences/shortcuts';
 import { plural } from '@/domain/plural';
-import { dialogOpen, overlayOpen } from './ui/modal';
 import { savedDefinitionsKey } from './state/saved-keys';
 import { isActiveJob } from '@/domain/operations/jobs';
-import { invalidateThumbnails } from './explorer/thumbnail-cache';
 import { SpaceOverlay } from './workspace/tours/TourBar';
-import { CheckPanel } from './fabrication/CheckPanel';
 import { subscribeJobContents } from './fabrication/contents';
 
 export function App() {
@@ -421,6 +392,8 @@ function AppWindow() {
     [savedKey, definitionsRevision, ready, tool, jobsSignature, terminalName, overview],
   );
   useAgentCatalog({ registry, controller, context: windowContext });
+  // ⌘K is an ordinary first action: its code is fetched once the workspace is on screen
+  useEffect(() => (ready ? preloadLateParts() : undefined), [ready]);
   // a plane that starts or stops editing changes which text commands apply
   useEffect(() => subscribeEditingPlanes(() => registry.touch()), [registry]);
   // a folder's DXF parts, counted once asked for, decide whether its laser-job check is offered
@@ -561,248 +534,17 @@ function AppWindow() {
     },
     [controller, windowContext, openPalette, transitionWorkspace],
   );
-  useEffect(() => {
-    let syncing: Promise<void> | undefined;
-    let resyncAgain = false;
-    const resync = () => {
-      if (syncing) {
-        resyncAgain = true;
-        return;
-      }
-      syncing = window.viewer
-        .jobs()
-        .then(setJobs)
-        .catch(report)
-        .finally(() => {
-          syncing = undefined;
-          if (resyncAgain) {
-            resyncAgain = false;
-            resync();
-          }
-        });
-    };
-    // the session's :bind and :alias, as the main process holds them
-    void window.viewer.sessionKeys?.().then(receiveSessionKeys).catch(report);
-    const remove = window.viewer.onEvent((event) => {
-      if (event.type === 'observation') setObservation(event.watch);
-      if (event.type === 'agent-work') setActiveRuns(event.active);
-      else if (event.type === 'agent-notice-opened')
-        setWindowDialog(
-          event.runs
-            ? { type: 'agent-work', directory: event.directory, runs: true }
-            : { type: 'agent-sessions', directory: event.directory },
-        );
-      else if (event.type === 'service-error') report(event.message);
-      else if (event.type === 'folder-size') receiveFolderSize(event.task);
-      else if (event.type === 'folder-changed') invalidateFolderSizes(event.path);
-      else if (event.type === 'file-access') {
-        previewDocuments.invalidate(event.path);
-        invalidateThumbnails(event.path);
-        invalidateFolderSizes(event.path);
-        requestRefresh();
-      } else if (event.type === 'settings') receiveSettings(event.snapshot);
-      else if (event.type === 'session-keys') receiveSessionKeys(event.session);
-      else if (event.type === 'workspaces')
-        receiveWorkspaces(
-          event.state,
-          event.visitSaveID,
-          event.folderHistoryRevision,
-          event.folderClearRevision,
-          event.folderAliases,
-          event.checkedFolders,
-          event.folderClearID,
-        );
-      else if (event.type === 'workspace-definitions') receiveDefinitions(event.catalog);
-      else if (event.type === 'terminal-authority') receiveTerminalAuthority(event.agentDriven);
-      else if (event.type === 'launch') void handleLaunch(event.request).catch(report);
-      else if (event.type === 'file-changes') {
-        receiveFileChanges(event.changes, event.folderHistoryRevision);
-        for (const change of event.changes) {
-          invalidateFolderSizes(change.source);
-          invalidateFolderSizes(change.destination);
-        }
-      } else if (event.type === 'job') receiveJob(event.job);
-      else if (event.type === 'job-progress' && !receiveProgress(event.progress)) resync();
-      else if (event.type === 'open')
-        for (const path of event.paths) void controller.openPath(path).catch(report);
-      else if (event.type === 'prepare-note-trash')
-        void prepareNoteTrash(event.id)
-          .then(
-            () => window.viewer.flushed(event.token, { ok: true }),
-            (error) => window.viewer.flushed(event.token, failedFlush(error)),
-          )
-          .catch(report);
-      else if (event.type === 'note-trash-finished') {
-        finishNoteTrash(event.id, event.trashed);
-        if (event.trashed) {
-          for (const pane of activeWorkspace().panes)
-            if (pane.type === 'note' && pane.documentID === event.id) controller.closePane(pane.id);
-          savePatch({
-            workspaces: getState().saved.workspaces.map((space) => {
-              const removed = new Set(
-                space.panes
-                  .filter((pane) => pane.type === 'note' && pane.documentID === event.id)
-                  .map((pane) => pane.id),
-              );
-              const panes = space.panes.filter((pane) => !removed.has(pane.id));
-              return {
-                ...space,
-                panes,
-                roots: space.roots.filter((id) => !removed.has(id)),
-                activePane:
-                  space.activePane && removed.has(space.activePane)
-                    ? panes[0]?.id
-                    : space.activePane,
-                taskAreas: space.taskAreas?.map((area) => ({
-                  ...area,
-                  members: area.members.filter(
-                    (member) =>
-                      member.reference.kind !== 'note' || member.reference.documentID !== event.id,
-                  ),
-                })),
-              };
-            }),
-          });
-        }
-      } else if (
-        event.type === 'flush' ||
-        event.type === 'flush-documents' ||
-        event.type === 'flush-workspace'
-      )
-        void (
-          event.type === 'flush-documents'
-            ? flushWindowDocuments()
-            : event.type === 'flush-workspace'
-              ? flushWorkspace()
-              : flushState()
-        )
-          .then(
-            () => window.viewer.flushed(event.token, { ok: true }),
-            (error) => {
-              report(error);
-              return window.viewer.flushed(event.token, failedFlush(error));
-            },
-          )
-          .catch(report);
-      else if (event.type === 'agent-task') {
-        agentTerminalWork(event.id, true);
-        void (async () => {
-          if (Date.now() > event.deadline)
-            throw new Error(
-              tr(
-                'The request to open the task expired. Check the worktree it created before you ask again.',
-              ),
-            );
-          if (dialogOpen())
-            throw new Error(tr('Close the open dialog, then open the task’s worktree again.'));
-          const destination = getState().saved.workspaces.find(
-            (space) => space.id === event.bundle.workspaceID,
-          );
-          if (!destination) throw new Error(tr('The task’s workspace was closed or deleted.'));
-          deferTerminalStart(
-            destination.panes.filter((pane) => pane.type === 'terminal').map((pane) => pane.id),
-          );
-          if (activeWorkspace().id !== destination.id)
-            await withAgentDispatch(event.id, () => switchTo(destination.id));
-          if (Date.now() > event.deadline) throw new Error(tr('The task opening request expired.'));
-          await withAgentDispatch(event.id, () => controller.installTaskArea(event.bundle));
-          await flushState();
-        })()
-          .then(
-            () => window.viewer.agentCommandResult(event.id),
-            (error: unknown) =>
-              window.viewer.agentCommandResult(event.id, errorMessage(error).slice(0, 2000)),
-          )
-          .finally(() => agentTerminalWork(event.id, false))
-          .catch(report);
-      } else if (event.type === 'agent-command') {
-        agentTerminalWork(event.id, true);
-        const finish = (error?: string) => {
-          agentTerminalWork(event.id, false);
-          void window.viewer.agentCommandResult(event.id, error?.slice(0, 2000)).catch(report);
-        };
-        const deadline = performance.now() + 3000;
-        const execute = () => {
-          const refusal = agentDispatchRefusal(event, getState().settings.settings.customActions);
-          if (refusal) {
-            finish(refusal);
-            return;
-          }
-          if (dialogOpen()) {
-            if (performance.now() < deadline) requestAnimationFrame(execute);
-            else {
-              report(tr('Close the open dialog, then ask for the action again.'));
-              finish(tr('An open dialog stopped the action.'));
-            }
-            return;
-          }
-          const { target } = event;
-          const origin = resolveAgentOrigin(target, activeWorkspace(), controller);
-          if (!origin) {
-            report(tr('The plane this action was for is no longer open. Ask the agent again.'));
-            finish(tr('The plane or folder this action was for has changed.'));
-            return;
-          }
-          if (event.navigation) {
-            void executeAgentNavigation(
-              event.navigation,
-              target,
-              controller,
-              switchTo,
-              event.id,
-              event.deadline,
-            )
-              .then(() => finish())
-              .catch((error: Error) => {
-                report(error);
-                finish(error.message);
-              });
-            return;
-          }
-          const command = commandAtAgentOrigin(
-            registry,
-            event.command,
-            target,
-            origin,
-            windowContext(),
-          );
-          void (
-            command
-              ? registry.run(
-                  {
-                    ...command,
-                    context: {
-                      ...command.context,
-                      agentDispatchID: event.id,
-                      agentDispatchDeadline: event.deadline,
-                    },
-                  },
-                  false,
-                )
-              : Promise.resolve(false)
-          )
-            .then((executed) =>
-              finish(executed ? undefined : tr('The command no longer applies to this plane.')),
-            )
-            .catch((error: Error) => {
-              report(error);
-              finish(error.message);
-            });
-        };
-        requestAnimationFrame(execute);
-      } else if (event.type === 'command') void invokeRef.current(event.command).catch(report);
-    });
-    resync();
-    const focus = () => {
-      void refreshClipboard(true);
-    };
-    window.addEventListener('focus', focus);
-    focus();
-    return () => {
-      remove();
-      window.removeEventListener('focus', focus);
-    };
-  }, [controller, registry, switchTo, handleLaunch, windowContext]);
+  useDesktopEvents({
+    controller,
+    registry,
+    switchTo,
+    windowContext,
+    invoke: invokeRef,
+    handleLaunch,
+    showDialog: setWindowDialog,
+    setObservation,
+    setActiveRuns,
+  });
   useEffect(() => {
     if (ready && !initialOpenHandled.current) {
       initialOpenHandled.current = true;
@@ -827,71 +569,14 @@ function AppWindow() {
     document.documentElement.dataset.backdrop = backdrop;
     document.documentElement.style.setProperty('--space-opacity', `${backdropOpacity}%`);
   }, [backdrop, backdropOpacity]);
-  useEffect(() => {
-    const keydown = (event: KeyboardEvent) => {
-      // Quick Preview's own keys are its own (`QuickPreview`), answered after the focus has had them.
-      if (
-        event.key === ' ' &&
-        !event.repeat &&
-        !event.isComposing &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !editable(event.target) &&
-        !(event.target as Element).closest(
-          'button, [role="button"], select, video, audio, .preview-host',
-        ) &&
-        !overlayOpen()
-      ) {
-        const context = registry.context(getState().activePane) || windowContext();
-        if (context.selection.length) {
-          event.preventDefault();
-          event.stopPropagation();
-          previewSelection(context.selection, {
-            paneID: context.paneID,
-            workspaceID: context.workspaceID,
-          });
-          return;
-        }
-      }
-      if (event.key === 'Escape' && tool && !overlayOpen()) {
-        spatialTool(null);
-        event.preventDefault();
-      }
-      const command = windowKeyCommand(
-        event,
-        getState().settings.settings,
-        previewCommandRef.current,
-      );
-      if (!command) return;
-      if (typeof command === 'object') {
-        event.preventDefault();
-        event.stopPropagation();
-        void registry.run(command, false).catch(report);
-        return;
-      }
-      if (
-        (event.target as Element).closest('.terminal-plane') &&
-        !['palette', 'settings'].includes(command)
-      )
-        return;
-      // inside a text editor, its file's commands still work: ⌘S, ⇧⌘S, ⌘T
-      const textCommands = (event.target as Element).closest?.('.text-editor')
-        ? ['save-file', 'save-file-as', 'new-scratch-plane']
-        : [];
-      if (editable(event.target) && !['palette', 'settings', ...textCommands].includes(command))
-        return;
-      if (explorerCommandIDs.has(command)) {
-        if (!overlayOpen()) routeFileKeyboard(getState().activePane, event);
-        return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-      void invokeRef.current(command).catch(report);
-    };
-    window.addEventListener('keydown', keydown, true);
-    return () => window.removeEventListener('keydown', keydown, true);
-  }, [tool, registry, spatialTool, windowContext]);
+  useWindowKeys({
+    registry,
+    windowContext,
+    tool,
+    spatialTool,
+    invoke: invokeRef,
+    previewCommand: previewCommandRef,
+  });
 
   return (
     <WorkspaceContext.Provider value={controller}>
@@ -1084,7 +769,7 @@ function AppWindow() {
               />
             </ErrorBoundary>
             <SpaceOverlay>
-              <CheckPanel />
+              <OpenCheckPanel />
               <SpeechControls onEdit={(text) => openPalette('prompt', text)} />
             </SpaceOverlay>
           </main>
@@ -1109,7 +794,7 @@ function AppWindow() {
           />
         )}
         {palette && (
-          <CommandPalette
+          <WindowPalette
             key={paletteQuery.opening}
             mode={palette}
             onMode={setPalette}

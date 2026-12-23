@@ -4,6 +4,7 @@ import { realpath } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { Desktop } from '@/desktop/bridge';
+import { RequestGate } from '@/desktop/ipc/request-gate';
 import { JournalActivity } from '@/desktop/journal/activity';
 import type { JournalStore } from '@/desktop/journal/store';
 import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
@@ -15,6 +16,9 @@ import { CommandRegistry, type CommandContext } from '@/renderer/commands/regist
 import { captureTarget } from '@/renderer/commands/target';
 import { activeWorkspace, initialize } from '@/renderer/state/store';
 import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import { stubWindow, windowRecords } from './support/window-records';
+
+vi.mock('electron', () => ({ app: {} }));
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -29,15 +33,10 @@ async function fixture() {
   const sessions = new WorkspaceSessions();
   const workspaceID = sessions.create(root);
   const owner = 7;
+  const { records, dispatches } = windowRecords(sessions);
+  records.add(stubWindow(owner).window, 'viewer', workspaceID);
+  const record = records.require(owner);
   const state = sessions.open(owner, root, workspaceID);
-  const record = {
-    originID: randomUUID(),
-    role: 'viewer',
-    workspaceID,
-    paths: [],
-    launches: [],
-    window: { isDestroyed: () => false, webContents: { id: owner } },
-  };
   // Exercise the real IPC handler table and ownership adapter without constructing
   // desktop services, opening a native window, or spawning a Git process.
   const desktop = Object.create(Desktop.prototype) as Desktop;
@@ -50,30 +49,31 @@ async function fixture() {
     if (!origin) throw new Error('Focus a folder or file plane before opening Chat.');
     return origin;
   });
-  Reflect.set(desktop, 'windows', new Map([[owner, record]]));
   Reflect.set(desktop, 'workspaceSessions', sessions);
-  Reflect.set(desktop, 'agentCommands', new Map());
+  Object.assign(desktop, { records, dispatches, saves: {} });
   Reflect.set(desktop, 'transforms', {});
   Reflect.set(desktop, 'operations', {});
   const events: Parameters<JournalStore['record']>[0][] = [];
-  Reflect.set(
-    desktop,
-    'activity',
-    new JournalActivity({
-      record: (event) => {
-        events.push(event);
-      },
-    }),
-  );
+  const activity = new JournalActivity({
+    record: (event) => {
+      events.push(event);
+    },
+  });
+  Reflect.set(desktop, 'activity', activity);
   Reflect.set(desktop, 'gitActions', { start: git });
   Reflect.set(desktop, 'chats', { request: chat });
-  const call = Reflect.get(desktop, 'call') as <K extends ApiMethod>(
-    method: K,
-    args: unknown,
-    sender: number,
-  ) => ApiResult<K>;
+  const gate = new RequestGate({
+    records,
+    dispatches,
+    activity,
+    allowedURL: () => true,
+    handlers: () => Reflect.get(desktop, 'createHandlers').call(desktop),
+    publicText: (text) => text,
+  });
+  const call = <K extends ApiMethod>(method: K, args: unknown, sender: number) =>
+    gate.call(method, args, sender) as ApiResult<K>;
   const publish = vi.fn<ViewerAPI['commandsPublish']>(async (...args) => {
-    call.call(desktop, 'commandsPublish', args, owner);
+    call('commandsPublish', args, owner);
   });
   Object.assign(window, { viewer: { save: vi.fn(async () => {}), commandsPublish: publish } });
   initialize({ home: root, platform: 'darwin', state, locations: [], openPaths: [] });
@@ -99,8 +99,8 @@ async function fixture() {
   registry.register('window', { context, definitions: () => [] });
   const target = () => captureTarget(context(), controller);
   const invokeGit = (target: CapturedTarget) =>
-    call.call(desktop, 'gitAction', [{ id: randomUUID(), kind: 'status', target }], owner);
-  const invokeChat = () => call.call(desktop, 'chat', [{ kind: 'create', paths: [] }], owner);
+    call('gitAction', [{ id: randomUUID(), kind: 'status', target }], owner);
+  const invokeChat = () => call('chat', [{ kind: 'create', paths: [] }], owner);
   return {
     root,
     desktop,

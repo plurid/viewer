@@ -4,9 +4,12 @@ import type { Operations } from '@/desktop/operations/operations';
 import type { Resources } from '@/desktop/previews/resources';
 import type { ApiHandlers } from './schemas';
 
-type CodeHandlers = Pick<ApiHandlers, 'imageCodes' | 'createCode'>;
+type CodeHandlers = Pick<
+  ApiHandlers,
+  'imageCodes' | 'createCode' | 'pictureCodes' | 'saveCodeTable'
+>;
 interface CodePorts {
-  codes: Pick<Codes, 'inFile' | 'make'>;
+  codes: Pick<Codes, 'inFile' | 'inPage' | 'make'>;
   resources: Pick<Resources, 'documentRead'>;
   operations: Pick<Operations, 'createFile'>;
   isAgent(owner: number): boolean;
@@ -29,6 +32,16 @@ export function createCodeHandlers(ports: CodePorts): CodeHandlers {
         (file, signal) => ports.codes.inFile(file, signal),
         owner,
       );
+    },
+    pictureCodes: async ([png], owner) => {
+      person(owner, 'read the codes in a page');
+      return ports.codes.inPage(png, AbortSignal.timeout(30_000));
+    },
+    saveCodeTable: async ([{ destination, name, csv }], owner) => {
+      person(owner, 'save a table of codes');
+      requireAbsoluteLocalPath(destination);
+      // a taken name gets a free one, as for every new file
+      return ports.operations.createFile(destination, name, Buffer.from(csv, 'utf8'), 'person');
     },
     createCode: async ([request], owner) => {
       person(owner, 'make a code');

@@ -213,6 +213,8 @@ export const requestActions: Record<ApiMethod, string> = {
   clipboardPaste: 'paste the files',
   imageCodes: 'read the codes in the picture',
   createCode: 'make the code',
+  pictureCodes: 'read the codes in the page',
+  saveCodeTable: 'save the table of codes',
   fileDropPaths: 'read the dropped file paths',
   fileDragStart: 'start dragging the files',
   volumesList: 'list the volumes',

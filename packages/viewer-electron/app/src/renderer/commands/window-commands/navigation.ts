@@ -188,7 +188,7 @@ export function navigationCommands({
       label: 'Find File…',
       group: 'Navigation',
       icon: 'search',
-      aliases: ['ff', 'find'],
+      aliases: ['ff', 'find', 'search'],
       shortcut: '⌘F',
       primary: true,
       when: windowScope,

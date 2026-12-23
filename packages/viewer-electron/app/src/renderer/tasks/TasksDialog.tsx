@@ -12,6 +12,7 @@ import { pathText } from '@/domain/files/path-label';
 import { baseName } from '@/domain/workspaces/planes';
 import { plural } from '@/domain/plural';
 import { receiptOutcome } from './ReceiptPlane';
+import { fullDate } from '@/renderer/ui/dates';
 import './tasks.css';
 export function TasksDialog({
   workspace,
@@ -236,7 +237,7 @@ export function TasksDialog({
                 >
                   <strong>{receipt.title}</strong>
                   <small>
-                    {receiptOutcome(receipt)} · {new Date(receipt.started).toLocaleString()}
+                    {receiptOutcome(receipt)} · {fullDate(receipt.started)}
                   </small>
                   <small>
                     <PathLabel path={receipt.directory} />

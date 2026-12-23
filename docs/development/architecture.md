@@ -76,11 +76,16 @@ Input selection and camera input stay separate.
 captured workspace. It delegates placement to the workspace adapter.
 
 Desktop IPC is grouped by feature in `desktop/ipc/*-handlers.ts`. Each group receives ports, the few
-services and bridge callbacks it uses, so its authority is visible in its signature. The bridge
-validates sender and window role before calling a group, and keeps what needs its private state:
-window records, bootstrap and save, published commands and context, and `quiesceRoot`. Native panels
-go through `desktop/native/dialogs.ts`, which grants access to exactly what was chosen. Git
-mutations still bind and validate the captured target before service entry.
+services and bridge callbacks it uses, so its authority is visible in its signature.
+`desktop/bridge.ts` composes the services and keeps `quiesceRoot`, the order of shutdown and the
+table of handlers. `ipc/request-gate.ts` validates sender and window role before a handler is
+called. In `desktop/windows`, `window-records.ts` owns the open windows with what each has
+published, `agent-dispatch.ts` agent work sent to a window and the authority of its requests,
+`window-lifetime.ts` what ends as a window reloads, stops or closes, `workspace-startup.ts`
+bootstrap, and `window-saves.ts` and `workspace-saves.ts` saving. `agents/access-changes.ts` owns
+changes to agent access. Native panels go through `desktop/native/dialogs.ts`, which grants access
+to exactly what was chosen. Git mutations still bind and validate the captured target before service
+entry.
 
 Views are not resources. Notes, checks, task references and command receipts can outlive their
 views. Terminals and window-owned servers have different close behavior. Preview leases, decoders,
@@ -92,6 +97,13 @@ the document; `desktop/fabrication/service.ts` owns its lifecycle and execution 
 view detaches its owner without canceling the run. Reopening reads the saved result. Interrupted
 runs never restart through workspace restoration. `domain/fabrication/requirements.ts` separates
 source verification and explicit human confirmation from model claims and measured geometry.
+
+A comparison never reads again over unsaved edits. `ComparisonSession` (`renderer/diff`) owns the
+files of one text, picture or Git comparison: it hears of a change through the folder watches every
+plane shares, waits until the file stays as it is, and then shows the new version or, over unsaved
+edits, only names what is out of date. A folder comparison is watched by the desktop, with
+everything inside both folders (`ComparisonSourceWatches`, `desktop/comparison`), and is compared
+again only when the person asks.
 
 The workspace adapter translates stable host pane IDs to engine IDs for pinning, evidence comparison
 and stacks. Pinning is permitted per instance for notes and checks. Shared preview routes retain

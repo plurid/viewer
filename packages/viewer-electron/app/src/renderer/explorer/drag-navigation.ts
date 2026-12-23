@@ -85,10 +85,12 @@ export interface DragScrollTarget {
   bottom: number;
   width: number;
   height: number;
+  /** From 0 at the start: down to a negative in a view that reads from right to left. */
   scrollLeft: number;
   scrollTop: number;
   scrollWidth: number;
   scrollHeight: number;
+  rightToLeft?: boolean;
   scroll(x: number, y: number): void;
 }
 /** Speed is in layout pixels/second, independent of the plane's projected scale. */
@@ -133,10 +135,10 @@ export class DragAutoScroll {
       if (x < 0 || x > target.width || y < 0 || y > target.height) continue;
       const dx = horizontal ? 0 : edgeVelocity(x, target.width) * elapsed;
       const dy = vertical ? 0 : edgeVelocity(y, target.height) * elapsed;
-      const nextX = Math.max(
-        0,
-        Math.min(target.scrollWidth - target.width, target.scrollLeft + dx),
-      );
+      const rangeX = Math.max(0, target.scrollWidth - target.width);
+      const nextX: number = target.rightToLeft
+        ? Math.max(-rangeX, Math.min(0, target.scrollLeft + dx))
+        : Math.max(0, Math.min(rangeX, target.scrollLeft + dx));
       const nextY = Math.max(
         0,
         Math.min(target.scrollHeight - target.height, target.scrollTop + dy),
