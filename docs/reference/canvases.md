@@ -103,6 +103,11 @@ tests that run its page (`tests/gallery-tools.test.ts`). It has to work without 
 model, say what is missing, and save results only through `requestExport`. A tool by someone else
 shows its author and **Reviewed**.
 
+A tool is added in the language Viewer is in at that moment and keeps it, as it keeps its name. Its
+page is written in English and passes each text through its own `tr`; list the same texts in
+`src/domain/canvases/gallery-texts.ts`, from which Viewer fills the page's `#texts` block. A test
+compares the two.
+
 ## Runtime API
 
 Generated HTML receives `window.viewerCanvas`:

@@ -102,6 +102,11 @@
   .scroll {
     overflow: auto;
   }
+  /* the picture before is on the left of the divider in every language */
+  #stage,
+  #split {
+    direction: ltr;
+  }
   #stage {
     position: relative;
     justify-self: start;
@@ -184,9 +189,28 @@
   </div>
   <p id="sizes" class="muted"></p>
 </main>
+<script id="texts" type="application/json">
+  {}
+</script>
 <script type="module">
   const api = window.viewerCanvas;
   const $ = (id) => document.getElementById(id);
+  // Viewer fills #texts in its own language as it adds the tool; left empty, the page is in English.
+  const { language, texts = {} } = JSON.parse($('texts').textContent);
+  const tr = (text, values = {}) =>
+    (texts[text] ?? text).replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  const words = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const text = words.currentNode.data.trim().replace(/\s+/g, ' ');
+    if (texts[text]) words.currentNode.data = texts[text];
+  }
+  for (const name of ['alt', 'aria-label'])
+    for (const node of document.querySelectorAll(`main [${name}]`))
+      node.setAttribute(name, tr(node.getAttribute(name)));
+  document.documentElement.lang = language ?? 'en';
+  document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  /** A size keeps its number and unit in order inside a sentence that reads from the right. */
+  const measure = (text) => (language === 'ar' ? `\u2066${text}\u2069` : text);
   const pictures = api.assets.filter(
     ({ mime, name }) =>
       /^image\/(png|jpeg|gif|webp|avif|svg)/.test(mime) ||
@@ -203,13 +227,16 @@
     $('line').style.left = split + '%';
   }
   function sizes() {
-    const [first, second] = [$('first'), $('second')].map(
-      (image) => `${image.naturalWidth} × ${image.naturalHeight}`,
+    const [first, second] = [$('first'), $('second')].map((image) =>
+      measure(`${image.naturalWidth} × ${image.naturalHeight}`),
     );
     $('sizes').textContent =
       first === second
-        ? `Both are ${first} pixels.`
-        : `Before is ${first} pixels and after is ${second}: the second is drawn at the size of the first.`;
+        ? tr('Both are {size} pixels.', { size: first })
+        : tr(
+            'Before is {size} pixels and after is {size2}: the second is drawn at the size of the first.',
+            { size: first, size2: second },
+          );
   }
   async function show() {
     $('first').src = find($('before').value).url;
@@ -219,7 +246,7 @@
       await Promise.all([$('first').decode(), $('second').decode()]);
       sizes();
     } catch {
-      $('sizes').textContent = 'One of these pictures could not be shown.';
+      $('sizes').textContent = tr('One of these pictures could not be shown.');
     }
   }
   const remember = () =>
@@ -230,7 +257,9 @@
       split: Number($('split').value),
     });
   if (pictures.length === 1)
-    $('hint').textContent = `${pictures[0].name} is here. Drop the second picture.`;
+    $('hint').textContent = tr('{name} is here. Drop the second picture.', {
+      name: pictures[0].name,
+    });
   if (pictures.length > 1) {
     const state = api.getState();
     $('hint').hidden = true;

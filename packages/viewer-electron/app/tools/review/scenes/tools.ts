@@ -5,7 +5,9 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import type { GalleryToolID } from '@/domain/canvases/gallery';
 import { pageCall } from '@tests/native/runtime/page-function';
+import { tr } from '@/domain/language/text';
 import type { ReviewPage } from '@tools/review/page';
+import { shownName } from '@tools/review/page-language';
 import { sampleFiles, sampleFolders } from '@tools/review/samples';
 import type { ReviewArea, Scene } from '@tools/review/types';
 import { coverageVariants } from '@tools/review/variants';
@@ -42,7 +44,8 @@ const toolScene = (
   async steps(page, variant) {
     await page.palette('Tool Library');
     await page.button('Gallery', '.tool-library');
-    await page.click(`.tool-gallery button[aria-label="Add ${title}"]`);
+    const shown = shownName(title);
+    await page.click(`.tool-gallery button[aria-label="${tr('Add {tool}', { tool: shown })}"]`);
     await page.waitFor('.canvas-plane iframe');
     if (drops) {
       const folder = page.path('Tool samples', tool, variant.id);
@@ -56,7 +59,7 @@ const toolScene = (
             for (const path of paths) await window.viewer.canvas({ kind: 'attach', id, path });
           },
           files,
-          title,
+          shown,
         ),
       );
     }

@@ -103,6 +103,7 @@
     overflow: auto;
   }
   svg {
+    direction: ltr;
     width: 100%;
     height: auto;
     max-height: max(220px, calc(100vh - 330px));
@@ -128,11 +129,11 @@
   <p id="hint" class="muted">Drop a CSV or TSV file here. Its first row names the columns.</p>
   <div id="controls" class="controls" hidden>
     <label
-      >File
+      >File to chart
       <select id="file"></select
     ></label>
     <label
-      >Across
+      >Along the bottom
       <select id="across"></select
     ></label>
     <label
@@ -149,11 +150,29 @@
   <svg id="chart" viewBox="0 0 900 420" role="img" aria-label="Chart" hidden></svg>
   <div class="scroll"><table id="summary"></table></div>
 </main>
+<script id="texts" type="application/json">
+  {}
+</script>
 <script type="module">
   const api = window.viewerCanvas;
   const $ = (id) => document.getElementById(id);
+  // Viewer fills #texts in its own language as it adds the tool; left empty, the page is in English.
+  const { language, texts = {} } = JSON.parse($('texts').textContent);
+  const tr = (text, values = {}) =>
+    (texts[text] ?? text).replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  const words = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const text = words.currentNode.data.trim().replace(/\s+/g, ' ');
+    if (texts[text]) words.currentNode.data = texts[text];
+  }
+  for (const name of ['alt', 'aria-label'])
+    for (const node of document.querySelectorAll(`main [${name}]`))
+      node.setAttribute(name, tr(node.getAttribute(name)));
+  document.documentElement.lang = language ?? 'en';
+  document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   const colors = ['#4c9ac0', '#e0a040', '#6db07a', '#c46a8e', '#8f83d8', '#c97b4a'];
   const tables = api.assets.filter((asset) => /\.(csv|tsv|tab)$/i.test(asset.name));
+  const mostRows = 2000;
   let rows = [];
   let header = [];
 
@@ -197,7 +216,7 @@
     const found = values(column).filter(Number.isFinite).length;
     return found > 0 && found >= rows.length * 0.6;
   };
-  const show = (value) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  const show = (value) => value.toLocaleString(language, { maximumFractionDigits: 2 });
   const element = (name, attributes, text) => {
     const node = document.createElementNS('http://www.w3.org/2000/svg', name);
     for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
@@ -347,7 +366,14 @@
     const sum = found.reduce((total, value) => total + value, 0);
     return [found.length, sum, sum / found.length, Math.min(...found), Math.max(...found)];
   };
-  const headings = ['Column', 'Values', 'Sum', 'Average', 'Lowest', 'Highest'];
+  const headings = [
+    tr('Column'),
+    tr('Values'),
+    tr('Sum'),
+    tr('Average'),
+    tr('Lowest'),
+    tr('Highest'),
+  ];
   function summary(columns) {
     const line = (tag, cells) => {
       const row = document.createElement('tr');
@@ -371,7 +397,9 @@
     ];
     api.requestExport({
       format: 'csv',
-      name: $('file').selectedOptions[0].textContent.replace(/\.[^.]+$/, '') + ' summary',
+      name: tr('{name} summary', {
+        name: $('file').selectedOptions[0].textContent.replace(/\.[^.]+$/, ''),
+      }),
       content: lines.map((line) => line.map(quote).join(',')).join('\n') + '\n',
     });
   };
@@ -383,16 +411,21 @@
       first.split(item).length > first.split(best).length ? item : best,
     );
     const parsed = parse(text, separator);
-    header = (parsed[0] ?? []).map((name, index) => name.trim() || `Column ${index + 1}`);
-    rows = parsed.slice(1, 2001);
+    header = (parsed[0] ?? []).map(
+      (name, index) => name.trim() || tr('Column {index}', { index: show(index + 1) }),
+    );
+    rows = parsed.slice(1, mostRows + 1);
     $('across').replaceChildren(...header.map((name, column) => new Option(name, column)));
     const saved = header.indexOf(api.getState().across);
     $('across').value = String(Math.max(0, saved));
-    const more = parsed.length - 1 - rows.length;
+    const total = parsed.length - 1;
     $('hint').textContent = !rows.length
-      ? 'This file has no rows under its first one.'
-      : more > 0
-        ? `The first 2,000 rows are drawn; ${more.toLocaleString()} more are not.`
+      ? tr('This file has no rows under its first one.')
+      : total > mostRows
+        ? tr('Rows drawn: the first {limit} of {total}.', {
+            limit: show(mostRows),
+            total: show(total),
+          })
         : '';
     $('hint').hidden = !$('hint').textContent;
     draw();

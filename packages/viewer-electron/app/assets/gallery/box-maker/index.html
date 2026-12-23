@@ -103,6 +103,7 @@
     overflow: auto;
   }
   svg {
+    direction: ltr;
     width: 100%;
     max-height: calc(100vh - 220px);
   }
@@ -138,9 +139,28 @@
   <p id="result" role="status"></p>
   <svg id="drawing" role="img" aria-label="The five panels"></svg>
 </main>
+<script id="texts" type="application/json">
+  {}
+</script>
 <script type="module">
   const api = window.viewerCanvas;
   const $ = (id) => document.getElementById(id);
+  // Viewer fills #texts in its own language as it adds the tool; left empty, the page is in English.
+  const { language, texts = {} } = JSON.parse($('texts').textContent);
+  const tr = (text, values = {}) =>
+    (texts[text] ?? text).replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  const words = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const text = words.currentNode.data.trim().replace(/\s+/g, ' ');
+    if (texts[text]) words.currentNode.data = texts[text];
+  }
+  for (const name of ['alt', 'aria-label'])
+    for (const node of document.querySelectorAll(`main [${name}]`))
+      node.setAttribute(name, tr(node.getAttribute(name)));
+  document.documentElement.lang = language ?? 'en';
+  document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  /** A size keeps its number and unit in order inside a sentence that reads from the right. */
+  const measure = (text) => (language === 'ar' ? `\u2066${text}\u2069` : text);
   const names = ['width', 'depth', 'height', 'thickness', 'finger', 'kerf'];
   const usual = { width: 160, depth: 110, height: 70, thickness: 3, finger: 12, kerf: 0.15 };
   const saved = api.getState();
@@ -208,11 +228,11 @@
       inner(i, across) ? inner(j, deep) || i % 2 === 1 : inner(j, deep) && j % 2 === 1;
     const gap = Math.max(6, kerf * 4);
     const shapes = [
-      ['Front', across, tall, front, 0, 0],
-      ['Back', across, tall, front, w + gap, 0],
-      ['Left', deep, tall, side, 0, h + gap],
-      ['Right', deep, tall, side, d + gap, h + gap],
-      ['Floor', across, deep, floor, 2 * (d + gap), h + gap],
+      [tr('Front wall'), across, tall, front, 0, 0],
+      [tr('Back wall'), across, tall, front, w + gap, 0],
+      [tr('Left wall'), deep, tall, side, 0, h + gap],
+      [tr('Right wall'), deep, tall, side, d + gap, h + gap],
+      [tr('Floor'), across, deep, floor, 2 * (d + gap), h + gap],
     ];
     return shapes.map(([name, xs, ys, owns, x, y]) => ({
       name,
@@ -221,13 +241,17 @@
   }
   function problem(size) {
     if (names.some((name) => !Number.isFinite(size[name]) || !$(name).checkValidity()))
-      return 'Check the sizes: one is missing or outside what the box can be.';
+      return tr('Check the sizes: one is missing or outside what the box can be.');
     const least = Math.min(size.width, size.depth, size.height);
-    if (least < size.thickness * 4) return 'The sheet is too thick for a box this small.';
+    if (least < size.thickness * 4) return tr('The sheet is too thick for a box this small.');
     if (size.finger < size.thickness)
-      return 'Make the fingers at least as wide as the sheet is thick.';
+      return tr('Make the fingers at least as wide as the sheet is thick.');
     return '';
   }
+  const inside = ({ width, depth, height, thickness }) =>
+    [width - 2 * thickness, depth - 2 * thickness, height - thickness].map((value) =>
+      value.toLocaleString(language, { maximumFractionDigits: 2 }),
+    );
   let drawn = [];
   function draw() {
     const size = Object.fromEntries(names.map((name) => [name, $(name).valueAsNumber]));
@@ -235,17 +259,12 @@
     drawn = wrong ? [] : panels(size);
     if (drawn.reduce((sum, panel) => sum + panel.points.length, 0) > 2000) {
       drawn = [];
-      $('result').textContent = 'That is more fingers than one drawing can hold. Make them wider.';
+      $('result').textContent = tr(
+        'That is more fingers than one drawing can hold. Make them wider.',
+      );
     } else
       $('result').textContent =
-        wrong ||
-        `Inside: ${[
-          size.width - 2 * size.thickness,
-          size.depth - 2 * size.thickness,
-          size.height - size.thickness,
-        ]
-          .map((value) => value.toLocaleString(undefined, { maximumFractionDigits: 2 }))
-          .join(' × ')} mm.`;
+        wrong || tr('Inside: {size}.', { size: measure(`${inside(size).join(' × ')} mm`) });
     $('result').className = drawn.length ? '' : 'problem';
     $('save').disabled = !drawn.length;
     const all = drawn.flatMap((panel) => panel.points);
@@ -322,10 +341,12 @@
   $('save').onclick = () =>
     api.requestExport({
       format: 'dxf',
-      name: `Box ${names
-        .slice(0, 3)
-        .map((name) => $(name).value)
-        .join(' x ')} mm`,
+      name: tr('Box {size}', {
+        size: `${names
+          .slice(0, 3)
+          .map((name) => $(name).value)
+          .join(' x ')} mm`,
+      }),
       content: dxf(),
     });
   draw();

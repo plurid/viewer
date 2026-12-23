@@ -172,14 +172,33 @@
   <p id="result" role="status"></p>
   <div id="bars"></div>
 </main>
+<script id="texts" type="application/json">
+  {}
+</script>
 <script type="module">
   const api = window.viewerCanvas;
   const $ = (id) => document.getElementById(id);
+  // Viewer fills #texts in its own language as it adds the tool; left empty, the page is in English.
+  const { language, texts = {} } = JSON.parse($('texts').textContent);
+  const tr = (text, values = {}) =>
+    (texts[text] ?? text).replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  const words = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const text = words.currentNode.data.trim().replace(/\s+/g, ' ');
+    if (texts[text]) words.currentNode.data = texts[text];
+  }
+  for (const name of ['alt', 'aria-label'])
+    for (const node of document.querySelectorAll(`main [${name}]`))
+      node.setAttribute(name, tr(node.getAttribute(name)));
+  document.documentElement.lang = language ?? 'en';
+  document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  /** A size keeps its number and unit in order inside a sentence that reads from the right. */
+  const measure = (text) => (language === 'ar' ? `\u2066${text}\u2069` : text);
   const start = api.getState();
   let pieces = start.pieces ?? [
-    { name: 'Leg', length: 720, count: 4 },
-    { name: 'Long rail', length: 1100, count: 2 },
-    { name: 'Short rail', length: 540, count: 2 },
+    { name: tr('Leg'), length: 720, count: 4 },
+    { name: tr('Long rail'), length: 1100, count: 2 },
+    { name: tr('Short rail'), length: 540, count: 2 },
   ];
   $('stock').value = start.stock ?? 2400;
   $('kerf').value = start.kerf ?? 3;
@@ -205,23 +224,28 @@
     }
     return bars;
   }
-  const show = (value) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  const show = (value) => value.toLocaleString(language, { maximumFractionDigits: 2 });
+  const percent = (part) =>
+    part.toLocaleString(language, { style: 'percent', maximumFractionDigits: 2 });
+  const mostPieces = 2000;
   let bars = [];
   function calculate() {
     const stock = Number($('stock').value);
     const kerf = Number($('kerf').value);
-    const unit = $('unit').value;
+    const sized = (value) => measure(`${show(value)} ${$('unit').value}`);
     const wanted = pieces.filter((piece) => piece.length > 0 && piece.count > 0);
     const long = wanted.find((piece) => piece.length > stock);
     const count = wanted.reduce((sum, piece) => sum + piece.count, 0);
     const problem = !(stock > 0)
-      ? 'Type the length of the stock you buy.'
+      ? tr('Type the length of the stock you buy.')
       : !(kerf >= 0)
-        ? 'Type the width of the saw cut, or 0.'
+        ? tr('Type the width of the saw cut, or 0.')
         : long
-          ? `${long.name || 'A piece'} is longer than the stock.`
-          : count > 2000
-            ? 'Plan up to 2,000 pieces at a time.'
+          ? long.name
+            ? tr('{name} is longer than the stock.', { name: long.name })
+            : tr('A piece is longer than the stock.')
+          : count > mostPieces
+            ? tr('Plan up to {limit} pieces at a time.', { limit: show(mostPieces) })
             : '';
     bars = problem ? [] : plan(stock, kerf, wanted);
     const used = wanted.reduce((sum, piece) => sum + piece.length * piece.count, 0);
@@ -229,8 +253,13 @@
     $('result').textContent =
       problem ||
       (!bars.length
-        ? 'Add a piece to plan its cuts.'
-        : `Buy ${bars.length} × ${show(stock)} ${unit}. ${show((used / (bars.length * stock)) * 100)}% is used; ${show(bars.length * stock - used)} ${unit} is cuts and offcuts.`);
+        ? tr('Add a piece to plan its cuts.')
+        : tr('Buy {count} × {length}. {share} is used; {rest} is cuts and offcuts.', {
+            count: show(bars.length),
+            length: sized(stock),
+            share: percent(used / (bars.length * stock)),
+            rest: sized(bars.length * stock - used),
+          }));
     $('save').disabled = !bars.length;
     $('bars').replaceChildren(
       ...bars.map((bar, index) => {
@@ -240,13 +269,13 @@
           const part = document.createElement('span');
           part.style.width = (cut.length / stock) * 100 + '%';
           part.textContent = show(cut.length);
-          part.title = `${cut.name}: ${show(cut.length)} ${unit}`;
+          part.title = `${cut.name}: ${sized(cut.length)}`;
           row.append(part);
         }
         const line = document.createElement('div');
         line.append(
           Object.assign(document.createElement('small'), {
-            textContent: `${index + 1}. ${show(bar.left)} ${unit} left`,
+            textContent: `${show(index + 1)}. ${tr('{length} left', { length: sized(bar.left) })}`,
           }),
           row,
         );
@@ -282,7 +311,7 @@
         };
         const remove = Object.assign(document.createElement('button'), {
           type: 'button',
-          textContent: 'Remove',
+          textContent: tr('Remove'),
         });
         remove.onclick = () => {
           pieces = pieces.filter((_, place) => place !== index);
@@ -293,9 +322,9 @@
         const last = document.createElement('td');
         last.append(remove);
         row.append(
-          field('name', { type: 'text', ariaLabel: 'Piece', maxLength: 80 }),
-          field('length', { type: 'number', ariaLabel: 'Length', min: 0, step: 'any' }),
-          field('count', { type: 'number', ariaLabel: 'Count', min: 0, step: 1 }),
+          field('name', { type: 'text', ariaLabel: tr('Piece'), maxLength: 80 }),
+          field('length', { type: 'number', ariaLabel: tr('Length'), min: 0, step: 'any' }),
+          field('count', { type: 'number', ariaLabel: tr('Count'), min: 0, step: 1 }),
           last,
         );
         return row;
@@ -320,13 +349,15 @@
     const quote = (cell) =>
       /[",\n]/.test(String(cell)) ? `"${String(cell).replaceAll('"', '""')}"` : String(cell);
     const unit = $('unit').value;
-    const lines = [['Stock', 'Cut', 'Piece', `Length (${unit})`]];
+    const lines = [
+      [tr('Stock number'), tr('Cut number'), tr('Piece'), tr('Length ({unit})', { unit })],
+    ];
     bars.forEach((bar, index) =>
       bar.cuts.forEach((cut, order) => lines.push([index + 1, order + 1, cut.name, cut.length])),
     );
     api.requestExport({
       format: 'csv',
-      name: 'Cut list',
+      name: tr('Cut list'),
       content: lines.map((line) => line.map(quote).join(',')).join('\n') + '\n',
     });
   };

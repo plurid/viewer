@@ -149,9 +149,27 @@
     <button id="save" type="button">Save as Markdown…</button>
   </div>
 </main>
+<script id="texts" type="application/json">
+  {}
+</script>
 <script type="module">
   const api = window.viewerCanvas;
   const $ = (id) => document.getElementById(id);
+  // Viewer fills #texts in its own language as it adds the tool; left empty, the page is in English.
+  const { language, texts = {} } = JSON.parse($('texts').textContent);
+  const tr = (text, values = {}) =>
+    (texts[text] ?? text).replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  const words = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const text = words.currentNode.data.trim().replace(/\s+/g, ' ');
+    if (texts[text]) words.currentNode.data = texts[text];
+  }
+  for (const name of ['alt', 'aria-label'])
+    for (const node of document.querySelectorAll(`main [${name}]`))
+      node.setAttribute(name, tr(node.getAttribute(name)));
+  document.documentElement.lang = language ?? 'en';
+  document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  const count = (value) => value.toLocaleString(language);
   let steps = api.getState().steps ?? [];
   const keep = (next) => {
     steps = next.slice(0, 500);
@@ -160,7 +178,9 @@
   };
   function draw() {
     const ticked = steps.filter((step) => step.done).length;
-    $('done').textContent = !steps.length ? 'No steps yet.' : `${ticked} of ${steps.length} done`;
+    $('done').textContent = !steps.length
+      ? tr('No steps yet.')
+      : tr('{done} of {total} done', { done: count(ticked), total: count(steps.length) });
     $('reset').disabled = !ticked;
     $('save').disabled = !steps.length;
     $('list').replaceChildren(
@@ -193,10 +213,10 @@
         };
         const remove = Object.assign(document.createElement('button'), {
           type: 'button',
-          textContent: 'Remove',
+          textContent: tr('Remove'),
         });
         remove.onclick = () => keep(steps.filter((_, place) => place !== index));
-        row.append(label, move('Up', index - 1), move('Down', index + 1), remove);
+        row.append(label, move(tr('Up'), index - 1), move(tr('Down'), index + 1), remove);
         return row;
       }),
     );
@@ -220,7 +240,7 @@
       .map((asset) => {
         const button = Object.assign(document.createElement('button'), {
           type: 'button',
-          textContent: `Add the lines of ${asset.name}`,
+          textContent: tr('Add the lines of {name}', { name: asset.name }),
         });
         button.onclick = async () =>
           keep([...steps, ...read(await (await fetch(asset.url)).text())]);
@@ -237,7 +257,7 @@
   $('save').onclick = () =>
     api.requestExport({
       format: 'markdown',
-      name: 'Checklist',
+      name: tr('Checklist'),
       content: steps.map((step) => `- [${step.done ? 'x' : ' '}] ${step.text}`).join('\n') + '\n',
     });
   draw();

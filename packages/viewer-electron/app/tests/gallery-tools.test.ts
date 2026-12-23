@@ -2,16 +2,20 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { prepareCanvasDrawing } from '@/domain/canvases/drawing';
+import { galleryTitle, type GalleryToolID } from '@/domain/canvases/gallery';
+import { galleryPage } from '@/domain/canvases/gallery-texts';
 import type { CanvasResult } from '@/domain/canvases/results';
 import { canvasResultSchema } from '@/domain/canvases/results';
+import { interfaceLanguages, loadCatalog } from '@/domain/language/languages';
+import { setCatalog, tr } from '@/domain/language/text';
 
 type State = Record<string, unknown>;
 const named = <T extends HTMLElement = HTMLInputElement>(id: string) =>
   document.getElementById(id) as unknown as T;
 
 /** Runs a gallery tool's own page in jsdom, with the host's side of its API. */
-async function run(id: string, files: Record<string, string> = {}, state: State = {}) {
-  const html = readFileSync(`assets/gallery/${id}/index.html`, 'utf8');
+async function run(id: GalleryToolID, files: Record<string, string> = {}, state: State = {}) {
+  const html = galleryPage(id, readFileSync(`assets/gallery/${id}/index.html`, 'utf8'));
   const [, script] = /<script type="module">([\s\S]*)<\/script>/.exec(html)!;
   const page = new DOMParser().parseFromString(html.replace(script!, ''), 'text/html');
   document.body.replaceChildren(...page.body.childNodes);
@@ -221,5 +225,47 @@ describe('Compare Two Pictures', () => {
     await run('compare-pictures', { 'a.png': '', 'notes.txt': '' });
     expect(named('hint').textContent).toBe('a.png is here. Drop the second picture.');
     expect(named('stage').hidden).toBe(true);
+  });
+});
+
+describe('the tools in another language', () => {
+  afterEach(() => setCatalog());
+
+  it('a cut list is Romanian throughout, its numbers and its file too', async () => {
+    setCatalog(await loadCatalog('ro'));
+    const pieces = [{ name: 'Raft', length: 497.5, count: 5 }];
+    const { exported } = await run('cut-list', {}, { stock: 2000, kerf: 3, pieces });
+    expect(document.querySelector('h1')!.textContent).toBe(tr('Plan a Cut List'));
+    expect(named('result').textContent).toContain('Cumperi 2 × 2.000 mm.');
+    expect(named('result').textContent).toMatch(/Folosești 62,19\s?%/);
+    named('save').click();
+    expect(exported[0]).toMatchObject({ name: 'Listă de debitare' });
+    expect(exported[0]!.content.split('\n')[0]).toBe(
+      'Numărul barei,Numărul tăieturii,Piesă,Lungime (mm)',
+    );
+  });
+
+  it('an Arabic page reads from the right, and its sizes from the left', async () => {
+    setCatalog(await loadCatalog('ar'));
+    const { exported } = await run('box-maker');
+    expect(document.documentElement).toMatchObject({ dir: 'rtl', lang: 'ar' });
+    expect(named('result').textContent).toMatch(/\u2066[^\u2069]+ × [^\u2069]+ mm\u2069/);
+    named('save').click();
+    expect(exported[0]!.name).toBe('صندوق 160 x 110 x 70 mm');
+  });
+
+  it.each(interfaceLanguages)('every tool opens in %s', async (language) => {
+    setCatalog(await loadCatalog(language));
+    const table = { 'a.csv': ',y\n1,2\n2,4\n' };
+    await run('chart-table', table);
+    expect(named<HTMLSelectElement>('across').options[0]!.text).toBe(
+      tr('Column {index}', { index: (1).toLocaleString(language) }),
+    );
+    for (const id of ['compare-pictures', 'cut-list', 'box-maker', 'checklist'] as const) {
+      await run(id);
+      const title = document.querySelector('h1')!.textContent;
+      expect(title).toBe(id === 'checklist' ? tr('Checklist') : galleryTitle(id));
+      expect(document.body.textContent).not.toContain('undefined');
+    }
   });
 });

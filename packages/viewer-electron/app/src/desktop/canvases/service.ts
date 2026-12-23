@@ -621,14 +621,18 @@ export class Canvases<D extends CanvasDocument = CanvasDocument> {
   }
   /**
    * A new canvas from a tool's folder (`tool-format.ts`). `project` is the folder the canvas belongs
-   * to, when that is not the tool's own; `name` is the title to give it, when the person chose the
-   * tool by a name other than the manifest's, as in the gallery in another language.
+   * to, when that is not the tool's own. `name` is the title to give it and `prepare` changes its
+   * page, when the person chose the tool in a language other than its folder's.
    */
   async importTool(
     owner: number,
     folder: string,
     conversationID: string,
-    { project = folder, name }: { project?: string; name?: string } = {},
+    {
+      project = folder,
+      name,
+      prepare = (html) => html,
+    }: { project?: string; name?: string; prepare?: (html: string) => string } = {},
   ): Promise<D> {
     const manifest = toolManifestSchema.safeParse(
       JSON.parse(
@@ -649,7 +653,7 @@ export class Canvases<D extends CanvasDocument = CanvasDocument> {
     }
     const { title, state = {}, files = [] } = manifest.data;
     const page = await readBounded(path.join(folder, 'index.html'), canvasLimits.html * 4);
-    const html = page.toString('utf8');
+    const html = prepare(page.toString('utf8'));
     if (html.length > canvasLimits.html)
       throw new Error('The tool’s index.html is longer than 512,000 characters.');
     const assets = [];

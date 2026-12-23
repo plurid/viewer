@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Canvases } from '@/desktop/canvases/service';
 import { canvasStateSchema } from '@/domain/canvases/document';
 import { galleryTitle, galleryToolIDs, galleryTools } from '@/domain/canvases/gallery';
+import { galleryPage, galleryPageEnglish } from '@/domain/canvases/gallery-texts';
 import { setCatalog } from '@/domain/language/text';
 import { toolManifestSchema } from '@/domain/canvases/tool-format';
 import { temporaryRoot, trashTemporary } from '@tools/temporary';
@@ -60,8 +61,42 @@ describe('the tools that ship with Viewer', () => {
   );
 });
 
+/** What a page says: the words of its body, those of its labels, and each text it asks `tr` for. */
+function said(html: string): Set<string> {
+  const [, body, script] = /<main>([^]*)<\/main>[^]*<script type="module">([^]*)<\/script>/.exec(
+    html,
+  )!;
+  const units = new Set(['mm', 'cm', 'in']);
+  const words = body!.split(/<[^>]*>/).map((text) => text.trim().replace(/\s+/g, ' '));
+  const labels = [...body!.matchAll(/(?:alt|aria-label)="([^"]+)"/g)].map(([, text]) => text!);
+  const calls = [...script!.matchAll(/\btr\(\s*'([^']+)'/g)].map(([, text]) => text!);
+  return new Set([...words, ...labels, ...calls].filter((text) => text && !units.has(text)));
+}
+
 describe('a tool added in another language', () => {
   afterEach(() => setCatalog());
+
+  it.each(galleryToolIDs)(
+    '%s says only texts that Viewer translates, and all of them',
+    async (id) => {
+      const html = await readFile(path.join(gallery, id, 'index.html'), 'utf8');
+      expect([...said(html)].sort()).toEqual([...new Set(galleryPageEnglish(id))].sort());
+      expect(html.match(/\btr\(/g)).toHaveLength(html.match(/\btr\(\s*'|\btr\(node\./g)!.length);
+      expect(galleryPage(id, html)).toBe(html);
+    },
+  );
+
+  it('is handed its texts, and no text can end the block they are in', async () => {
+    const texts = { Checklist: '</script><b>', Add: 'Adaugă $& $1' };
+    setCatalog({ language: 'ro', texts, counted: {} });
+    const canvas = await service.importTool(1, path.join(gallery, 'checklist'), randomUUID(), {
+      prepare: (html) => galleryPage('checklist', html),
+    });
+    const [, block] = /<script id="texts"[^>]*>([^]*?)<\/script>/.exec(canvas.html)!;
+    expect(JSON.parse(block!)).toMatchObject({ language: 'ro', texts });
+    expect(canvas.html).toContain('<h1>Checklist</h1>');
+  });
+
   it('keeps the name the gallery shows it by', async () => {
     setCatalog({ language: 'ro', texts: { 'Make a Box': 'Fă o cutie' }, counted: {} });
     const name = galleryTitle('box-maker');

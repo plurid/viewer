@@ -4,6 +4,7 @@ import { modelCommandLabel } from '@/domain/files/network-sharing';
 import { canvasInstructions } from '@/desktop/canvases/runtime';
 import { canvasInvocationSchema } from '@/domain/canvases/actions';
 import { galleryTitle } from '@/domain/canvases/gallery';
+import { galleryPage } from '@/domain/canvases/gallery-texts';
 import { canvasHostContract } from '@/domain/canvases/scaffold';
 import { portableCanvasSources } from '@/domain/canvases/sources';
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -330,7 +331,11 @@ export class Chats {
             owner,
             assetPath('gallery', request.tool),
             id,
-            { project, name: galleryTitle(request.tool) },
+            {
+              project,
+              name: galleryTitle(request.tool),
+              prepare: (html) => galleryPage(request.tool, html),
+            },
           );
           const document: ChatDocument = {
             version: 4,
