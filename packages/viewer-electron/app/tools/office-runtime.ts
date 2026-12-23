@@ -1,12 +1,23 @@
 import { createHash } from 'node:crypto';
-import { copyFile, lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
+import {
+  chmod,
+  copyFile,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  isPackedOfficeFile,
   officeRuntimeFiles,
   officeRuntimeName,
   officeEngineFiles,
   officeEngineName,
+  officeStoredName,
 } from '@/desktop/previews/office-runtime-manifest';
 import type { OfficeAssetPin } from '@/desktop/previews/office-runtime-manifest';
 import { verifyOfficeRuntime, verifyOfficeEngine } from '@/desktop/previews/office-assets';
@@ -15,7 +26,7 @@ import {
   officeFonts,
   officeFontConfiguration,
 } from '@/desktop/previews/office-font-manifest';
-import { appendOfficeData, officeFontMetadata } from './office-font-package';
+import { officeFontMetadata, packOfficeAsset } from './office-font-package';
 import { hashFile } from './qualification/source';
 export { verifyOfficeRuntime } from '@/desktop/previews/office-assets';
 
@@ -135,19 +146,26 @@ export async function prepareOfficeRuntime(appRoot: string): Promise<string> {
     createHash('sha256').update(metadata).digest('hex') !== metadataPin[2]
   )
     throw new Error('The composed Office font metadata differs from its reviewed package.');
-  await mkdir(directory);
-  for (const [name] of officeRuntimeFiles) {
-    if (name === 'soffice.data')
-      await appendOfficeData(path.join(directory, name), [
-        path.join(engine, name),
-        ...officeFonts.map((font) => path.join(fontDirectory, font.name)),
-        configurationFile,
-      ]);
-    else if (name === 'soffice.data.js.metadata')
-      await writeFile(path.join(directory, name), metadata, { flag: 'wx' });
-    else await copyFile(path.join(engine, name), path.join(directory, name), 1);
-  }
-  await verifyOfficeRuntime(directory);
+  // Compressing takes a minute or so: a build stopped meanwhile leaves a folder of another name.
+  const partial = await mkdtemp(directory + '-partial-');
+  const added = [
+    ...officeFonts.map((font) => path.join(fontDirectory, font.name)),
+    configurationFile,
+  ];
+  await Promise.all(
+    officeRuntimeFiles.map(async ([name]) => {
+      const source = path.join(engine, name);
+      const file = path.join(partial, officeStoredName(name));
+      if (isPackedOfficeFile(name))
+        await packOfficeAsset(file, name === 'soffice.data' ? [source, ...added] : [source]);
+      else if (name === 'soffice.data.js.metadata') await writeFile(file, metadata, { flag: 'wx' });
+      else await copyFile(source, file, 1);
+    }),
+  );
+  await verifyOfficeRuntime(partial);
+  // a temporary folder is its maker's alone; the app's resources are for every user of the Mac
+  await chmod(partial, 0o755);
+  await rename(partial, directory);
   return directory;
 }
 

@@ -1,6 +1,8 @@
-import { open } from 'node:fs/promises';
-import { createReadStream } from 'node:fs';
+import { createReadStream, createWriteStream } from 'node:fs';
 import path from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { constants, createZstdCompress } from 'node:zlib';
 import { z } from 'zod';
 import { officeFontConfiguration } from '@/desktop/previews/office-font-manifest';
 
@@ -71,15 +73,24 @@ export function officeFontMetadata(raw: unknown, fonts: readonly OfficeFontAsset
   return Buffer.from(JSON.stringify(metadata));
 }
 
-/** Stream into a new retained package; failures keep partial output for inspection. */
-export async function appendOfficeData(
+const compression = {
+  [constants.ZSTD_c_compressionLevel]: 19,
+  // 8 MiB, the largest window a browser accepts in a response
+  [constants.ZSTD_c_windowLog]: 23,
+  [constants.ZSTD_c_checksumFlag]: 1,
+  // no worker threads: with them Node 26 ends the stream early (ERR_STREAM_PUSH_AFTER_EOF)
+};
+/** Write the sources, one after another, as one new compressed file. */
+export async function packOfficeAsset(
   destination: string,
   sources: readonly string[],
 ): Promise<void> {
-  const target = await open(destination, 'wx');
-  try {
-    for (const source of sources) await target.writeFile(createReadStream(source));
-  } finally {
-    await target.close();
+  async function* contents() {
+    for (const source of sources) yield* createReadStream(source, { highWaterMark: 1 << 20 });
   }
+  await pipeline(
+    Readable.from(contents(), { objectMode: false }),
+    createZstdCompress({ params: compression }),
+    createWriteStream(destination, { flags: 'wx' }),
+  );
 }

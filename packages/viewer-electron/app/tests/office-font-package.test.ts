@@ -1,7 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { appendOfficeData, officeFontMetadata } from '@tools/office-font-package';
+import { zstdDecompressSync } from 'node:zlib';
+import { officeFontMetadata, packOfficeAsset } from '@tools/office-font-package';
 import { temporaryRoot } from '@tools/temporary';
 import { prepareOfficeRuntime } from '@tools/office-runtime';
 import { officeEngineName } from '@/desktop/previews/office-runtime-manifest';
@@ -67,16 +68,17 @@ it('appends only the owned fallback configuration after the fonts', () => {
   expect(() => officeFontMetadata(base, [configuration, configuration])).toThrow();
 });
 
-it('streams source bytes in order and refuses to replace an existing output', async () => {
+it('packs source bytes in order and refuses to replace an existing output', async () => {
   const root = await temporaryRoot('viewer-office-font-package-');
   const first = path.join(root, 'engine'),
     second = path.join(root, 'font'),
     output = path.join(root, 'package');
   await writeFile(first, 'ABCD', { flag: 'wx' });
   await writeFile(second, 'XYZ', { flag: 'wx' });
-  await appendOfficeData(output, [first, second]);
-  expect(await readFile(output, 'utf8')).toBe('ABCDXYZ');
-  await expect(appendOfficeData(output, [second])).rejects.toMatchObject({ code: 'EEXIST' });
+  await packOfficeAsset(output, [first, second]);
+  const packed = await readFile(output);
+  expect(zstdDecompressSync(packed).toString()).toBe('ABCDXYZ');
+  await expect(packOfficeAsset(output, [second])).rejects.toMatchObject({ code: 'EEXIST' });
   expect(await readFile(first, 'utf8')).toBe('ABCD');
-  expect(await readFile(output, 'utf8')).toBe('ABCDXYZ');
+  expect(await readFile(output)).toEqual(packed);
 });

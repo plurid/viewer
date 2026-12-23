@@ -46,6 +46,13 @@ supplied with Viewer. The installed application must use its bundled resources r
 inheriting tools from a developer's PATH. Follow [AGENTS.md](../../AGENTS.md) before replacing or
 removing existing folders.
 
+The Office engine's two large files, `soffice.wasm` and `soffice.data`, ship compressed with
+Zstandard (87 MB instead of 307). Viewer serves them to the hidden engine window as they are, with
+`Content-Encoding: zstd`, and Chromium decompresses them; nothing is unpacked to disk. The pins are
+of the unpacked bytes, which `verifyOfficeRuntime` checks once per launch, so another compressor
+version needs no new pin. Composing the package takes about two minutes on the first build and is
+reused after that.
+
 After a change, run types, lint, affected regressions and the full tests. Package the app and repeat
 the relevant real workflow: a source test cannot establish that its native dependency was bundled or
 that the exported file renders correctly.

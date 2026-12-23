@@ -1,7 +1,7 @@
 /** One universal WebAssembly build for macOS, Windows and Linux. Mutable upstream
  * URLs are accepted only with these decoded-byte hashes; drift requires review. */
 export const officeEngineName = 'viewer-office-v1';
-export const officeRuntimeName = 'viewer-office-v3';
+export const officeRuntimeName = 'viewer-office-v4';
 export const officeRuntimeVersion =
   'ZetaOffice 24.2 / efaf0670b4d055f838a2849becb10f08aa06a257 / Noto Sans CJK 2.004, Serif CJK 2.001 / regional fallbacks 1';
 export const officeEngineFiles = [
@@ -26,5 +26,15 @@ export const officeRuntimeFiles: readonly OfficeAssetPin[] = officeEngineFiles.m
     return [pin[0], 215488, 'cb53d4f56900f4b94a9b6ec394b8f88561368b94100a3ede7bdf2019db076f41'];
   return pin;
 });
+/**
+ * The two large files ship as Zstandard, 87 MB instead of 307. The engine's window decompresses
+ * them as it loads, as a browser does any encoded response, so nothing is unpacked to disk. The
+ * pins above are of the bytes the engine gets, whatever the compressor's version made of them.
+ */
+const packedFiles: ReadonlySet<string> = new Set(['soffice.wasm', 'soffice.data']);
+export const isPackedOfficeFile = (name: string): boolean => packedFiles.has(name);
+/** A runtime file's name on disk. */
+export const officeStoredName = (name: string): string =>
+  isPackedOfficeFile(name) ? name + '.zst' : name;
 export const officeInputLimit = 64_000_000;
 export const officeOutputLimit = 32_000_000;

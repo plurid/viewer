@@ -17,10 +17,12 @@ import { officeInput } from './office-input';
 import { createOfficeJob, officeFileName, type OfficeRenderOptions } from './office-job';
 import { officeCSP, officeMain, officePage, officeThread } from './office-page';
 import {
+  isPackedOfficeFile,
   officeInputLimit,
   officeOutputLimit,
   officeRuntimeFiles,
   officeRuntimeVersion,
+  officeStoredName,
 } from './office-runtime-manifest';
 import { isolatedContent } from '@/desktop/windows/web-content-policy';
 
@@ -264,7 +266,8 @@ class OfficeEngine {
           ? 'application/javascript'
           : 'application/octet-stream',
     );
-    createReadStream(path.join(this.directory, name))
+    if (isPackedOfficeFile(name)) response.setHeader('Content-Encoding', 'zstd');
+    createReadStream(path.join(this.directory, officeStoredName(name)))
       .on('error', () => {
         response.destroy();
         this.fail(new Error('A bundled Office asset could not be read.'));
