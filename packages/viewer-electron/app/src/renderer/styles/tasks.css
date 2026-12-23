@@ -19,7 +19,7 @@
 }
 .task-context > span:last-child,
 .task-selection > span {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .task-selection label,
 .check-row {
@@ -40,7 +40,7 @@
   grid-template-columns: minmax(0, 1fr) auto 90px;
   gap: 20px;
   padding: 14px;
-  text-align: left;
+  text-align: start;
 }
 .task-list > button > span {
   color: var(--muted);
@@ -70,7 +70,7 @@
 .task-source span {
   font-size: var(--text-compact);
   color: var(--muted);
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .task-destination {
   display: flex;
@@ -161,11 +161,11 @@
   flex: none;
   padding: 14px;
   overflow: auto;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 .epub-body nav button {
   display: block;
-  text-align: left;
+  text-align: start;
   width: 100%;
   padding: var(--gap-inline);
   line-height: 1.5;
@@ -225,16 +225,16 @@
 }
 .epub-search ol {
   margin: var(--gap-tight) 0;
-  padding-left: 20px;
+  padding-inline-start: 20px;
 }
 .epub-search li button {
   display: block;
-  text-align: left;
+  text-align: start;
   width: 100%;
   white-space: normal;
 }
 .epub-search li button strong {
-  margin-right: var(--gap-inline);
+  margin-inline-end: var(--gap-inline);
 }
 .epub-body .epub-bookmarks form {
   display: flex;
@@ -287,7 +287,7 @@
   justify-content: space-between;
   padding: var(--gap-content);
   margin-bottom: var(--gap-inline);
-  text-align: left;
+  text-align: start;
 }
 
 .search-content-option {
@@ -342,7 +342,7 @@
   align-items: center;
   gap: 9px;
   padding: 9px;
-  text-align: left;
+  text-align: start;
 }
 .application-option[aria-selected='true'] {
   background: var(--selection);

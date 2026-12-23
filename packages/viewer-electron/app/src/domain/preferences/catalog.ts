@@ -1,3 +1,4 @@
+import { interfaceLanguages, languageName } from '@/domain/language/languages';
 import { tileLayouts, tileLayoutLabels } from '@/domain/workspaces/tiling';
 import { listColumns } from './list-columns';
 import { newFileExtension, textLanguages } from '@/domain/editing/languages';
@@ -215,8 +216,7 @@ export const settingCatalog: SettingDefinition[] = [
     kind: 'choice',
     choices: [
       ['system', 'System'],
-      ['en', 'English'],
-      ['ro', 'Română'],
+      ...interfaceLanguages.map((language): [string, string] => [language, languageName(language)]),
     ],
   },
   {

@@ -107,7 +107,7 @@
   align-items: center;
   gap: 9px;
   padding: var(--gap-inline) 9px;
-  text-align: left;
+  text-align: start;
   min-height: 34px;
 }
 .command-result[aria-selected='true'],
@@ -157,7 +157,7 @@ button.command-result.is-unavailable {
   font: inherit;
   font-size: var(--text-label);
   color: var(--muted);
-  margin-left: auto;
+  margin-inline-start: auto;
   flex-shrink: 0;
 }
 .workspace-found-badge {
@@ -232,7 +232,7 @@ button.command-result.is-unavailable {
 /* the settings search's key, beside the folder */
 .palette-context > .palette-hint {
   flex: 0 0 auto;
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--muted);
 }
 .palette-path {
@@ -280,7 +280,7 @@ button.command-result.is-unavailable {
   max-width: 100%;
   border-color: var(--line);
   background: var(--field);
-  text-align: left;
+  text-align: start;
 }
 :is(.preview-toolbar, .plane-controls, .palette-context, .panel-header, .toolbar) .choice-button {
   max-width: 260px;
@@ -440,7 +440,7 @@ button.command-result.is-unavailable {
   flex-shrink: 0;
   width: 26px;
   height: 15px;
-  margin-left: auto;
+  margin-inline-start: auto;
   border-radius: var(--radius-panel);
   background: color-mix(in srgb, var(--ink) 22%, transparent);
   transition: background-color 120ms ease;
@@ -465,7 +465,7 @@ button.command-result.is-unavailable {
 .command-value {
   flex-shrink: 0;
   max-width: 120px;
-  margin-left: auto;
+  margin-inline-start: auto;
   overflow: hidden;
   padding: 1px var(--gap-small);
   border: 1px solid var(--line);
@@ -477,7 +477,7 @@ button.command-result.is-unavailable {
 }
 .command-result .command-switch + kbd,
 .command-result .command-value + kbd {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 /* The command line: a monospace field after a colon, completions in the same face. */
 .line-finder {
@@ -495,7 +495,7 @@ button.command-result.is-unavailable {
   display: none;
 }
 .line-prompt {
-  margin-right: -4px;
+  margin-inline-end: -4px;
   color: var(--accent);
   font:
     600 var(--text-section) ui-monospace,
@@ -535,7 +535,7 @@ button.command-result.is-unavailable {
 /* the line a palette row is, to learn by */
 .command-line-hint {
   flex-shrink: 0;
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--muted);
   font:
     var(--text-label) ui-monospace,
@@ -547,7 +547,7 @@ button.command-result.is-unavailable {
 .command-line-hint + kbd,
 .command-switch + .command-line-hint,
 .command-value + .command-line-hint {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 /* a request in words: words in the text face; the line it gives in the code face */
 .prompt-finder .command-search-field input,

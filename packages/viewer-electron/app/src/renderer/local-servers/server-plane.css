@@ -99,7 +99,7 @@
 .server-log td {
   padding: 7px 10px;
   border-bottom: 1px solid var(--line);
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
   vertical-align: top;
 }

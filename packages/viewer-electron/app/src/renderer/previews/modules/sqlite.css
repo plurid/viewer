@@ -14,7 +14,7 @@
   flex: none;
   width: clamp(150px, 28%, 260px);
   overflow: auto;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 .sqlite-object {
   display: flex;
@@ -25,7 +25,7 @@
   padding: 0 10px;
   border-radius: 0;
   font-size: var(--text-compact);
-  text-align: left;
+  text-align: start;
 }
 .sqlite-object > span:first-child {
   flex: 1;
@@ -89,7 +89,7 @@
   .sqlite-objects {
     width: auto;
     max-height: 35%;
-    border-right: 0;
+    border-inline-end: 0;
     border-bottom: 1px solid var(--line);
   }
 }

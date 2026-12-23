@@ -154,7 +154,7 @@
   text-overflow: ellipsis;
 }
 .trash-row > span:last-child {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 .trash-filename {
@@ -165,7 +165,7 @@
 .trash-filename > svg {
   flex: none;
   color: var(--muted);
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .trash-filename > .file-name-label {
   flex: 1 1 0;
@@ -194,7 +194,7 @@
   color: inherit;
   background: transparent;
   font: inherit;
-  text-align: left;
+  text-align: start;
 }
 .trash-heading button:hover,
 .trash-heading button[aria-pressed='true'] {

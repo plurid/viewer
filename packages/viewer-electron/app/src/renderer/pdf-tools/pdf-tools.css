@@ -24,7 +24,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 .pdf-tools-order-actions {
   flex-wrap: nowrap;
@@ -71,7 +71,7 @@
   min-width: 0;
   background: transparent;
   border: 0;
-  text-align: left;
+  text-align: start;
   padding: 2px 0;
   display: flex;
   flex-direction: column;

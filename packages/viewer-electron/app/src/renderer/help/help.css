@@ -22,7 +22,7 @@
   overflow: hidden;
   color: var(--muted);
   font-size: var(--text-label);
-  text-align: right;
+  text-align: end;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -26,7 +26,7 @@
   border-top: 1px solid var(--line);
   padding: var(--gap-inline) var(--gap-content);
   font-size: var(--text-compact);
-  text-align: left;
+  text-align: start;
 }
 .server-copy-bar p {
   flex: 1;

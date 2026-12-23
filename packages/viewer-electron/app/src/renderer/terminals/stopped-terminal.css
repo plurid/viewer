@@ -24,5 +24,5 @@
   width: min(100%, 420px);
   max-height: none;
   margin-top: var(--gap-content);
-  text-align: left;
+  text-align: start;
 }

@@ -55,7 +55,7 @@
 }
 .git-review-files {
   overflow: auto;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 .git-review-file {
   display: flex;
@@ -64,7 +64,7 @@
   border-radius: 0;
   align-items: center;
   gap: var(--gap-inline);
-  text-align: left;
+  text-align: start;
 }
 .git-review-file > .git-review-name {
   flex: 0 1 auto;

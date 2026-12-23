@@ -61,7 +61,7 @@
   width: 300px;
   max-width: 45%;
   overflow: auto;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   background: var(--surface);
 }
 .image-codes > header {

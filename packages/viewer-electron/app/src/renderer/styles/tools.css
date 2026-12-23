@@ -36,7 +36,7 @@
 .terminal-find-count {
   min-width: 64px;
   font-size: var(--text-compact);
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 /* with plane headers off: over the terminal's top right, taking no row of its own */
@@ -165,7 +165,7 @@
   user-select: text;
 }
 .agent-proposal-files {
-  padding-left: 18px;
+  padding-inline-start: 18px;
   overflow-wrap: anywhere;
   color: var(--muted);
 }
@@ -317,7 +317,7 @@
   white-space: normal;
   display: grid;
   gap: 4px;
-  text-align: left;
+  text-align: start;
   padding: 10px;
 }
 .inspection-passage > span {
@@ -360,7 +360,7 @@
 }
 
 .checkpoint-choice {
-  margin-right: auto;
+  margin-inline-end: auto;
   display: grid;
   gap: 4px;
   max-width: 440px;
@@ -393,7 +393,7 @@
   line-height: 1.5;
 }
 .agent-activity {
-  padding-left: 20px;
+  padding-inline-start: 20px;
 }
 .agent-activity li {
   padding: 8px 0;
@@ -613,21 +613,21 @@
 }
 .workflow-steps {
   margin: 0;
-  padding-left: 24px;
+  padding-inline-start: 24px;
   display: grid;
   gap: 16px;
 }
 .workflow-steps li {
   min-width: 0;
-  padding-left: 6px;
+  padding-inline-start: 6px;
 }
 .workflow-steps li > span {
-  margin-left: 12px;
+  margin-inline-start: 12px;
   color: var(--muted);
 }
 .workflow-run-choice {
   white-space: normal;
-  text-align: left;
+  text-align: start;
   display: flex;
   gap: 16px;
   justify-content: space-between;
@@ -789,7 +789,7 @@
 .relationship-map .settings-actions button {
   display: grid;
   gap: 4px;
-  text-align: left;
+  text-align: start;
   max-width: 100%;
   overflow-wrap: anywhere;
 }

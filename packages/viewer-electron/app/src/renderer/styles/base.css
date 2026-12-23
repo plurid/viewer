@@ -565,7 +565,7 @@ select {
   position: relative;
   display: flex;
   min-height: 0;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 .sidebar-scroll {
   flex: 1;
@@ -599,7 +599,7 @@ select {
   color: var(--muted);
   font-size: var(--text-compact);
   font-weight: 600;
-  text-align: left;
+  text-align: start;
   /* a heading reads as a heading, as Finder's; it still drags to reorder */
   cursor: default;
 }
@@ -623,7 +623,7 @@ select {
   gap: 9px;
   min-height: 32px;
   padding: 6px 9px;
-  text-align: left;
+  text-align: start;
 }
 .location svg {
   flex-shrink: 0;
@@ -828,7 +828,7 @@ select {
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   background: var(--surface);
 }
 .overview-results {
@@ -846,7 +846,7 @@ select {
   flex: 1;
   min-width: 0;
   height: auto;
-  text-align: left;
+  text-align: start;
   justify-content: stretch;
   gap: var(--gap-tight);
   padding: var(--gap-small);
@@ -872,7 +872,7 @@ select {
   }
   .overview-search {
     inset: 124px 0 0;
-    border-left: none;
+    border-inline-start: none;
     border-top: 1px solid var(--line);
   }
 }

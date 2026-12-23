@@ -71,7 +71,7 @@
 }
 .capabilities-pins > summary small {
   display: inline;
-  margin-left: 12px;
+  margin-inline-start: 12px;
 }
 .capabilities-pins[open],
 .capabilities-help[open] {
@@ -104,7 +104,7 @@
   color: var(--muted);
 }
 .capabilities-empty button + button {
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 .capabilities-pins ol {
   padding-bottom: 4px;

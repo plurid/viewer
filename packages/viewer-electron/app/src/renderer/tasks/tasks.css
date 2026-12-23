@@ -233,7 +233,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--gap-small);
-  text-align: left;
+  text-align: start;
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;

@@ -28,7 +28,7 @@
   gap: var(--gap-inline);
 }
 .subtitle-end {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .subtitle-problem {
   display: flex;
@@ -59,7 +59,7 @@
 }
 .subtitle-adjust input.subtitle-seconds {
   width: 64px;
-  text-align: right;
+  text-align: end;
 }
 .subtitle-lines {
   flex: 1;

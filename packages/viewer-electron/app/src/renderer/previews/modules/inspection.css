@@ -109,7 +109,7 @@
 }
 .inspection-chain li + li::before {
   content: '→';
-  margin-right: var(--gap-small);
+  margin-inline-end: var(--gap-small);
   color: var(--subtle);
 }
 .inspection-link {
@@ -120,7 +120,7 @@
   color: var(--accent);
   background: none;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .inspection-link:hover {
@@ -260,7 +260,7 @@
   gap: var(--gap-small);
 }
 .hex-byte:nth-child(8) {
-  margin-right: var(--gap-inline);
+  margin-inline-end: var(--gap-inline);
 }
 .hex-byte.pending,
 .hex-ascii {

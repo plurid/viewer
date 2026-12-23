@@ -103,7 +103,7 @@
 }
 .mail-attachment-actions {
   align-self: center;
-  margin-left: var(--gap-tight);
+  margin-inline-start: var(--gap-tight);
 }
 .mail-attachments-all {
   margin-top: var(--gap-small);
@@ -158,7 +158,7 @@
   flex: none;
   width: clamp(180px, 32%, 320px);
   overflow: auto;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 .mailbox-list {
   position: relative;
@@ -183,7 +183,7 @@
   border-radius: 0;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
   font-size: var(--text-compact);
-  text-align: left;
+  text-align: start;
 }
 .mailbox-messages button[aria-current='true'] {
   color: var(--ink);
@@ -292,7 +292,7 @@
   .mailbox-messages {
     width: auto;
     max-height: 38%;
-    border-right: 0;
+    border-inline-end: 0;
     border-bottom: 1px solid var(--line);
   }
 }

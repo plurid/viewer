@@ -86,7 +86,7 @@
   margin-bottom: var(--gap-content);
 }
 .citation-filters .export-cited {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .dialog.cited-export {
   width: 640px;
@@ -152,7 +152,7 @@
   align-items: flex-start;
   width: 100%;
   height: auto;
-  text-align: left;
+  text-align: start;
   white-space: normal;
   overflow-wrap: anywhere;
   padding: var(--gap-inline);
@@ -219,7 +219,7 @@
   min-height: 0;
 }
 .reference-list {
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 .reference-list:focus-visible {
   outline: 2px solid var(--accent);
@@ -307,7 +307,7 @@
     overflow: auto;
   }
   .reference-list {
-    border-right: none;
+    border-inline-end: none;
     border-bottom: 1px solid var(--line);
   }
   .reference-details {
@@ -368,7 +368,7 @@
   color: var(--accent);
 }
 .research-start ul {
-  padding-left: var(--gap-panel);
+  padding-inline-start: var(--gap-panel);
 }
 .research-start li {
   margin-block: var(--gap-small);
@@ -388,7 +388,7 @@
   max-width: 32em;
 }
 .zotero-scope .muted {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .dialog.metadata-lookup {
   width: 480px;
@@ -457,7 +457,7 @@
 .metadata-lookup td {
   border-top: 1px solid var(--line);
   padding: var(--gap-inline);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
   line-height: 1.45;
 }
@@ -526,7 +526,7 @@
   color: var(--muted);
 }
 .graph-zoom {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .graph-viewport {
   overflow: auto;
@@ -569,7 +569,7 @@
   padding: var(--gap-content);
   width: 26%;
   height: auto;
-  text-align: left;
+  text-align: start;
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
@@ -592,7 +592,7 @@
 }
 .graph-node svg {
   vertical-align: middle;
-  margin-right: var(--gap-small);
+  margin-inline-end: var(--gap-small);
 }
 .graph-node strong {
   display: -webkit-box;
@@ -647,7 +647,7 @@
 }
 .notebook-prompt {
   padding-top: 9px;
-  text-align: right;
+  text-align: end;
   white-space: pre;
   color: var(--subtle);
   font:
@@ -684,7 +684,7 @@
 .notebook-raw {
   padding: var(--gap-tight) var(--gap-content);
   color: var(--muted);
-  border-left: 2px solid var(--line);
+  border-inline-start: 2px solid var(--line);
 }
 .notebook-output pre {
   max-height: 600px;
@@ -692,7 +692,7 @@
 }
 .notebook-output.is-stderr pre,
 .notebook-output.is-error pre {
-  border-left: 2px solid var(--danger);
+  border-inline-start: 2px solid var(--danger);
 }
 .notebook-output.is-error strong {
   color: var(--danger);

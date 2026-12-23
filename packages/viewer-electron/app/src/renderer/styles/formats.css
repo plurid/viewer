@@ -62,7 +62,7 @@
   flex-shrink: 0;
   padding: 10px var(--gap-content);
   overflow-y: auto;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   background: var(--surface);
   font-size: var(--text-label);
 }
@@ -197,7 +197,7 @@
 }
 .archive-closed > button {
   flex: none;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .inline-warning {
   padding: var(--gap-inline) 13px;
@@ -223,7 +223,7 @@
   gap: var(--gap-inline);
   overflow: auto;
   overflow-wrap: anywhere;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   background: var(--surface);
   font-size: var(--text-compact);
   user-select: text;
@@ -237,9 +237,9 @@
   white-space: pre-wrap;
 }
 .pdf-research blockquote {
-  border-left: 2px solid var(--accent);
+  border-inline-start: 2px solid var(--accent);
   margin: var(--gap-small) 0;
-  padding-left: var(--gap-inline);
+  padding-inline-start: var(--gap-inline);
   max-height: 9em;
   overflow: auto;
   flex: none;
@@ -265,7 +265,7 @@
   width: 168px;
   flex: none;
   overflow: auto;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   background: var(--surface);
 }
 .pdf-thumbnails button {
@@ -382,7 +382,7 @@
 }
 .pdf-search-results button {
   font-size: var(--text-label);
-  margin-left: var(--gap-tight);
+  margin-inline-start: var(--gap-tight);
 }
 .textLayer {
   /* PDF.js supplies the font height and horizontal correction on each text run. */
@@ -450,7 +450,7 @@
 }
 .fill-end {
   gap: var(--gap-inline);
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .fill-layer {
   position: absolute;
@@ -706,13 +706,13 @@
   width: calc((var(--gutter-digits, 3) + 2) * 1ch + var(--gap-panel));
   box-sizing: border-box;
   flex-shrink: 0;
-  text-align: right;
-  padding-right: var(--gap-panel);
+  text-align: end;
+  padding-inline-end: var(--gap-panel);
   color: var(--subtle);
   user-select: none;
 }
 .code-line code {
-  padding-right: 24px;
+  padding-inline-end: 24px;
 }
 .token.comment,
 .token.prolog {
@@ -777,7 +777,7 @@
   color: var(--accent);
 }
 .json-children {
-  margin-left: 22px;
+  margin-inline-start: 22px;
 }
 .json-string {
   color: var(--syntax-string);
@@ -833,10 +833,10 @@ button.markdown-link {
     monospace;
 }
 .markdown blockquote {
-  border-left: 3px solid var(--accent);
-  padding-left: var(--gap-panel);
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: var(--gap-panel);
   color: var(--muted);
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 .markdown table {
   border-collapse: collapse;
@@ -864,7 +864,7 @@ button.markdown-link {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 .data-header {
@@ -949,7 +949,7 @@ button.markdown-link {
   gap: var(--gap-small);
 }
 .worksheet-navigation form {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .worksheet-navigation input {
   width: 92px;
@@ -1058,7 +1058,7 @@ button.markdown-link {
   left: 0;
   background: var(--raised);
   color: var(--muted);
-  text-align: right;
+  text-align: end;
 }
 .data-row > div:has(.workbook-cell) {
   padding: 0;
@@ -1073,7 +1073,7 @@ button.markdown-link {
   border-radius: 0;
   font: inherit;
   background: transparent;
-  text-align: left;
+  text-align: start;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1161,7 +1161,7 @@ button.markdown-link {
   gap: var(--gap-inline);
   overflow: hidden;
   white-space: nowrap;
-  text-align: left;
+  text-align: start;
 }
 .archive-entry-name > .file-name-label {
   flex: 0 1 auto;

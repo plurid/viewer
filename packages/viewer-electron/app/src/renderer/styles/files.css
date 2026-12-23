@@ -92,16 +92,16 @@
   flex-shrink: 0;
 }
 .file-head button {
-  text-align: left;
+  text-align: start;
   padding: 3px 0;
   border: 0;
   font-size: var(--text-label);
 }
 .file-head > :first-child {
-  padding-left: 27px;
+  padding-inline-start: 27px;
 }
 .file-head > :last-child {
-  text-align: right;
+  text-align: end;
 }
 .folder-content {
   flex: 1;
@@ -227,7 +227,7 @@
   min-width: 0;
   height: 100%;
   align-items: center;
-  text-align: left;
+  text-align: start;
 }
 .file-heading .column-label {
   width: calc(100% - 8px);
@@ -261,7 +261,7 @@ button.column-label {
 }
 .file-heading[data-column='size'] .column-label {
   justify-content: flex-end;
-  text-align: right;
+  text-align: end;
 }
 /* Keep the right edge of Size aligned with the right edge of its values. */
 .file-heading[data-column='size'] .sort-chevron {
@@ -292,7 +292,7 @@ button.column-label {
   padding-inline: var(--gap-inline);
 }
 .file-table .file-row > [data-column='size'] {
-  text-align: right;
+  text-align: end;
 }
 .file-table[data-wrap-names='true'] .file-row {
   height: auto;
@@ -344,7 +344,7 @@ button.column-label {
   font-size: var(--text-label);
 }
 .file-size {
-  text-align: right;
+  text-align: end;
 }
 .folder-status {
   display: flex;
@@ -567,7 +567,7 @@ button.column-label {
   width: 280px;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   min-height: 0;
   flex: 0 0 auto;
 }
@@ -621,7 +621,7 @@ button.column-label {
 }
 /* the icon, not its button, ends where the items' sizes end */
 .usage-line > .icon-button {
-  margin-right: calc(-1 * var(--gap-small));
+  margin-inline-end: calc(-1 * var(--gap-small));
 }
 .file-row.has-detail {
   grid-template-columns: minmax(110px, 1fr) minmax(150px, 1.2fr);
@@ -647,7 +647,7 @@ button.column-label {
 }
 .usage-size,
 .usage-share {
-  text-align: right;
+  text-align: end;
   white-space: nowrap;
 }
 .usage-share,
@@ -657,7 +657,7 @@ button.column-label {
 .usage-reason {
   grid-column: 2 / -1;
   overflow: hidden;
-  text-align: right;
+  text-align: end;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -15,7 +15,7 @@
   width: 100%;
   gap: var(--gap-tight);
   padding: var(--gap-small) var(--gap-inline);
-  text-align: left;
+  text-align: start;
   white-space: normal;
   overflow-wrap: anywhere;
 }

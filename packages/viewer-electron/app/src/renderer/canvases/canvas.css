@@ -103,7 +103,7 @@
 .canvas-source {
   width: 45%;
   overflow: auto;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   padding: var(--gap-content);
 }
 .canvas-source pre {
@@ -127,7 +127,7 @@
 .chat-branch blockquote {
   margin: var(--gap-small) 0;
   padding-inline-start: var(--gap-content);
-  border-left: 2px solid var(--accent);
+  border-inline-start: 2px solid var(--accent);
   white-space: pre-wrap;
   max-height: 120px;
   overflow: auto;
@@ -149,7 +149,7 @@
   max-width: 45%;
   overflow: auto;
   padding: var(--gap-content);
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 .reconstruction-panel header {
   display: flex;

@@ -25,7 +25,7 @@
    goes under its label, whole, instead of cut at the shared edge (base.css .row). */
 .nesting-sidebar {
   container-type: inline-size;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   background: var(--surface);
 }
 .nesting-panel h2 {
@@ -129,7 +129,7 @@
 }
 .nesting-notes {
   margin: 2px 0 var(--gap-tight);
-  padding-left: var(--gap-dialog);
+  padding-inline-start: var(--gap-dialog);
   color: var(--muted);
 }
 .nesting-problem {
@@ -202,7 +202,7 @@
 .nesting-thickness-table th,
 .nesting-thickness-table td {
   padding: 2px var(--gap-panel) 2px 0;
-  text-align: left;
+  text-align: start;
   font-weight: normal;
 }
 .nesting-thickness-table thead th {
@@ -227,11 +227,11 @@
 }
 .nesting-figures span + span::before {
   content: '·';
-  margin-right: 14px;
+  margin-inline-end: 14px;
   color: var(--subtle);
 }
 .nesting-status .primary {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .nesting-saved {
   display: flex;
@@ -246,14 +246,14 @@
   gap: var(--gap-tight);
 }
 .nesting-advice li {
-  padding-left: 10px;
-  border-left: 2px solid var(--line);
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--line);
 }
 .nesting-advice li.nesting-advice-saving {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
 }
 .nesting-advice li.nesting-advice-warning {
-  border-left-color: var(--danger);
+  border-inline-start-color: var(--danger);
 }
 .nesting-sheets {
   display: grid;

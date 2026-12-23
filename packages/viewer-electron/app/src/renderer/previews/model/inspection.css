@@ -12,7 +12,7 @@
   min-width: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   padding: var(--gap-inline);
   background: var(--surface);
   color: var(--ink);
@@ -75,7 +75,7 @@
   grid-column: span 2;
 }
 .model-part-details dd {
-  text-align: right;
+  text-align: end;
 }
 .model-part-list button {
   display: grid;
@@ -84,7 +84,7 @@
   grid-template-columns: minmax(0, 1fr);
   padding: var(--gap-small) var(--gap-inline);
   gap: 0;
-  text-align: left;
+  text-align: start;
 }
 .model-part-list span {
   overflow: hidden;

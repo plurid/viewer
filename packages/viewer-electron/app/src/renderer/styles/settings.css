@@ -70,7 +70,7 @@
 }
 .settings-navigation {
   padding: 18px 12px;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   background: var(--space);
   overflow-y: auto;
 }
@@ -95,7 +95,7 @@
   gap: 3px;
 }
 .settings-navigation nav button {
-  text-align: left;
+  text-align: start;
   padding: 9px 12px;
   border: 0;
   background: transparent;

@@ -40,11 +40,11 @@
   display: flex;
   align-items: center;
   gap: var(--gap-small);
-  margin-left: calc(-1 * var(--gap-small));
+  margin-inline-start: calc(-1 * var(--gap-small));
   padding: var(--gap-tight) var(--gap-small);
   border: 0;
   color: inherit;
-  text-align: left;
+  text-align: start;
 }
 .panel-toggle svg {
   flex: none;

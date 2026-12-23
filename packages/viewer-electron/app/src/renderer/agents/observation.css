@@ -145,7 +145,7 @@
 }
 .region-windows button {
   display: flex;
-  text-align: left;
+  text-align: start;
   align-items: baseline;
   gap: var(--gap-content);
   padding: var(--gap-content);

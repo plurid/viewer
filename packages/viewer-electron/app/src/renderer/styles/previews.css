@@ -369,7 +369,7 @@
 }
 /* Editing text: CodeMirror in Viewer's own colours; tokens use Prism's classes. */
 .text-editing-toolbar .muted {
-  margin-right: auto;
+  margin-inline-end: auto;
   font-size: var(--text-compact);
 }
 .editing-bar {
@@ -414,16 +414,16 @@
   padding-block: var(--gap-content);
 }
 .text-editor .cm-cursor {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
 }
 .text-editor .cm-gutters {
   color: var(--subtle);
   background: transparent;
-  border-right: none;
+  border-inline-end: none;
 }
 .text-editor .cm-lineNumbers .cm-gutterElement {
   min-width: 42px;
-  padding-right: var(--gap-panel);
+  padding-inline-end: var(--gap-panel);
 }
 /* quiet tints: a full-strength band hid the light text on the cursor's line in the dark look */
 .text-editor .cm-activeLine,

@@ -21,7 +21,7 @@
   flex-wrap: wrap;
 }
 .work-dialog footer > button:first-child:not(:last-child) {
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 .work-scroll {
   overflow: auto;
@@ -58,7 +58,7 @@
   line-height: 1.7;
 }
 .work-dialog summary span {
-  margin-left: var(--gap-content);
+  margin-inline-start: var(--gap-content);
 }
 .work-scroll details,
 .work-dialog article,

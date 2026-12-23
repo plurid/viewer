@@ -46,10 +46,10 @@
 .dataset-fields td {
   padding: 8px 12px;
   border-bottom: 1px solid var(--line);
-  text-align: left;
+  text-align: start;
   overflow-wrap: anywhere;
 }
 .dataset-fields th:last-child,
 .dataset-fields td:last-child {
-  text-align: right;
+  text-align: end;
 }

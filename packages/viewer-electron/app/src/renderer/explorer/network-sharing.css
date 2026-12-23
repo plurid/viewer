@@ -71,7 +71,7 @@
   margin-top: 0;
 }
 .network-sharing-body ol {
-  padding-left: var(--gap-dialog);
+  padding-inline-start: var(--gap-dialog);
 }
 .network-sharing-body li + li {
   margin-top: var(--gap-inline);

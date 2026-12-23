@@ -49,7 +49,7 @@
   min-width: 0;
   gap: var(--gap-content);
   padding: var(--gap-inline);
-  text-align: left;
+  text-align: start;
 }
 .workspace-catalog-open > svg {
   flex: none;

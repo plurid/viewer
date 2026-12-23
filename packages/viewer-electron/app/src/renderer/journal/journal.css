@@ -158,7 +158,7 @@
   flex: none;
   padding: var(--gap-content);
   overflow: auto;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   background: var(--field);
 }
 .journal-details header {
@@ -222,7 +222,7 @@
     width: 100%;
     max-width: none;
     max-height: 45%;
-    border-left: none;
+    border-inline-start: none;
     border-top: 1px solid var(--line);
   }
   .journal-details dl {

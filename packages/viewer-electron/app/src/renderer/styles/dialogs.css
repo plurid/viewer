@@ -69,11 +69,11 @@
   flex-wrap: wrap;
 }
 .dialog-secondary-action {
-  margin-right: auto;
+  margin-inline-end: auto;
   min-width: 0;
 }
 .dialog footer > .dialog-leading-action {
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 .choice-button.rename-action-select {
   max-width: 175px;
@@ -287,7 +287,7 @@
   font-size: var(--text-compact);
 }
 .information-permissions th:first-child {
-  text-align: left;
+  text-align: start;
 }
 .information-permissions tbody tr + tr {
   border-top: 1px solid var(--line);
@@ -306,7 +306,7 @@
   z-index: 1;
 }
 .information-save [role='status'] {
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 .information-editor .error {
   margin-block: 12px;
@@ -571,7 +571,7 @@
   flex-wrap: wrap;
 }
 .comparison-dialog > footer label {
-  margin-right: auto;
+  margin-inline-end: auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -708,7 +708,7 @@
 }
 .operation-title .muted {
   font-size: var(--text-label);
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .operation p {
   font-size: var(--text-compact);

@@ -45,7 +45,7 @@
 .run-command-recent > button {
   display: block;
   width: 100%;
-  text-align: left;
+  text-align: start;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }

@@ -199,7 +199,7 @@
 }
 
 .chat-message[data-role='user'] {
-  margin-left: auto;
+  margin-inline-start: auto;
   padding: 10px var(--gap-content);
   border-radius: var(--radius-panel);
   background: var(--field);
@@ -489,7 +489,7 @@
   flex-wrap: wrap;
 }
 .handoff-dialog > footer > :first-child {
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 
 .session-selection {
@@ -511,6 +511,6 @@
   flex: 1;
 }
 .session-selection .session-search > span {
-  margin-right: auto;
+  margin-inline-end: auto;
   font-size: var(--text-compact);
 }

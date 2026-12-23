@@ -152,7 +152,7 @@
   bottom: 4px;
   width: 6px;
   height: 6px;
-  border-right: 1.5px solid var(--subtle);
+  border-inline-end: 1.5px solid var(--subtle);
   border-bottom: 1.5px solid var(--subtle);
 }
 .map-tile {
@@ -306,7 +306,7 @@
   color: var(--muted);
 }
 .lens-rules-dialog footer > button:first-child {
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 .plane-lens-button {
   display: inline-flex;

@@ -42,7 +42,7 @@
 .music-facts strong {
   color: var(--ink);
   flex: 1;
-  text-align: right;
+  text-align: end;
   font-weight: 500;
   word-spacing: 3px;
 }
@@ -58,7 +58,7 @@
 .piano-keyboard {
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   width: 36px;
   text-align: center;
   background: var(--surface);

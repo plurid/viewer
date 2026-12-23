@@ -55,7 +55,7 @@
   overflow: auto;
   padding: var(--gap-inline);
   background: var(--space);
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 .file-picker-places h2 {
   margin: var(--gap-content) var(--gap-inline) var(--gap-small);
@@ -71,7 +71,7 @@
   align-items: center;
   gap: var(--gap-inline);
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: var(--gap-small) var(--gap-inline);
 }
 .file-picker-places button svg {
@@ -230,7 +230,7 @@
   gap: var(--gap-inline);
 }
 .file-picker-system {
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 .file-picker-selection {
   font-size: var(--text-compact);

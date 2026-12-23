@@ -45,7 +45,7 @@
   align-content: start;
   overflow: auto;
   scroll-padding: var(--gap-inline);
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 .image-tools-options p {
   font-size: var(--text-label);
@@ -76,7 +76,7 @@
     min-height: 0;
   }
   .image-tools-options {
-    border-left: 0;
+    border-inline-start: 0;
     border-top: 1px solid var(--line);
   }
   .image-tools-dialog > footer {
