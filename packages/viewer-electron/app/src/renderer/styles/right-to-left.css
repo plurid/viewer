@@ -19,7 +19,7 @@
 }
 /* what is written or measured from left to right in every language */
 :root[data-reading='rtl']
-  :is(.cm-editor, .xterm, .map-view, .preview-content, .viewcube, canvas, code, kbd, pre, video) {
+  :is(.cm-editor, .xterm, .map-view, .map-viewer, .model-viewcube, canvas, code, kbd, pre, video) {
   direction: ltr;
 }
 /* a path or a name starts from its own first letter's side */
