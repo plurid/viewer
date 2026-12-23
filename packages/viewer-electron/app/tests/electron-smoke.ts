@@ -3389,7 +3389,8 @@ async function verifyCommandLine(): Promise<void> {
   await line('2 tile-main-grow');
   await until(
     async () => (await saved()).workspaces[0]!.tiling?.main ?? 0,
-    (main) => Math.abs(main - (0.6 + 2 / 12)) < 0.001,
+    // two equal tiles: the main one starts at half
+    (main) => Math.abs(main - (0.5 + 2 / 12)) < 0.001,
     ':2 tile-main-grow grew the main tile twice',
   );
   // :set nominimap | set minimap, by name; a first run's minimap waits for a third plane
