@@ -1,4 +1,5 @@
 import { currentLanguage, tr } from '@/domain/language/text';
+import { listText } from './plan';
 /**
  * JOB NAMES: what a laser part's file name says about the job, when it says anything. One common
  * convention Viewer reads is `g<thickness>-<part>-<n>buc.dxf`, as in `g6-MB20-A1-4buc.dxf`: 6 mm,
@@ -118,10 +119,6 @@ const usable = (marker: Marker) =>
     : Number.isInteger(marker.value) &&
       marker.value >= quantityRange.least &&
       marker.value <= quantityRange.most;
-const word: Record<NameMarker, { one: string; many: string }> = {
-  thickness: { one: 'thickness', many: 'thicknesses' },
-  quantity: { one: 'quantity', many: 'quantities' },
-};
 
 export function readJobName(fileName: string): JobName {
   const notes: string[] = [];
@@ -169,17 +166,26 @@ export function readJobName(fileName: string): JobName {
     const unusable = markers.find((marker) => !usable(marker));
     if (unusable) {
       notes.push(
-        tr('“{text}” gives no usable {one}.', { text: unusable.text, one: word[kind].one }),
+        tr(
+          kind === 'thickness'
+            ? '“{text}” gives no usable thickness.'
+            : '“{text}” gives no usable quantity.',
+          { text: unusable.text },
+        ),
       );
       return undefined;
     }
     const values = new Set(markers.map((marker) => marker.value));
     if (values.size > 1) {
       notes.push(
-        tr('The name gives two {many}: {map}.', {
-          many: word[kind].many,
-          map: markers.map((marker) => `“${marker.text}”`).join(' and '),
-        }),
+        tr(
+          kind === 'thickness'
+            ? 'The name gives two thicknesses: {map}.'
+            : 'The name gives two quantities: {map}.',
+          {
+            map: listText(markers.map((marker) => `“${marker.text}”`)),
+          },
+        ),
       );
       return undefined;
     }

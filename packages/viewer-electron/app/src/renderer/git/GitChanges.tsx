@@ -217,7 +217,11 @@ function ActiveGitChanges({ path, paneID }: { path: string; paneID: string }) {
                 detail={
                   review.view.mode === 'branch'
                     ? tr('No changes against this base.')
-                    : tr('Nothing {mode}.', { mode: review.view.mode })
+                    : tr(
+                        review.view.mode === 'staged'
+                          ? 'Nothing is staged.'
+                          : 'Nothing is unstaged.',
+                      )
                 }
               />
             ) : review.error && !review.file ? (

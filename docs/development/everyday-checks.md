@@ -235,13 +235,14 @@ Trash.
        planes; with Viewer closed, it starts first; macOS asks for nothing beyond running the
        shortcut.
      - About: `new-scratch-plane`
-134. **Use Viewer in Romanian.**
+134. **Use Viewer in another language.**
      - Setup: the packaged Viewer.
-     - Steps: choose **Settings → Browsing → Language → Română**; quit Viewer and open it; open a
-       folder, a preview, the command palette and Settings; move a file to the Trash and undo it;
-       set the language back.
-     - Must see: menus, buttons, dialogs and messages in Romanian that reads naturally; file names
-       and dates as they were; the palette finds a command by its Romanian and its English name.
+     - Steps: choose a language you read in **Settings → Browsing → Language**; quit Viewer and open
+       it; open a folder, a preview, the command palette and Settings; move a file to the Trash and
+       undo it; set the language back.
+     - Must see: menus, buttons, dialogs and messages in that language, reading naturally; file
+       names and dates as they were; the palette finds a command by its translated and its English
+       name. In Arabic the sidebar is on the right, and paths and code still read from the left.
      - About: `setting.settings.language`
 135. **Time the lyrics of a song.**
      - Setup: a song, and beside it a text file with a few of its lines, one under the other, each

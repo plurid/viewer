@@ -1,4 +1,4 @@
-import { tr, trMessage } from '@/domain/language/text';
+import { measured, tr, trMessage } from '@/domain/language/text';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo } from 'react';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
@@ -14,7 +14,7 @@ function describe(item: LayerInfo) {
   return [
     ...(!item.visible ? [tr('Hidden')] : []),
     item.raster
-      ? item.width + ' × ' + item.height + ' px'
+      ? measured(item.width + ' × ' + item.height + ' px')
       : item.section
         ? tr('Group')
         : tr('No saved pixels'),

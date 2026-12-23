@@ -98,7 +98,7 @@ export function toggledDarkPages(mode: DarkPageMode, dark: boolean): DarkPagesTo
 
 /** The note shown once when the button replaced an automatic mode. */
 export function darkPagesNote(toggle: Required<DarkPagesToggle>): string {
-  const kept = tr('Dark pages stay {mode}.', { mode: toggle.mode });
+  const kept = tr(toggle.mode === 'on' ? 'Dark pages stay on.' : 'Dark pages stay off.');
   return toggle.replaced === 'night'
     ? tr('{kept} Choose At night in Settings → Previews to switch with the time.', { kept })
     : tr('{kept} Choose With macOS dark mode in Settings → Previews to follow macOS.', { kept });

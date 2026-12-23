@@ -1,4 +1,4 @@
-import { currentLanguage, tr, trMessage } from '@/domain/language/text';
+import { currentLanguage, inSentence, measured, tr, trMessage } from '@/domain/language/text';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import type { GroupFigures } from '@/domain/fabrication/jobs';
@@ -118,12 +118,11 @@ function formatsUsed(sheets: readonly NestFormat[], units: LengthUnit): string {
     const name = sheetName(sheet, units);
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
-  return (
-    (counts.size === 1
+  const formats =
+    counts.size === 1
       ? [...counts.keys()][0]!
-      : [...counts].map(([name, count]) => `${count} × ${name}`).join(', ')) +
-    ` ${unitSymbol(units)}`
-  );
+      : [...counts].map(([name, count]) => `${count} × ${name}`).join(', ');
+  return measured(`${formats} ${unitSymbol(units)}`);
 }
 /** "Sheet 2", "Sheets 1 and 3", "Sheets 1, 2 and 4". */
 function sheetsText(numbers: readonly number[]): string {
@@ -685,7 +684,7 @@ export function NestingPanel({
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
     });
-    return milliseconds < 100 ? tr('under {text} s', { text }) : `${text} s`;
+    return milliseconds < 100 ? tr('under {text} s', { text }) : measured(`${text} s`);
   };
   const status =
     search.status === 'waiting'
@@ -927,7 +926,7 @@ export function NestingPanel({
               </span>
               <span className="muted">
                 {pickedSheets.length
-                  ? tr('On {toLowerCase}', { toLowerCase: sheetsText(pickedSheets).toLowerCase() })
+                  ? tr('On {toLowerCase}', { toLowerCase: inSentence(sheetsText(pickedSheets)) })
                   : tr('On no sheet yet')}
               </span>
             </div>

@@ -18,6 +18,17 @@ describe.each(translated)('the interface in %s', (language) => {
     expect(catalogGaps(catalog, english)).toEqual({ missing: [], unused: [] });
     expect(catalogProblems(catalog)).toEqual([]);
   });
+
+  it('has no long dash, and direction marks only in Arabic', async () => {
+    const catalog = (await loadCatalog(language))!;
+    const lines = [
+      ...Object.values(catalog.texts),
+      ...Object.values(catalog.counted).flatMap((forms) => Object.values(forms)),
+    ];
+    const unwanted =
+      language === 'ar' ? /\u2014/ : /[\u2014\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
+    expect(lines.filter((line) => unwanted.test(line))).toEqual([]);
+  });
 });
 
 it('Romanian is written with its own letters and quotation marks', async () => {

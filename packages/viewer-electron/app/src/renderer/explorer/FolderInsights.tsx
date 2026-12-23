@@ -114,7 +114,9 @@ function useFirstRunTips(paneID: string): ReactNode {
   const tips = steps.flatMap((step) =>
     step === 'quick-preview' ? (
       <li key={step}>
-        {trNodes('{key} previews the selected file', { key: <kbd>{tr('Space')}</kbd> })}
+        {trNodes('{key} previews the selected file', {
+          key: <kbd>{tr('Space{key}', { key: '' })}</kbd>,
+        })}
       </li>
     ) : step === 'frame-all' ? (
       multiple && frameAll ? (

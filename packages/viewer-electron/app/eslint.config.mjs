@@ -85,7 +85,8 @@ export default tseslint.config(
   },
   {
     // A translation answers to its own language's spelling, which the catalog tests check.
-    files: ['src/domain/language/romanian.ts'],
+    files: ['src/domain/language/*.ts'],
+    ignores: ['src/domain/language/{languages,text}.ts'],
     rules: { 'no-restricted-syntax': ['error', importType, importsFirst, ...noEmDash] },
   },
   {

@@ -1,4 +1,4 @@
-import { currentLanguage, tr } from '@/domain/language/text';
+import { currentLanguage, measured, tr } from '@/domain/language/text';
 import { bibliographyFormats } from '@/domain/previews/bibliography/formats';
 import { compressedFormats, packedFormats, tarVariants, zipContainers } from './containers';
 import { sameIdentity, sameTemporalIdentity, temporalIdentity } from './item-identity';
@@ -139,7 +139,7 @@ export type SizePrecision = 'rounded' | 'exact';
 const sizeUnits = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
 /** Sizes in decimal units, as Finder shows them: 1 KB is 1,000 bytes. */
 export function formatBytes(value: number, precision: SizePrecision = 'rounded'): string {
-  if (!(value >= 1000)) return `${value} B`;
+  if (!(value >= 1000)) return measured(`${value} B`);
   let power = Math.min(Math.floor(Math.log10(value) / 3), sizeUnits.length - 1);
   // 999,960 bytes reads as 1 MB, not 1,000 KB
   if (
@@ -152,7 +152,7 @@ export function formatBytes(value: number, precision: SizePrecision = 'rounded')
   const amount = (value / 1000 ** power).toLocaleString(currentLanguage(), {
     maximumFractionDigits: digits,
   });
-  return `${amount} ${sizeUnits[power]}`;
+  return measured(`${amount} ${sizeUnits[power]}`);
 }
 /** Folders macOS shows as one item, with an icon of their own: applications and other bundles. */
 export const packageExtensions: ReadonlySet<string> = new Set([

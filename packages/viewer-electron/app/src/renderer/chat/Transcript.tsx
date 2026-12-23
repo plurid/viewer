@@ -108,8 +108,7 @@ export const Transcript = memo(function Transcript({
             <pre>{message.text}</pre>
             {message.links?.map((link) => (
               <button key={link.path} onClick={() => onOpen?.(link.path)}>
-                {tr('Open “')}
-                {link.path.split('/').at(-1)}”
+                {tr('Open “{name}”', { name: link.path.split('/').at(-1) })}
               </button>
             ))}
           </Disclosure>

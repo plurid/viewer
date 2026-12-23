@@ -37,7 +37,7 @@ export function trashMenuActions(
                 id: 'quick-preview',
                 label: 'Quick Look',
                 icon: 'eye' as const,
-                shortcut: tr('Space'),
+                shortcut: tr('Space{key}', { key: '' }),
                 run: () => handlers.showPreview(ids),
               },
             ]

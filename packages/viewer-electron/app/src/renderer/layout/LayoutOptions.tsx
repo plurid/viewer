@@ -295,7 +295,7 @@ function ModeOptions({
             value={options.order}
             choices={[
               { value: 'rows', label: tr('Across') },
-              { value: 'columns', label: tr('Down') },
+              { value: 'columns', label: tr('Down{order}', { order: '' }) },
             ]}
             onChoose={(order) => set({ order })}
           />

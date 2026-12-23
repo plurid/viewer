@@ -258,7 +258,7 @@ export function CollectionExplorer({ id }: { id: string }) {
           {collection.kind === 'query'
             ? collection.query
             : collection.kind === 'tag'
-              ? tr('Tagged “') + collection.tag + '”'
+              ? tr('Tagged “{tag}”', { tag: collection.tag })
               : tr('Chosen files')}
         </span>
         <span className="toolbar-spacer" />

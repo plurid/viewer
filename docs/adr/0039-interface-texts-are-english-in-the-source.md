@@ -6,7 +6,8 @@ Status: accepted. Date: 2026-12-22.
 
 Every label and message was English, written where it is used. Viewer has about 7,000 such texts.
 Many cross a process, are thrown as errors, are saved with a record or are read by an agent, and
-code compares some of them. Romanian is the first other language.
+code compares some of them. Romanian was the first other language; Arabic, Chinese (Simplified),
+French, German, Hindi, Italian, Japanese, Norwegian (Bokmål), Spanish and Ukrainian followed.
 
 ## Decision
 
@@ -26,6 +27,14 @@ code compares some of them. Romanian is the first other language.
    one that lost a value.
 6. **One English word that needs two words elsewhere** gets a key with an empty value:
    `tr('Done{state}', { state: '' })` is the state, `tr('Done')` the button.
+7. **A value put into a sentence is a name, a number or a translated text**, never a bare English
+   word. Where a word would change with the language, there is one sentence for each case. A name
+   that stands inside a sentence goes through `inSentence`, which lowers its capitals except in
+   German.
+8. **Arabic reads from the right.** The root carries `data-reading="rtl"` and
+   `src/renderer/styles/right-to-left.css` turns planes, the sidebar, menus, dialogs and Settings.
+   Styles name `inline-start` and `inline-end` instead of left and right. The 3D space, the title
+   bar, code, paths, maps and media keep their direction.
 
 ## Consequences
 
@@ -42,8 +51,11 @@ code compares some of them. Romanian is the first other language.
   passed on in a variable cannot escape `pnpm language`.
 - Files reached from `forge.config.ts` cannot import the catalog. What they name is translated where
   it is shown.
+- The translations were made with a model and checked by reading samples. A native reader has not
+  gone through each one, so a language is not advertised until one has.
 - The Help pages stay English: they are whole documents, not interface texts.
-- PDF reports drawn with the standard PDF fonts stay English, because those fonts have no ș or ț.
+- PDF reports drawn with the standard PDF fonts stay English, because those fonts have only the
+  Western European letters.
 
 ## Alternatives considered
 

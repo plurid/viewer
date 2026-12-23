@@ -3,7 +3,7 @@
  * sheets tables and the estimate's assumptions, then each sheet drawn to scale with its part
  * numbers. A4 landscape throughout.
  */
-import { currentLanguage, tr } from '@/domain/language/text';
+import { currentLanguage, inSentence, tr } from '@/domain/language/text';
 import {
   layoutLimits,
   type LayoutItem,
@@ -309,7 +309,7 @@ function summaryPages(report: NestingReport): LayoutPage[] {
     tr('{value} {thickness} mm, {toLowerCase}: {speedText}, {pierce} s per pierce', {
       value: cutting.material ? tr(cutting.material) : tr('Material'),
       thickness: cutting.thickness,
-      toLowerCase: processLabels[cutting.process].toLowerCase(),
+      toLowerCase: inSentence(processLabels[cutting.process]),
       speedText: speedText(cutting.speed, units),
       pierce: cutting.pierce,
     }) +

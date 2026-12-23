@@ -1,4 +1,4 @@
-import { tr, trMessage } from '@/domain/language/text';
+import { measured, tr, trMessage } from '@/domain/language/text';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Resource } from '@/domain/contracts';
@@ -22,7 +22,9 @@ const unknown = tr('Unknown');
 const number = (value: number) => String(Math.round(value * 100) / 100);
 const sizeText = (size: PostScriptMetadata['size']) =>
   size
-    ? `${number(size.width)} × ${number(size.height)} pt (${number((size.width * 25.4) / 72)} × ${number((size.height * 25.4) / 72)} mm)`
+    ? measured(
+        `${number(size.width)} × ${number(size.height)} pt (${number((size.width * 25.4) / 72)} × ${number((size.height * 25.4) / 72)} mm)`,
+      )
     : unknown;
 
 export default function PostScriptPreview(context: PreviewContext) {

@@ -210,6 +210,7 @@ export const romanian: Catalog = {
     'Search workspaces': 'Caută în spațiile de lucru',
     'Search recent files': 'Caută în fișierele recente',
     'Search settings': 'Caută',
+    'Search…': 'Caută…',
     'Search commands': 'Caută comenzi',
     'Type a workspace name…': 'Scrie numele unui spațiu de lucru…',
     'Type a file name…': 'Scrie numele unui fișier…',
@@ -813,8 +814,6 @@ export const romanian: Catalog = {
     'When hidden (⌥⌘T), move the pointer to the top of the window to show it.':
       'Când este ascunsă (⌥⌘T), du cursorul în partea de sus a ferestrei ca să apară.',
     'Space background': 'Fundalul spațiului',
-    'Blur and Clear show the desktop between planes. Clear applies to new windows.':
-      'Încețoșat și Transparent arată desktopul dintre panouri. Transparent se aplică ferestrelor noi.',
     Solid: 'Opac',
     Blur: 'Încețoșat',
     Clear: 'Golește',
@@ -977,7 +976,6 @@ export const romanian: Catalog = {
     'This collection is gone': 'Această colecție nu mai există',
     'Open it again from Collections and Basket….':
       'Deschide-o din nou din Colecții și coșul de adunat….',
-    'Tagged “': 'Cu eticheta „',
     'Chosen files': 'Fișiere alese',
     'Add Selection to Basket': 'Adaugă selecția în coșul de adunat',
     'Add Collection to Basket': 'Adaugă colecția în coșul de adunat',
@@ -2661,8 +2659,6 @@ export const romanian: Catalog = {
     '{perSheet} per sheet · {count} · {sizeName}': '{perSheet} pe coală · {count} · {sizeName}',
     'Pages at {percent}, {count}': 'Pagini la {percent}, {count}',
     'Pages at {percent} on {sizeName}': 'Pagini la {percent} pe {sizeName}',
-    'Print on both sides, flipping on the {edge} edge. Fold the stack of {count} in half and staple along the fold.':
-      'Tipărește pe ambele fețe, cu întoarcere pe latura {edge}. Îndoaie teancul de {count} la jumătate și capsează pe îndoitură.',
     '{count} per sheet · {count2}{exact} · {sizeName}':
       '{count} pe coală · {count2}{exact} · {sizeName}',
     '{count} per sheet of {sizeName}': '{count} pe coală de {sizeName}',
@@ -3207,7 +3203,6 @@ export const romanian: Catalog = {
     'Close tour stops': 'Închide opririle turului',
     'Click a file’s plane to add it as a stop.':
       'Fă clic pe panoul unui fișier ca să-l adaugi ca oprire.',
-    'Add “': 'Adaugă „',
     'Add a File Plane': 'Adaugă un panou cu fișier',
     Play: 'Redă',
     'Save Tour': 'Salvează turul',
@@ -3280,7 +3275,6 @@ export const romanian: Catalog = {
     ' at line {value}, column {value2}': ' la rândul {value}, coloana {value2}',
     'Invalid {toUpperCase}{at}. Source is shown below.':
       '{toUpperCase} nevalid{at}. Sursa este afișată mai jos.',
-    'Dark pages stay {mode}.': 'Paginile întunecate rămân {mode}.',
     '{kept} Choose At night in Settings → Previews to switch with the time.':
       '{kept} Alege Noaptea în Configurări → Previzualizări ca să se schimbe după oră.',
     '{kept} Choose With macOS dark mode in Settings → Previews to follow macOS.':
@@ -5190,24 +5184,12 @@ export const romanian: Catalog = {
     'Only {length} of material is left beside a moved hole.':
       'Lângă o gaură mutată rămân doar {length} de material.',
     '{ref} is not a DXF part in this job.': '{ref} nu este o piesă DXF din această lucrare.',
-    '{lead}; the accepted {origin} requirement is {amount}, and the finding gives no DXF value.':
-      '{lead}; cerința acceptată din {origin} este {amount}, iar constatarea nu dă o valoare din DXF.',
-    '{lead}, matching the accepted {origin} requirement: there is no mismatch.':
-      '{lead}, exact ca în cerința acceptată din {origin}: nu există nicio nepotrivire.',
     '{lead}, not the {amount} the finding gives.': '{lead}, nu {amount}, cât dă constatarea.',
     '{lead}; you confirmed {amount}. Review that it applies to the highlighted part.':
       '{lead}; ai confirmat {amount}. Verifică dacă se aplică părții evidențiate.',
-    '{lead}; the quoted {origin} requirement states {amount}. Review that it applies to the highlighted part.':
-      '{lead}; cerința citată din {origin} spune {amount}. Verifică dacă se aplică părții evidențiate.',
     'Entity {entity} is not a hole in {name}.': 'Entitatea {entity} nu este o gaură în {name}.',
-    'A {kind} needs two holes; the finding names {count}.':
-      'Pentru {kind} este nevoie de două găuri; constatarea numește {count}.',
-    'A {kind} needs one hole; the finding names {count}.':
-      'Pentru {kind} este nevoie de o gaură; constatarea numește {count}.',
     'Viewer measured {length} across hole {number}':
       'Viewer a măsurat {length} de-a latul găurii {number}',
-    'Viewer measured {length} between holes {number} and {number2} {value}':
-      'Viewer a măsurat {length} între găurile {number} și {number2} {value}',
     'Entities {entities} are not an outline in {name}.':
       'Entitățile {entities} nu formează un contur în {name}.',
     'Viewer counted {amount} in outline {number}': 'Viewer a numărat {amount} în conturul {number}',
@@ -5268,8 +5250,6 @@ export const romanian: Catalog = {
       'Sunt afișate doar primele {holes} din {count} găuri.',
     'Only the first {pitches} of {count} pitches are listed.':
       'Sunt afișați doar primii {pitches} din {count} pași.',
-    '“{text}” gives no usable {one}.': '„{text}” nu conține o valoare folosibilă: {one}.',
-    'The name gives two {many}: {map}.': 'Numele dă două valori ({many}): {map}.',
     'Thickness not in name': 'Grosimea nu apare în nume',
     '{quantityText} · {thicknessText}, both {from}{caveat}':
       '{quantityText} · {thicknessText}, ambele din {from}{caveat}',
@@ -6243,8 +6223,6 @@ export const romanian: Catalog = {
     'Tool report': 'Raportul instrumentului',
     'This session’s workspace changed. Open the file again from its link.':
       'Spațiul de lucru al acestei sesiuni s-a schimbat. Deschide din nou fișierul din linkul lui.',
-    'Show Changes to “': 'Arată modificările din „',
-    'Open “': 'Deschide „',
     'No messages in this excerpt': 'Niciun mesaj în acest fragment',
     'No messages reported': 'Niciun mesaj raportat',
     'Open the original conversation for its full history.':
@@ -6538,8 +6516,6 @@ export const romanian: Catalog = {
     'Saved “{fileName}”.': 'S-a salvat „{fileName}”.',
     'Open Handoff': 'Deschide predarea',
     'Listing the job’s files…': 'Se citește lista fișierelor lucrării…',
-    Comparing: 'Se compară',
-    '’s files with the check at {clockText}…': ': fișierele față de verificarea de la {clockText}…',
     'The text': 'Textul',
     'Feature: {label}': 'Element: {label}',
     '{quoted} marked on the drawing': '{quoted}, marcat pe desen',
@@ -6738,7 +6714,6 @@ export const romanian: Catalog = {
     'Reading changes…': 'Se citesc modificările…',
     'No changes': 'Nicio modificare',
     'No changes against this base.': 'Nicio modificare față de această bază.',
-    'Nothing {mode}.': 'Nimic: {mode}.',
     'Can’t show this file’s changes': 'Modificările acestui fișier nu pot fi afișate',
     'Refresh to load the current changes.': 'Reîmprospătează ca să încarci modificările actuale.',
     'Reading patch…': 'Se citește patch-ul…',
@@ -7646,8 +7621,6 @@ export const romanian: Catalog = {
       ' · {working} lucrează · {projects} · {matches}',
     'the model': 'modelul',
     'laser job': 'lucrarea laser',
-    'Enter the {kind} you read in the source and confirm that it applies to {part}.':
-      'Scrie valoarea pentru {kind} citită în sursă și confirmă că se aplică pentru {part}.',
     '{listText} is not nested yet: ': '{listText} nu este încă așezat: ',
     '{listText} are not nested yet: ': '{listText} nu sunt încă așezate: ',
     'the export nests it first on {listText} sheets. ':
@@ -13117,6 +13090,56 @@ export const romanian: Catalog = {
     'Unknown Viewer option: {argument}': 'Opțiune Viewer necunoscută: {argument}',
     'A task area supports up to 100 linked tools.':
       'O zonă de sarcină acceptă cel mult 100 de instrumente legate.',
+    'Add “{name}”': 'Adaugă „{name}”',
+    'Space{key}': 'Spațiu{key}',
+    'Tagged “{tag}”': 'Cu eticheta „{tag}”',
+    'Line width': 'Grosimea liniei',
+    'Part{music}': 'Partitură{music}',
+    Worksheet: 'Foaie de calcul',
+    'Down{order}': 'Pe verticală{order}',
+    'Nothing is staged.': 'Nu este nimic în stage.',
+    'Nothing is unstaged.': 'Nu este nimic în afara stage-ului.',
+    'Comparing the files of {job} with the check at {clockText}…':
+      'Se compară fișierele din {job} cu verificarea de la {clockText}…',
+    'Enter the value you read in the source and confirm that it applies to {part}.':
+      'Introdu valoarea citită în sursă și confirmă că se aplică pentru {part}.',
+    'Show Changes to “{name}”': 'Arată modificările din „{name}”',
+    'Open “{name}”': 'Deschide „{name}”',
+    'Position error': 'Eroare de poziție',
+    'Dark pages stay on.': 'Paginile rămân întunecate.',
+    'Dark pages stay off.': 'Paginile rămân luminoase.',
+    'Blur and Transparent show the desktop between planes. Transparent applies to new windows.':
+      'Încețoșat și Transparent arată desktopul dintre panouri. Transparent se aplică ferestrelor noi.',
+    'Print on both sides, flipping on the short edge. Fold the stack of {count} in half and staple along the fold.':
+      'Tipărește pe ambele fețe, cu întoarcere pe latura scurtă. Îndoaie teancul de {count} la jumătate și capsează pe îndoitură.',
+    'Print on both sides, flipping on the long edge. Fold the stack of {count} in half and staple along the fold.':
+      'Tipărește pe ambele fețe, cu întoarcere pe latura lungă. Îndoaie teancul de {count} la jumătate și capsează pe îndoitură.',
+    '{lead}; the accepted request requirement is {amount}, and the finding gives no DXF value.':
+      '{lead}; cerința acceptată din cerere este {amount}, iar constatarea nu dă o valoare din DXF.',
+    '{lead}; the accepted drawing requirement is {amount}, and the finding gives no DXF value.':
+      '{lead}; cerința acceptată din desen este {amount}, iar constatarea nu dă o valoare din DXF.',
+    '{lead}, matching the accepted request requirement: there is no mismatch.':
+      '{lead}, exact ca în cerința acceptată din cerere: nu există nicio nepotrivire.',
+    '{lead}, matching the accepted drawing requirement: there is no mismatch.':
+      '{lead}, exact ca în cerința acceptată din desen: nu există nicio nepotrivire.',
+    '{lead}; the quoted request requirement states {amount}. Review that it applies to the highlighted part.':
+      '{lead}; cerința citată din cerere spune {amount}. Verifică dacă se aplică părții evidențiate.',
+    '{lead}; the quoted drawing requirement states {amount}. Review that it applies to the highlighted part.':
+      '{lead}; cerința citată din desen spune {amount}. Verifică dacă se aplică părții evidențiate.',
+    'A pitch needs two holes; the finding names {count}.':
+      'Pentru pas este nevoie de două găuri; constatarea numește {count}.',
+    'A diameter needs one hole; the finding names {count}.':
+      'Pentru diametru este nevoie de o singură gaură; constatarea numește {count}.',
+    '“{text}” gives no usable thickness.': '„{text}” nu conține o grosime folosibilă.',
+    '“{text}” gives no usable quantity.': '„{text}” nu conține o cantitate folosibilă.',
+    'The name gives two thicknesses: {map}.': 'Numele dă două grosimi: {map}.',
+    'The name gives two quantities: {map}.': 'Numele dă două cantități: {map}.',
+    'Viewer measured {length} between holes {number} and {number2} along x':
+      'Viewer a măsurat {length} între găurile {number} și {number2} pe axa x',
+    'Viewer measured {length} between holes {number} and {number2} along y':
+      'Viewer a măsurat {length} între găurile {number} și {number2} pe axa y',
+    'Viewer measured {length} between holes {number} and {number2} center to center':
+      'Viewer a măsurat {length} între găurile {number} și {number2} din centru în centru',
   },
   counted: {
     '{count} action': {

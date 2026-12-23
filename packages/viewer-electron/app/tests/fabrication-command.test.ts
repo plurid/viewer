@@ -108,7 +108,7 @@ describe('Check Laser Job…', () => {
     );
     shown.set(job, files(job, ['Job 1042 request.eml', 'Plate.jpg', 'Edge.jpg', ...parts(1)]));
     expect(detail(context(job))).toBe(
-      'Compare Job 1042’s request email and 2 photos with its DXF part',
+      'Compare Job 1042’s request email and 2 photos with its 1 DXF part',
     );
 
     const bare = '/Jobs/Parts';

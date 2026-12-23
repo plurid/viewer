@@ -37,6 +37,16 @@ export function setCatalog(catalog?: Catalog): void {
 export const currentLanguage = (): string => current.catalog.language;
 export const isEnglish = (): boolean => current === english;
 
+/** A name as it stands inside a sentence: "Dark pages" reads "Remove dark pages". German keeps the
+ * capitals of its nouns. */
+export const inSentence = (name: string): string =>
+  currentLanguage() === 'de' ? name : name.toLocaleLowerCase(currentLanguage());
+
+/** A size or a price in Latin units, "57.8 KB" or "640 × 480": in Arabic it is held in its own
+ * left-to-right run, or its number and unit would change places. */
+export const measured = (text: string): string =>
+  currentLanguage() === 'ar' ? `\u2066${text}\u2069` : text;
+
 /** What `work` returns with English in place: for a name that a typed line or an agent uses. */
 export function inEnglish<T>(work: () => T): T {
   const language = current;

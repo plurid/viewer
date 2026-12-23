@@ -80,7 +80,7 @@ function Player({ score, context }: { score: Score; context: PreviewContext }) {
         <strong title={title}>{title}</strong>
         {score.tracks.length > 1 ? (
           <ChoiceButton
-            label={tr('Part')}
+            label={tr('Part{music}', { music: '' })}
             value={String(track)}
             choices={choices}
             onChoose={(value) => {

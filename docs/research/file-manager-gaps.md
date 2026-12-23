@@ -15,9 +15,9 @@ behavior is in the [capability reference](../reference/capabilities.md).
 
 These decide who can use Viewer at all, and each is weeks of work.
 
-| Feature        | Viewer today                                                                                                                                                        | Proposal                                                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| More languages | The interface is in English and Romanian, from one catalog per language ([ADR 0039](../adr/0039-interface-texts-are-english-in-the-source.md)). Help is in English. | Add the languages people ask for, translate Help, and mirror the layout for right-to-left scripts. |
+| Feature                 | Viewer today                                                                                                                     | Proposal                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Help in other languages | The interface is in twelve languages ([ADR 0039](../adr/0039-interface-texts-are-english-in-the-source.md)). Help is in English. | Translate the Help pages, once a native reader has gone through each interface translation. |
 
 ## Already covered
 

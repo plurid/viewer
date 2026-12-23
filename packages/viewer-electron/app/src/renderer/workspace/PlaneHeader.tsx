@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { inSentence, tr } from '@/domain/language/text';
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { PluridPlaneChromeContext, TreePlane } from '@plurid/plurid-data';
 import {
@@ -224,7 +224,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
       className="plane-view-button"
       aria-label={tr('View mode')}
       title={tr('View as {view}', {
-        view: tr(view[0]!.toUpperCase() + view.slice(1)).toLowerCase(),
+        view: inSentence(tr(view[0]!.toUpperCase() + view.slice(1))),
       })}
       aria-haspopup="dialog"
       aria-expanded={menu?.kind === 'view'}

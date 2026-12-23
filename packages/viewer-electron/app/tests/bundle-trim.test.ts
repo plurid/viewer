@@ -8,6 +8,7 @@ import {
   trimElectronTemplate,
   withoutPlistStrings,
 } from '@tools/bundle-trim';
+import { interfaceLanguages } from '@/domain/language/languages';
 import { temporaryRoot } from '@tools/temporary';
 
 const plist = `<?xml version="1.0" encoding="UTF-8"?>
@@ -64,7 +65,9 @@ describe('the packaged bundle', () => {
     expect(forge.packagerConfig?.ignore).toBe(outsideViteOutput);
   });
 
-  it('declares English and Romanian only', () => {
+  it('declares the languages of the interface', () => {
+    for (const language of interfaceLanguages)
+      expect(keptLanguage((language === 'zh' ? 'zh_CN' : language) + '.lproj')).toBe(true);
     for (const name of [
       'en.lproj',
       'en_GB.lproj',
@@ -73,7 +76,7 @@ describe('the packaged bundle', () => {
       'ro.lproj',
     ])
       expect(keptLanguage(name)).toBe(true);
-    for (const name of ['de.lproj', 'es_419.lproj', 'en_US_X.lproj', 'eng.lproj'])
+    for (const name of ['pl.lproj', 'es_419.lproj', 'zh_TW.lproj', 'en_US_X.lproj', 'eng.lproj'])
       expect(keptLanguage(name)).toBe(false);
   });
 
@@ -98,7 +101,7 @@ describe('the packaged bundle', () => {
       'Frameworks/Electron Framework.framework/Versions/A/Resources',
     );
     for (const folder of [path.join(contents, 'Resources'), framework])
-      for (const name of ['en.lproj', 'en_GB.lproj', 'de.lproj', 'ja.lproj']) {
+      for (const name of ['en.lproj', 'en_GB.lproj', 'ko.lproj', 'pl.lproj']) {
         await mkdir(path.join(folder, name), { recursive: true });
         await writeFile(path.join(folder, name, 'locale.pak'), 'Generated ' + name);
       }
@@ -106,10 +109,10 @@ describe('the packaged bundle', () => {
     const moved = await trimElectronTemplate(template);
     expect(moved).toHaveLength(2);
     expect((await readdir(framework)).sort()).toEqual([
-      'de.lproj',
       'en.lproj',
       'en_GB.lproj',
-      'ja.lproj',
+      'ko.lproj',
+      'pl.lproj',
     ]);
     expect((await readdir(path.join(contents, 'Resources'))).sort()).toEqual([
       'en.lproj',

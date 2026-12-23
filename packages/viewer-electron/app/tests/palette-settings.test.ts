@@ -98,8 +98,14 @@ const commands = [
     true,
     'Editor',
   ),
-  ...(['Solid', 'Blur', 'Clear'] as const).map((choice) =>
-    command(`setting.ui.space.backdrop=${choice.toLowerCase()}`, `Space background: ${choice}`, {
+  ...(
+    [
+      ['solid', 'Solid'],
+      ['blur', 'Blur'],
+      ['clear', 'Transparent'],
+    ] as const
+  ).map(([value, choice]) =>
+    command(`setting.ui.space.backdrop=${value}`, `Space background: ${choice}`, {
       group: 'Settings',
       detail: 'Space',
       aliases: [],
@@ -187,7 +193,7 @@ describe('a setting with choices', () => {
       'setting.ui.space.backdrop=blur',
     ]);
     // a choice's name finds it from the palette too
-    expect(ids(paletteRows(commands, 'clear', []).rows)).toEqual([
+    expect(ids(paletteRows(commands, 'transparent', []).rows)).toEqual([
       'setting.ui.space.backdrop=clear',
     ]);
   });

@@ -1,5 +1,5 @@
 import { plural } from '@/domain/plural';
-import { tr, trMessage } from '@/domain/language/text';
+import { inSentence, tr, trMessage } from '@/domain/language/text';
 import { useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { describeAnchor, fileName, findingGradeLabels, type TourStop } from '@/domain/tours/tour';
@@ -53,7 +53,7 @@ function announcement(playback: TourPlayback | null): string {
   const stop = tour.stops[index];
   if (!stop || status === 'travelling') return '';
   const place = tr('Stop {value} of {count}', { value: index + 1, count: tour.stops.length });
-  if (paused) return tr('Tour paused at {toLowerCase}.', { toLowerCase: place.toLowerCase() });
+  if (paused) return tr('Tour paused at {toLowerCase}.', { toLowerCase: inSentence(place) });
   if (status === 'skipping')
     return tr('{place} skipped. {reason}', { place, reason: notice?.text ?? '' }).trim();
   const changed = notice?.state === 'changed' ? ' ' + tr('Changed since recorded.') : '';

@@ -165,9 +165,9 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
                       })().catch((value) => setError(errorText(value)));
                     }}
                   >
-                    {link.kind === 'git-diff' ? tr('Show Changes to “') : tr('Open “')}
-                    {link.path.split('/').at(-1)}
-                    {link.line ? ':' + link.line : ''}”
+                    {tr(link.kind === 'git-diff' ? 'Show Changes to “{name}”' : 'Open “{name}”', {
+                      name: link.path.split('/').at(-1) + (link.line ? ':' + link.line : ''),
+                    })}
                   </button>
                 ))}
               </div>

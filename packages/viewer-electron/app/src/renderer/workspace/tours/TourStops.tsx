@@ -5,6 +5,7 @@ import { activeWorkspace, report, useViewer } from '@/renderer/state/store';
 import { DictationButton } from '@/renderer/speech/DictationButton';
 import { countText } from '@/domain/layout/nesting/format';
 import { FileName } from '@/renderer/ui/FileName';
+import { trNodes } from '@/renderer/ui/tr-nodes';
 import { Panel } from '@/renderer/ui/Panel';
 import { Button, IconButton, Row } from '@/renderer/ui/primitives';
 import { useWorkspace } from '@/renderer/workspace/context';
@@ -79,14 +80,9 @@ export function TourStops() {
             title={activeFile ? activeFile : tr('Click a file’s plane to add it as a stop.')}
             onClick={() => run(() => recordStop(workspace))}
           >
-            {activeFile ? (
-              <>
-                {tr('Add “')}
-                <FileName name={fileName(activeFile)} />”
-              </>
-            ) : (
-              tr('Add a File Plane')
-            )}
+            {activeFile
+              ? trNodes('Add “{name}”', { name: <FileName name={fileName(activeFile)} /> })
+              : tr('Add a File Plane')}
           </Button>
           <Button
             variant="secondary"

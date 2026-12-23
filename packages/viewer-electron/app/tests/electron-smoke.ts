@@ -1677,7 +1677,13 @@ async function verifyColumnWorkflows(): Promise<void> {
     (value) => path.dirname(value) === path.join(fixture.files, 'Documents'),
     'Right selects inside the folder',
   );
+  // Focus or the pointer makes a plane active, only the pointer leaving ends that, and an active
+  // plane stays mounted: the pointer enters the plane before it moves away, then leaves it.
+  await command('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 400, y: 300 });
+  await evaluate(animationFrames(2));
   await evaluate(pageCall(panAway));
+  await evaluate(animationFrames(2));
+  await command('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 410, y: 310 });
   await until(
     () => evaluate(pageCall(() => !document.querySelector('.folder-explorer'))),
     Boolean,

@@ -3,11 +3,13 @@
 import { lstat, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-/** Viewer's own text is English or Romanian, so its bundle declares those: the main bundle's
- * language folders decide the language of standard menu items. Chromium's locale.pak folders stay,
+/** The bundle declares the languages of Viewer's own text (`src/domain/language/languages.ts`): the
+ * main bundle's language folders decide the language of standard menu items. Chromium's locale.pak folders stay,
  * because they also set the locale web content formats dates and numbers with. */
 export const keptLanguage = (name: string) =>
-  /^(?:en(?:_GB)?|ro)(?:_(?:FEMININE|MASCULINE|NEUTER))?\.lproj$/.test(name);
+  /^(?:en(?:_GB)?|ar|de|es|fr|hi|it|ja|nb|ro|uk|zh_CN)(?:_(?:FEMININE|MASCULINE|NEUTER))?\.lproj$/.test(
+    name,
+  );
 
 /** Whether the packager leaves `file` out of the app: everything in the app folder except Vite's
  * output. `file` is a path inside that folder and starts with "/"; the empty path is the folder

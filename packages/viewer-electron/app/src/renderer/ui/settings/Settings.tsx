@@ -280,7 +280,7 @@ export function SettingsWindow() {
             <input
               ref={search}
               aria-label={tr('Search settings')}
-              placeholder={tr('Search settings')}
+              placeholder={tr('Search…')}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />

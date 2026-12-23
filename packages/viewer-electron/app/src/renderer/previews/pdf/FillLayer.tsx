@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { inSentence, tr } from '@/domain/language/text';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, RefObject } from 'react';
 import type { PageViewport } from 'pdfjs-dist';
@@ -568,7 +568,7 @@ function Handles({
       <button
         type="button"
         className="fill-remove"
-        aria-label={tr('Remove {toLowerCase}', { toLowerCase: markNames[mark.kind].toLowerCase() })}
+        aria-label={tr('Remove {toLowerCase}', { toLowerCase: inSentence(markNames[mark.kind]) })}
         title={tr('Remove (Delete)')}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={onRemove}

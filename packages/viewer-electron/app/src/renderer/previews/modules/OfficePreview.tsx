@@ -81,7 +81,7 @@ function OfficeDocument(context: PreviewContext) {
       </button>
       {content && (
         <button aria-pressed={mode === 'content'} onClick={() => setMode('content')}>
-          {workbook ? tr('Sheet') : tr('Reading')}
+          {workbook ? tr('Worksheet') : tr('Reading')}
         </button>
       )}
     </>

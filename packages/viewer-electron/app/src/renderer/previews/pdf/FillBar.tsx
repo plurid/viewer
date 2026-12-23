@@ -100,7 +100,7 @@ export function FillBar({
       )}
       {tool === 'draw' && (
         <ChoiceButton
-          label={tr('Line')}
+          label={tr('Line width')}
           value={String(style.lineWidth)}
           choices={lineWidths.map(([value, label]) => ({ value, label }))}
           onChoose={(value) => onStyle({ lineWidth: Number(value) })}

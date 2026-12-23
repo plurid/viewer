@@ -107,7 +107,7 @@ export function RobotCheckPanel({
                 <thead>
                   <tr>
                     <th>{tr('Target (X, Y, Z)')}</th>
-                    <th>{tr('Error')}</th>
+                    <th>{tr('Position error')}</th>
                     <th>{tr('Result')}</th>
                   </tr>
                 </thead>

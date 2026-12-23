@@ -5,8 +5,10 @@ import {
   countedText,
   currentLanguage,
   inEnglish,
-  tr,
+  inSentence,
+  measured,
   setCatalog,
+  tr,
   trMessage,
 } from '@/domain/language/text';
 
@@ -51,6 +53,18 @@ describe('the interface’s text', () => {
       '101 fișiere',
       '1.200 de fișiere',
     ]);
+  });
+
+  it('lowers a name inside a sentence, except where nouns keep their capitals', () => {
+    expect(inSentence('Dark Pages')).toBe('dark pages');
+    setCatalog({ language: 'de', texts: {}, counted: {} });
+    expect(inSentence('Dunkle Seiten')).toBe('Dunkle Seiten');
+  });
+
+  it('holds a size from left to right in Arabic only', () => {
+    expect(measured('57.8 KB')).toBe('57.8 KB');
+    setCatalog({ language: 'ar', texts: {}, counted: {} });
+    expect(measured('57.8 KB')).toBe('\u206657.8 KB\u2069');
   });
 
   it('leaves a file’s own name alone, whatever it holds', () => {

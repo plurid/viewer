@@ -46,10 +46,10 @@ with what is missing, instead of failing.
 
 ## Check a translation
 
-`pnpm review --language ro` takes the same pictures with the interface in Romanian. Scenes keep
-naming controls in English; the run finds each one by the name the page shows. A run in another
-language cannot become the baseline. A scene that gives the page a person's words, such as speech,
-uses `page.evaluateContent`, which leaves them as written.
+`pnpm review --language ro` takes the same pictures with the interface in Romanian, or in any other
+of its languages by tag. Scenes keep naming controls in English; the run finds each one by the name
+the page shows. A run in another language cannot become the baseline. A scene that gives the page a
+person's words, such as speech, uses `page.evaluateContent`, which leaves them as written.
 
 Beside `index.html`, the run writes `english.txt`: each text a page still showed in English, with
 the scenes that showed it. File names and other sample content are in it too, so read it, do not

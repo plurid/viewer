@@ -6,6 +6,7 @@
 :root[data-reading='rtl']
   :is(
     .pane-marker,
+    .plane-controls,
     .settings-window,
     .location-sidebar,
     .popover,
@@ -17,20 +18,49 @@
   ) {
   direction: rtl;
 }
-/* what is written or measured from left to right in every language */
+/* what is written, measured or played from left to right in every language */
 :root[data-reading='rtl']
-  :is(.cm-editor, .xterm, .map-view, .map-viewer, .model-viewcube, canvas, code, kbd, pre, video) {
+  :is(
+    .cm-editor,
+    .code-scroll,
+    .help-page,
+    .key-capture,
+    .media-playback-controls,
+    .media-range-controls,
+    .media-range-sliders,
+    .music-transport,
+    .piano-roll,
+    .xterm,
+    .map-view,
+    .map-viewer,
+    .model-viewcube,
+    canvas,
+    code,
+    kbd,
+    pre,
+    video
+  ) {
   direction: ltr;
 }
-/* a path or a name starts from its own first letter's side */
-:root[data-reading='rtl'] :is(.path-label, .file-name-label) {
+/* a path or a name reads from its own first letter, "2026-11-27.zip", on the side of its row */
+:root[data-reading='rtl'] .path-label {
   unicode-bidi: isolate;
+}
+:root[data-reading='rtl'] .file-name-label {
+  text-align: -webkit-match-parent;
+  unicode-bidi: plaintext;
 }
 :root[data-reading='rtl'] .path-label {
   direction: ltr;
 }
 :root[data-reading='rtl'] .icon-mirrored {
   transform: scaleX(-1);
+}
+/* played from left to right, so its arrows stay */
+:root[data-reading='rtl']
+  :is(.media-playback-controls, .media-range-controls, .music-transport)
+  .icon-mirrored {
+  transform: none;
 }
 :root[data-reading='rtl'] .command-switch[data-on='true']::after {
   transform: translateX(-11px);

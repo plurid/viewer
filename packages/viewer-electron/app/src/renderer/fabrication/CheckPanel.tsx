@@ -207,8 +207,8 @@ export function CheckPanelBody({
       )}
       {current.phase === 'comparing' && (
         <p className="muted" role="status">
-          {tr('Comparing')} {job}
-          {tr('’s files with the check at {clockText}…', {
+          {tr('Comparing the files of {job} with the check at {clockText}…', {
+            job,
             clockText: clockText(current.checked ?? Date.now()),
           })}
         </p>
@@ -763,10 +763,9 @@ function RequirementReview({
             }}
           >
             <p className="check-note">
-              {tr(
-                'Enter the {kind} you read in the source and confirm that it applies to {part}.',
-                { kind: claim.kind, part: part?.name ?? claim.label ?? tr('this requirement') },
-              )}
+              {tr('Enter the value you read in the source and confirm that it applies to {part}.', {
+                part: part?.name ?? claim.label ?? tr('this requirement'),
+              })}
             </p>
             <label className="check-requirement-value">
               <span>{tr('Value ({unit})', { unit })}</span>

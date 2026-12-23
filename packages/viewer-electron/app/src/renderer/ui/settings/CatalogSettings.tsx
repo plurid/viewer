@@ -1,4 +1,4 @@
-import { tr, trMessage } from '@/domain/language/text';
+import { inSentence, tr, trMessage } from '@/domain/language/text';
 import type { Ref } from 'react';
 import { Fragment, useCallback, useEffect, useImperativeHandle, useRef } from 'react';
 import type { SettingDefinition } from '@/domain/preferences/catalog';
@@ -188,7 +188,7 @@ export function CatalogSettings({
                 detail={tr(planeToolbar.detail)}
                 control={
                   <ChoiceButton
-                    label={`${tr(planeToolbar.section)} ${tr(planeToolbar.label).toLowerCase()}`}
+                    label={`${tr(planeToolbar.section)} ${inSentence(tr(planeToolbar.label))}`}
                     value={headerPreset(snapshot.ui.space.headerControls)}
                     placeholder={tr(planeToolbar.custom)}
                     choices={headerPresetNames.map((name) => ({

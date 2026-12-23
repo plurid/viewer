@@ -248,7 +248,7 @@ export function CollectionControls() {
                     : collection.kind === 'explicit'
                       ? plural(collection.sources.length, 'file')
                       : collection.kind === 'tag'
-                        ? tr('Tagged “') + collection.tag + '”'
+                        ? tr('Tagged “{tag}”', { tag: collection.tag })
                         : collection.query}
               </small>
             </span>

@@ -69,10 +69,8 @@ function checked(context: CommandContext): CheckTarget | undefined {
 /** "request email", "2 requests". */
 function requestText({ request, email }: JobContents): string {
   const noun = email === request ? 'request email' : 'request';
-  return request === 1 ? noun : countText(request, noun);
+  return request === 1 ? tr(noun) : countText(request, noun);
 }
-/** "5 DXF parts", "DXF part". */
-const partsText = (count: number) => (count === 1 ? 'DXF part' : `${count} DXF parts`);
 
 /**
  * What the check of this target compares, by what is there: "Compare Job 1042’s request email and
@@ -97,7 +95,7 @@ function checkDetail(target: CheckTarget): string {
           { files: countText(dwg, 'DWG file'), job },
         );
   if (target.source === 'probed')
-    return tr('Check the {partsText} in {job}', { partsText: partsText(dxf), job });
+    return tr('Check the {partsText} in {job}', { partsText: countText(dxf, 'DXF part'), job });
   const photos = photo ? countText(photo, 'photo') : undefined;
   if (!contents.request && !drawing) {
     const what = listText([countText(dxf, 'DXF part'), ...(photos ? [photos] : [])]);
@@ -123,13 +121,13 @@ function checkDetail(target: CheckTarget): string {
       ? tr('Compare {job}’s {compared} with its {partsText} in {folder}', {
           job,
           compared,
-          partsText: partsText(dxf),
+          partsText: countText(dxf, 'DXF part'),
           folder: contents.partsIn,
         })
       : tr('Compare {job}’s {compared} with its {partsText}', {
           job,
           compared,
-          partsText: partsText(dxf),
+          partsText: countText(dxf, 'DXF part'),
         });
 }
 /** "Show the check from 22:14: 3 findings, 2 confirmed by Viewer"; its grades are not given once

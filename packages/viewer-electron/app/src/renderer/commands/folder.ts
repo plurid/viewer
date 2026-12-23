@@ -538,7 +538,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       group: 'Files',
       icon: 'eye',
       aliases: ['qp', 'preview'],
-      shortcut: tr('Space'),
+      shortcut: tr('Space{key}', { key: '' }),
       primary: true,
       when: selected,
       run: (context) => previewSelection(context.selection, context),

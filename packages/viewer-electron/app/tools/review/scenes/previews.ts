@@ -206,7 +206,7 @@ const findBranch: Scene = {
   async steps(page) {
     await page.palette('Overview');
     await page.type('.overview-search input', 'Drawing 8');
-    await page.clickFirst('.overview-results button[aria-label^="Frame branch"]');
+    await page.clickFirst('.overview-results button:not([data-result])');
     await page.settle(600);
     await page.palette('Previous View');
     await page.settle(600);

@@ -13,7 +13,7 @@ import type {
   RequirementVerification,
 } from './requirements';
 import type { FindingGrade } from '@/domain/tours/tour';
-import type { Hole, MeasureOutcome, Measurement, PitchAxis } from './measure';
+import type { Hole, MeasureOutcome, Measurement } from './measure';
 import { alignedAxis, holeOf, millimetreText, pitchBetween } from './measure';
 import { readJobName } from './names';
 import { findingRequirement, verifyRequirement } from './requirements';
@@ -71,11 +71,6 @@ function amount(value: number, unit: Unit): string {
 }
 /** "50 mm", "12.5 mm": a length as the drawing gives it. */
 export const lengthText = (value: number) => amount(value, 'mm');
-const axisText: Record<PitchAxis, string> = {
-  x: 'along x',
-  y: 'along y',
-  centre: 'center to center',
-};
 interface Reading {
   value: number;
   unit: Unit;
@@ -133,23 +128,27 @@ export function gradeFinding(finding: Finding, job: GradeJob): Grade {
   const said = requirement.value,
     claimed = finding.dxf.value;
   const limit = reading.unit === 'mm' ? tolerance : 0;
-  const origin =
-    finding.drawing && byRef.get(finding.drawing.ref)?.kind === 'request' ? 'request' : 'drawing';
+  const fromRequest =
+    finding.drawing !== null && byRef.get(finding.drawing?.ref ?? '')?.kind === 'request';
   if (claimed === null)
     return unverified(
       tr(
-        '{lead}; the accepted {origin} requirement is {amount}, and the finding gives no DXF value.',
-        { lead: reading.lead, origin, amount: amount(said, reading.unit) },
+        fromRequest
+          ? '{lead}; the accepted request requirement is {amount}, and the finding gives no DXF value.'
+          : '{lead}; the accepted drawing requirement is {amount}, and the finding gives no DXF value.',
+        { lead: reading.lead, amount: amount(said, reading.unit) },
       ),
       reading,
     );
   if (Math.abs(reading.value - said) <= limit)
     return verdict(
       'refuted',
-      tr('{lead}, matching the accepted {origin} requirement: there is no mismatch.', {
-        lead: reading.lead,
-        origin,
-      }),
+      tr(
+        fromRequest
+          ? '{lead}, matching the accepted request requirement: there is no mismatch.'
+          : '{lead}, matching the accepted drawing requirement: there is no mismatch.',
+        { lead: reading.lead },
+      ),
       reading,
     );
   if (Math.abs(reading.value - claimed) > limit)
@@ -169,8 +168,10 @@ export function gradeFinding(finding: Finding, job: GradeJob): Grade {
           amount: amount(said, reading.unit),
         })
       : tr(
-          '{lead}; the quoted {origin} requirement states {amount}. Review that it applies to the highlighted part.',
-          { lead: reading.lead, origin, amount: amount(said, reading.unit) },
+          fromRequest
+            ? '{lead}; the quoted request requirement states {amount}. Review that it applies to the highlighted part.'
+            : '{lead}; the quoted drawing requirement states {amount}. Review that it applies to the highlighted part.',
+          { lead: reading.lead, amount: amount(said, reading.unit) },
         ),
     reading,
   );
@@ -203,12 +204,10 @@ function measuredReading(
     const wanted = finding.kind === 'pitch' ? 2 : 1;
     if (holes.length !== wanted)
       return wanted === 2
-        ? tr('A {kind} needs two holes; the finding names {count}.', {
-            kind: finding.kind,
+        ? tr('A pitch needs two holes; the finding names {count}.', {
             count: holes.length,
           })
-        : tr('A {kind} needs one hole; the finding names {count}.', {
-            kind: finding.kind,
+        : tr('A diameter needs one hole; the finding names {count}.', {
             count: holes.length,
           });
     const entities = holes.flatMap((hole) => hole.entities);
@@ -230,12 +229,18 @@ function measuredReading(
     return {
       value,
       unit: 'mm',
-      lead: tr('Viewer measured {length} between holes {number} and {number2} {value}', {
-        length: millimetreText(value),
-        number: a.number,
-        number2: b.number,
-        value: axisText[axis],
-      }),
+      lead: tr(
+        axis === 'x'
+          ? 'Viewer measured {length} between holes {number} and {number2} along x'
+          : axis === 'y'
+            ? 'Viewer measured {length} between holes {number} and {number2} along y'
+            : 'Viewer measured {length} between holes {number} and {number2} center to center',
+        {
+          length: millimetreText(value),
+          number: a.number,
+          number2: b.number,
+        },
+      ),
       entities,
     };
   }

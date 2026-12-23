@@ -1,4 +1,4 @@
-import { currentLanguage, tr, trMessage } from '@/domain/language/text';
+import { currentLanguage, measured, tr, trMessage } from '@/domain/language/text';
 import { resourceStatusMessage } from '@/domain/previews/resource-status';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -1226,7 +1226,9 @@ export default function ModelPreview(context: PreviewContext) {
       <footer className="model-info">
         <span title={info} className="model-dimensions">
           {dimensions.length > 0 &&
-            `${dimensions.map((value) => value.toLocaleString(currentLanguage(), { maximumFractionDigits: 3 })).join(' × ')} ${shownUnit}`}
+            measured(
+              `${dimensions.map((value) => value.toLocaleString(currentLanguage(), { maximumFractionDigits: 3 })).join(' × ')} ${shownUnit}`,
+            )}
         </span>
         {measure ? (
           <span className="model-measurement" role="status">

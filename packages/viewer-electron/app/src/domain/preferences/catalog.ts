@@ -664,12 +664,13 @@ export const settingCatalog: SettingDefinition[] = [
     path: 'ui.space.backdrop',
     category: 'Space',
     label: 'Space background',
-    detail: 'Blur and Clear show the desktop between planes. Clear applies to new windows.',
+    detail:
+      'Blur and Transparent show the desktop between planes. Transparent applies to new windows.',
     kind: 'choice',
     choices: [
       ['opaque', 'Solid'],
       ['blur', 'Blur'],
-      ['clear', 'Clear'],
+      ['clear', 'Transparent'],
     ],
   },
   {

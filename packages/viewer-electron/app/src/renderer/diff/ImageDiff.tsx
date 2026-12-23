@@ -1,4 +1,4 @@
-import { tr, currentLanguage } from '@/domain/language/text';
+import { currentLanguage, measured, tr } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Resource } from '@/domain/contracts';
@@ -127,9 +127,9 @@ export default function ImageDiff({
   return (
     <div className="image-diff">
       <p className="muted">
-        {left ? `${left.dimensions?.width} × ${left.dimensions?.height}` : tr('Empty')}
+        {left ? measured(`${left.dimensions?.width} × ${left.dimensions?.height}`) : tr('Empty')}
         {' → '}
-        {right ? `${right.dimensions?.width} × ${right.dimensions?.height}` : tr('Empty')}
+        {right ? measured(`${right.dimensions?.width} × ${right.dimensions?.height}`) : tr('Empty')}
       </p>
       {(mode === 'slider' || mode === 'onion') && (
         <label className="image-diff-control">

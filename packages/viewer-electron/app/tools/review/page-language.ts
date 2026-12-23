@@ -81,7 +81,7 @@ export function shownName(name: string): string {
   const whole = exact.get(name) ?? names.get(lower);
   if (whole !== undefined) return whole;
   const command = names.get(lower + '…');
-  if (command !== undefined) return command.replace(/…$/, '');
+  if (command !== undefined) return command.replace(/\s*…$/, '');
   const opening = lower.endsWith('…') ? names.get(lower.slice(0, -1)) : undefined;
   if (opening !== undefined) return opening + '…';
   const [filled] = filledNames(name);

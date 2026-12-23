@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { inSentence, tr } from '@/domain/language/text';
 import {
   clockTime,
   darkPageDefaults,
@@ -48,7 +48,7 @@ export function DarkPagesDetail({ editor }: { editor: SettingsEditor }) {
         // would show the old one
         key={value}
         type="time"
-        aria-label={tr('Dark pages {toLowerCase}', { toLowerCase: label.toLowerCase() })}
+        aria-label={tr('Dark pages {toLowerCase}', { toLowerCase: inSentence(label) })}
         defaultValue={value}
         onChange={(event) => {
           const time = event.target.value;

@@ -226,6 +226,10 @@ select {
 input::placeholder {
   color: var(--subtle);
 }
+/* a hint too long for its field ends in “…”, as in German */
+input:placeholder-shown {
+  text-overflow: ellipsis;
+}
 /* A text field shows it has the keyboard by its border, a bare checkbox by a thin accent outline:
    neither is a halo. */
 :is(

@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { measured, tr } from '@/domain/language/text';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ImagePart } from '@/domain/files/inspection';
 import { PhotoCompanions } from '@/renderer/previews/images/PhotoCompanions';
@@ -476,7 +476,7 @@ export default function ImagePreview(
         )}
         <span className="toolbar-spacer" />
         <span className="muted" {...headerItem('size', 9, 'detail')}>
-          {picture.width > 0 ? `${picture.width} × ${picture.height}` : ''}
+          {picture.width > 0 ? measured(`${picture.width} × ${picture.height}`) : ''}
         </span>
       </PreviewToolbar>
       {copies && every && !turn && (

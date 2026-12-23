@@ -273,7 +273,7 @@ describe('Settings pages', () => {
     );
     expect(direct.container.textContent).toContain('Update checks send nothing about your files');
     const search = (view: typeof direct) => {
-      fireEvent.change(view.getByPlaceholderText('Search settings'), {
+      fireEvent.change(view.getByLabelText('Search settings'), {
         target: { value: 'check for updates' },
       });
       return waitFor(() => expect(view.container.querySelector('.privacy-information')).toBeNull());

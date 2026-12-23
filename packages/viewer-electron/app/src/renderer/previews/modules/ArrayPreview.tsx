@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { measured, tr } from '@/domain/language/text';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useEffect, useMemo, useState } from 'react';
 import type { GridInfo, GridSlice } from '@/domain/previews/arrays/grid';
@@ -36,7 +36,13 @@ function Value({
   useSelectionReader(() => ({
     name: info.format + ' · ' + info.label,
     text: [
-      info.format + ' · ' + info.label + ' · ' + info.type + ' · ' + info.shape.join(' × '),
+      info.format +
+        ' · ' +
+        info.label +
+        ' · ' +
+        info.type +
+        ' · ' +
+        measured(info.shape.join(' × ')),
       tr('Slice {slice} of {total}, x = {x}, y = {y} (counted from 0)', {
         slice: position.slice + 1,
         total: info.frames,
@@ -163,7 +169,7 @@ function ArrayView({
           </button>
         )}
         <span data-header-detail="">
-          {info.format + ' · ' + info.type + ' · ' + info.shape.join(' × ')}
+          {info.format + ' · ' + info.type + ' · ' + measured(info.shape.join(' × '))}
         </span>
       </PreviewToolbar>
       {info.medical && (
@@ -178,7 +184,7 @@ function ArrayView({
           {info.format} · {info.label}
         </strong>
         <span className="muted tabular">
-          {info.shape.join(' × ')} · {info.type}
+          {measured(info.shape.join(' × '))} · {info.type}
         </span>
       </div>
       {!result ? (

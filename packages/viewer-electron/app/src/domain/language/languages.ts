@@ -6,7 +6,17 @@ import type { Catalog } from './text';
  */
 const languages = {
   en: { name: 'English', load: async (): Promise<Catalog | undefined> => undefined },
+  de: { name: 'Deutsch', load: async () => (await import('./german')).german },
+  es: { name: 'Español', load: async () => (await import('./spanish')).spanish },
+  fr: { name: 'Français', load: async () => (await import('./french')).french },
+  it: { name: 'Italiano', load: async () => (await import('./italian')).italian },
+  nb: { name: 'Norsk bokmål', load: async () => (await import('./norwegian')).norwegian },
   ro: { name: 'Română', load: async () => (await import('./romanian')).romanian },
+  uk: { name: 'Українська', load: async () => (await import('./ukrainian')).ukrainian },
+  ar: { name: 'العربية', load: async () => (await import('./arabic')).arabic },
+  hi: { name: 'हिन्दी', load: async () => (await import('./hindi')).hindi },
+  zh: { name: '简体中文', load: async () => (await import('./chinese')).chinese },
+  ja: { name: '日本語', load: async () => (await import('./japanese')).japanese },
 } as const satisfies Record<string, { name: string; load: () => Promise<Catalog | undefined> }>;
 
 export type InterfaceLanguage = keyof typeof languages;

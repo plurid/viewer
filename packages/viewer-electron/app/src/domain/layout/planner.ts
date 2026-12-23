@@ -602,7 +602,6 @@ function bookletDraft(
   });
   const count = sides.length / 2;
   const blanks = count * 4 - pieces.length;
-  const edge = sheet.width > sheet.height ? 'short' : 'long';
   return {
     pages,
     summary: `${plural(count, 'sheet')} · ${plural(count * 4, 'page')}${blanks ? `, ${blanks} blank` : ''} · ${sizeName(sheet)}`,
@@ -612,8 +611,10 @@ function bookletDraft(
     }),
     score: -Math.abs(Math.log(scaleOn(sheet))),
     note: tr(
-      'Print on both sides, flipping on the {edge} edge. Fold the stack of {count} in half and staple along the fold.',
-      { edge, count: plural(count, 'sheet') },
+      sheet.width > sheet.height
+        ? 'Print on both sides, flipping on the short edge. Fold the stack of {count} in half and staple along the fold.'
+        : 'Print on both sides, flipping on the long edge. Fold the stack of {count} in half and staple along the fold.',
+      { count: plural(count, 'sheet') },
     ),
   };
 }

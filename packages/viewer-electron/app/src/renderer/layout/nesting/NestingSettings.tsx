@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { measured, tr } from '@/domain/language/text';
 import type {
   CuttingProcess,
   CuttingSettings,
@@ -68,7 +68,7 @@ export function withPreset(choices: NestingChoices, index: number): Partial<Nest
 }
 const budgetChoices: Choice[] = [5, 15, 30, 60].map((seconds) => ({
   value: String(seconds),
-  label: `${seconds} s`,
+  label: measured(`${seconds} s`),
 }));
 const presetChoices: Choice[] = cuttingPresets.map((preset, index) => ({
   value: String(index),

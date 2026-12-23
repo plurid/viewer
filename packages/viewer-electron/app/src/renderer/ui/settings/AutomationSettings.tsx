@@ -1,4 +1,4 @@
-import { tr, trMessage } from '@/domain/language/text';
+import { inSentence, tr, trMessage } from '@/domain/language/text';
 import { KeyCapture } from './KeyCapture';
 import { useConfirmation } from './ConfirmAction';
 import { shortcutOwner } from '@/domain/preferences/shortcuts';
@@ -761,7 +761,7 @@ export function ConfigurationSettings({ snapshot, save }: Props) {
               detail:
                 section === 'customActions' || section === 'recipes'
                   ? tr('Every {toLowerCase} entry of your own is removed.', {
-                      toLowerCase: label.toLowerCase(),
+                      toLowerCase: inSentence(label),
                     })
                   : tr('Every {label} setting goes back to its default.', { label }),
               action: tr('Reset'),

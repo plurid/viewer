@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { measured, tr } from '@/domain/language/text';
 import { millimetres } from './plan';
 import type { Size } from './geometry';
 
@@ -26,16 +26,64 @@ export const pagePresets = [
   { id: 'a2', label: 'A2', width: mm(420), height: mm(594), group: 'paper' },
   { id: 'a1', label: 'A1', width: mm(594), height: mm(841), group: 'paper' },
   { id: 'a0', label: 'A0', width: mm(841), height: mm(1189), group: 'paper' },
-  { id: 'photo-10x15', label: '10 × 15 cm', width: mm(100), height: mm(150), group: 'photo' },
-  { id: 'photo-13x18', label: '13 × 18 cm', width: mm(130), height: mm(180), group: 'photo' },
-  { id: 'photo-4x6', label: '4 × 6 in', width: inches(4), height: inches(6), group: 'photo' },
-  { id: 'photo-5x7', label: '5 × 7 in', width: inches(5), height: inches(7), group: 'photo' },
-  { id: 'photo-8x10', label: '8 × 10 in', width: inches(8), height: inches(10), group: 'photo' },
+  {
+    id: 'photo-10x15',
+    label: measured('10 × 15 cm'),
+    width: mm(100),
+    height: mm(150),
+    group: 'photo',
+  },
+  {
+    id: 'photo-13x18',
+    label: measured('13 × 18 cm'),
+    width: mm(130),
+    height: mm(180),
+    group: 'photo',
+  },
+  {
+    id: 'photo-4x6',
+    label: measured('4 × 6 in'),
+    width: inches(4),
+    height: inches(6),
+    group: 'photo',
+  },
+  {
+    id: 'photo-5x7',
+    label: measured('5 × 7 in'),
+    width: inches(5),
+    height: inches(7),
+    group: 'photo',
+  },
+  {
+    id: 'photo-8x10',
+    label: measured('8 × 10 in'),
+    width: inches(8),
+    height: inches(10),
+    group: 'photo',
+  },
   { id: 'square', label: tr('Square 20 cm'), width: mm(200), height: mm(200), group: 'photo' },
-  { id: 'px-1080', label: '1080 × 1080 px', width: 1080, height: 1080, group: 'screen' },
-  { id: 'px-1080x1350', label: '1080 × 1350 px', width: 1080, height: 1350, group: 'screen' },
-  { id: 'px-1920x1080', label: '1920 × 1080 px', width: 1920, height: 1080, group: 'screen' },
-  { id: 'px-3840x2160', label: '3840 × 2160 px', width: 3840, height: 2160, group: 'screen' },
+  { id: 'px-1080', label: measured('1080 × 1080 px'), width: 1080, height: 1080, group: 'screen' },
+  {
+    id: 'px-1080x1350',
+    label: measured('1080 × 1350 px'),
+    width: 1080,
+    height: 1350,
+    group: 'screen',
+  },
+  {
+    id: 'px-1920x1080',
+    label: measured('1920 × 1080 px'),
+    width: 1920,
+    height: 1080,
+    group: 'screen',
+  },
+  {
+    id: 'px-3840x2160',
+    label: measured('3840 × 2160 px'),
+    width: 3840,
+    height: 2160,
+    group: 'screen',
+  },
 ] as const satisfies readonly PagePreset[];
 export type PagePresetID = (typeof pagePresets)[number]['id'];
 /** `fit`: a collage page shaped to its photos. */
@@ -82,14 +130,14 @@ export const presetOf = (size: Size): PagePreset | undefined =>
 export function sizeName(size: Size): string {
   const preset = presetOf(size);
   if (preset?.group === 'screen')
-    return `${Math.round(size.width)} × ${Math.round(size.height)} px`;
+    return measured(`${Math.round(size.width)} × ${Math.round(size.height)} px`);
   if (preset)
     return preset.width === preset.height
       ? preset.label
       : tr(orientationOf(size) === 'portrait' ? '{paper} portrait' : '{paper} landscape', {
           paper: preset.label,
         });
-  return `${Math.round(size.width / mm(1))} × ${Math.round(size.height / mm(1))} mm`;
+  return measured(`${Math.round(size.width / mm(1))} × ${Math.round(size.height / mm(1))} mm`);
 }
 
 /** Item sizes for step and repeat. A label sheet places its labels where its maker printed them. */
