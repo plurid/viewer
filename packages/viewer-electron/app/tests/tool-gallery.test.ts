@@ -4,7 +4,8 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Canvases } from '@/desktop/canvases/service';
 import { canvasStateSchema } from '@/domain/canvases/document';
-import { galleryToolIDs, galleryTools } from '@/domain/canvases/gallery';
+import { galleryTitle, galleryToolIDs, galleryTools } from '@/domain/canvases/gallery';
+import { setCatalog } from '@/domain/language/text';
 import { toolManifestSchema } from '@/domain/canvases/tool-format';
 import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
@@ -49,7 +50,7 @@ describe('the tools that ship with Viewer', () => {
     '%s opens as a canvas and asks for nothing outside itself',
     async (id) => {
       const project = path.join(root, 'Project');
-      const canvas = await service.importTool(1, path.join(gallery, id), randomUUID(), project);
+      const canvas = await service.importTool(1, path.join(gallery, id), randomUUID(), { project });
       expect(canvas.path).toBe(project);
       expect(canvas.assets).toEqual([]);
       expect(canvas.html).not.toMatch(/https?:\/\/(?!www\.w3\.org\/2000\/svg)/);
@@ -57,6 +58,17 @@ describe('the tools that ship with Viewer', () => {
       expect(canvas.html).not.toContain('\u2014');
     },
   );
+});
+
+describe('a tool added in another language', () => {
+  afterEach(() => setCatalog());
+  it('keeps the name the gallery shows it by', async () => {
+    setCatalog({ language: 'ro', texts: { 'Make a Box': 'Fă o cutie' }, counted: {} });
+    const name = galleryTitle('box-maker');
+    const from = path.join(gallery, 'box-maker');
+    const canvas = await service.importTool(1, from, randomUUID(), { name });
+    expect(canvas).toMatchObject({ title: 'Fă o cutie', path: from });
+  });
 });
 
 describe('a tool written by hand', () => {

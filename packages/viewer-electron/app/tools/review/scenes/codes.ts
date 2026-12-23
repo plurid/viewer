@@ -18,9 +18,12 @@ const table: Scene = {
   focus: [planeInView],
   async steps(page) {
     await page.palette('Read Codes…');
-    // the real reader: macOS Vision in its helper; five cells a row
-    await page.waitFor('.codes-table [role="gridcell"]', codeSample.labels.length * 5, 30000);
+    // the real reader: macOS Vision in its helper; three cells a row, as no label
+    // is on a page or repeated
+    await page.waitFor('.codes-table [role="gridcell"]', codeSample.labels.length * 3, 30000);
     await page.expectText('Read Again', 'The reading is over.');
+    // a narrow table cuts long content; the bar under it shows the selected cell whole
+    await page.click('.codes-table [id$="-2-3"] .workbook-cell');
     await page.expectText('left out', 'The password is said to be left out.');
     if (await page.shows('river-levels-2026'))
       throw new Error('The Wi-Fi password is in the table.');
@@ -42,6 +45,8 @@ const none: Scene = {
   async steps(page) {
     await page.palette('Read Codes…');
     await page.waitFor('.codes-plane .codes-left-out', 1, 60000);
+    // the count shows from the first file on, the answer once every file is read
+    await page.gone('.codes-status progress', 60000);
     await page.expectText('No codes found', 'The plane says nothing was found.');
     await page.expectText('without a code', 'The files read are counted.');
   },

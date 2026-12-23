@@ -79,7 +79,7 @@ const mimeFamilies: Readonly<Record<string, string>> = {
 function attachmentKind({ name, type }: MailAttachment): string {
   const extension = /\.([^./]+)$/.exec(name)?.[1];
   if (extension) return kindLabel({ directory: false, extension, kind: 'file' });
-  return mimeFamilies[type.split('/')[0] ?? ''] ?? tr('File');
+  return mimeFamilies[type.split('/')[0] ?? ''] ?? tr('Document');
 }
 
 /** A message's attachments, each saved beside the message or to a folder chosen, where the host

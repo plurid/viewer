@@ -106,38 +106,58 @@ export function codeContentText({ text, bytes, content }: FoundCode): string {
   return bytes ? `${content.summary}: ${bytes.hex}` : content.summary;
 }
 
-/** The table's columns, in order; the CSV adds the folder and spells out every count. */
-export const codeTableHeaders = (): string[] => [
-  tr('File'),
-  tr('Page'),
-  tr('Kind of code'),
-  tr('Content'),
-  tr('Repeated'),
-];
-/** The rows as the shared table shows them, numbered from 1. */
-export function codeTableRows(rows: readonly CodeRow[]): WorkbookRow[] {
+/** What the shared table shows: its headers, each column's share of the room, and its rows. */
+export interface CodeTable {
+  headers: string[];
+  weights: number[];
+  rows: WorkbookRow[];
+}
+/**
+ * The rows as the shared table shows them, numbered from 1. A column with nothing in any row, such
+ * as the page of a picture, is left out: the room is for what the codes hold.
+ */
+export function codeTable(rows: readonly CodeRow[]): CodeTable {
   const counts = countContents(rows);
-  return rows.map(({ file, page, code }, index) => {
-    const times = counts.get(codeContentKey(code) ?? '') ?? 1;
-    const values = [
-      file.name,
-      page === undefined ? '' : String(page),
-      codeSymbologyLabel(code.symbology),
-      codeContentText(code),
-      times > 1 ? tr('{times} times', { times }) : '',
-    ];
-    return {
+  const timesFound = ({ code }: CodeRow) => counts.get(codeContentKey(code) ?? '') ?? 1;
+  const columns: { header: string; weight: number; value: (row: CodeRow) => string }[] = [
+    { header: tr('File name'), weight: 2, value: ({ file }) => file.name },
+    {
+      header: tr('Page'),
+      weight: 0,
+      value: ({ page }) => (page === undefined ? '' : String(page)),
+    },
+    {
+      header: tr('Kind of code'),
+      weight: 0.5,
+      value: ({ code }) => codeSymbologyLabel(code.symbology),
+    },
+    { header: tr('Content'), weight: 5, value: ({ code }) => codeContentText(code) },
+    {
+      header: tr('Repeated'),
+      weight: 0,
+      value(row) {
+        const times = timesFound(row);
+        return times > 1 ? tr('{times} times', { times }) : '';
+      },
+    },
+  ];
+  const filled = columns
+    .map(({ header, weight, value }) => ({ header, weight, values: rows.map(value) }))
+    .filter(({ values }) => values.some(Boolean));
+  return {
+    headers: filled.map(({ header }) => header),
+    weights: filled.map(({ weight }) => weight),
+    rows: rows.map((_, index) => ({
       row: index + 1,
-      cells: values.map((value, column) => ({ column: column + 1, value })),
-    };
-  });
+      cells: filled.map(({ values }, column) => ({ column: column + 1, value: values[index]! })),
+    })),
+  };
 }
 
 /**
  * A spreadsheet runs a cell that begins with one of these as a formula, also after spaces it
  * trims and in the full-width forms some of them read alike.
  */
-// eslint-disable-next-line no-control-regex -- control characters are what it looks for
 const startsFormula = /^[\s\u0000-\u001f]*[=+\-@\uff1d\uff0b\uff0d\uff20]|^[\t\r\n]/;
 /** The text, with an apostrophe before one a spreadsheet would run as a formula. */
 export const harmlessCell = (value: string): string =>
@@ -148,7 +168,7 @@ const csvCell = (value: string) => '"' + harmlessCell(value).replaceAll('"', '""
 export function codeTableCSV(rows: readonly CodeRow[]): string {
   const counts = countContents(rows);
   const headers = [
-    tr('File'),
+    tr('File name'),
     tr('Folder'),
     tr('Page'),
     tr('Kind of code'),

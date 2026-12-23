@@ -43,6 +43,12 @@ describe('anchoredPosition', () => {
     expect(place).toEqual({ left: 200, top: 84, maxHeight: 508, side: 'below' });
     expect(place.top).toBeGreaterThanOrEqual(anchor.bottom);
   });
+  it('starts at a point, or ends there', () => {
+    const point = { x: 400, y: 100 };
+    expect(anchoredPosition(size, point, view)).toMatchObject({ left: 400, top: 100 });
+    expect(anchoredPosition(size, point, view, 'end')).toMatchObject({ left: 100, top: 100 });
+  });
+
   it('opens above its anchor when the window ends first', () => {
     expect(anchoredPosition(size, box(400, 500), view)).toEqual({
       left: 200,
@@ -560,6 +566,21 @@ describe('Popover', () => {
     // its end at the anchor's end, 1020 - 300, then 8 px inside: 1024 - 300 - 8 = 716
     expect(popover.style.left).toBe('716px');
     expect(popover.style.top).toBe('44px');
+    vi.unstubAllGlobals();
+  });
+
+  it('opens along the line of reading of what holds its anchor', () => {
+    vi.stubGlobal('innerWidth', 1024);
+    vi.stubGlobal('innerHeight', 768);
+    render(
+      <div style={{ direction: 'rtl' }}>
+        <Opener />
+      </div>,
+    );
+    const { anchor, layer } = open();
+    const popover = layer.querySelector<HTMLElement>('.popover')!;
+    const { left } = anchor.getBoundingClientRect();
+    expect(popover.style.left).toBe(Math.min(left, 1024 - 300 - 8) + 'px');
     vi.unstubAllGlobals();
   });
 

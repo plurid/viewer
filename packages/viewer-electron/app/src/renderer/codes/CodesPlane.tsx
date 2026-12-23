@@ -5,9 +5,8 @@ import type { CodeRow } from '@/domain/barcodes/batch';
 import {
   codeBatchLimits,
   codeEvidence,
+  codeTable,
   codeTableCSV,
-  codeTableHeaders,
-  codeTableRows,
   harmlessRows,
 } from '@/domain/barcodes/batch';
 import { countedText, tr, trMessage } from '@/domain/language/text';
@@ -142,8 +141,7 @@ export default function CodesPlane({ pane }: { pane: CodesPane }) {
   const [saving, setSaving] = useState(false);
   const { rows, phase } = reading;
   const running = phase === 'listing' || phase === 'reading';
-  const table = useMemo(() => codeTableRows(rows), [rows]);
-  const headers = useMemo(() => codeTableHeaders(), []);
+  const table = useMemo(() => codeTable(rows), [rows]);
   const selected: CodeRow | undefined = rows[row - 1];
   const address = selected?.code.content.address;
 
@@ -157,8 +155,8 @@ export default function CodesPlane({ pane }: { pane: CodesPane }) {
       const single = range.fromRow === range.toRow && range.fromColumn === range.toColumn;
       // one cell is copied as it is; rows are for a spreadsheet, which must not run them
       return single
-        ? (table[range.fromRow - 1]?.cells[range.fromColumn - 1]?.value ?? '')
-        : tableTSV(range, harmlessRows(table, range), [], false);
+        ? (table.rows[range.fromRow - 1]?.cells[range.fromColumn - 1]?.value ?? '')
+        : tableTSV(range, harmlessRows(table.rows, range), [], false);
     },
     [table],
   );
@@ -264,8 +262,9 @@ export default function CodesPlane({ pane }: { pane: CodesPane }) {
       {rows.length > 0 ? (
         <div className="codes-table" onDoubleClick={onDoubleClick} onKeyDownCapture={onKeyDown}>
           <DataTable
-            rows={table}
-            headers={headers}
+            rows={table.rows}
+            headers={table.headers}
+            weights={table.weights}
             label={tableName()}
             numbered
             state={state}

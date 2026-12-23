@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { dialogOpen } from './modal';
+import { readsRightToLeft } from './reading-direction';
 import './popover.css';
 
 /** Which edge of its anchor a layer lines up with: the start, or the end. */
@@ -44,13 +45,13 @@ const searchField = '.command-search-field';
  * its `align` edge, below it if the layer fits there, else above it if it fits there, else on the
  * side with more room, its height bounded to that room, so it never covers its anchor. Only when
  * neither side has room for `least`, about three rows, does it cover the anchor's edge, as little
- * as it can. From a point: at the point, moved back inside the window.
+ * as it can. From a point: starting at it, or ending there, moved back inside the window.
  */
 export function anchoredPosition(
   size: Size,
   from: LayerAnchor,
   view: Size,
-  align: LayerAlign = 'end',
+  align: LayerAlign = 'bottom' in from ? 'end' : 'start',
   floor = leastHeight,
 ): LayerPosition {
   const clamp = (value: number, length: number, room: number) =>
@@ -59,7 +60,7 @@ export function anchoredPosition(
   if (!('bottom' in from)) {
     const top = clamp(from.y, size.height, view.height);
     return {
-      left: clamp(from.x, size.width, view.width),
+      left: clamp(align === 'end' ? from.x - size.width : from.x, size.width, view.width),
       top,
       maxHeight: Math.max(0, view.height - top - edge),
       side: 'below',
@@ -195,6 +196,10 @@ export interface AnchoredLayer {
   ref: RefObject<HTMLDivElement | null>;
   onKeyDown(event: KeyboardEvent<HTMLElement>): void;
 }
+/** The edge as `anchoredPosition` takes it, from left to right. */
+const readingEdge = (align: LayerAlign, turned: boolean): LayerAlign =>
+  turned ? (align === 'start' ? 'end' : 'start') : align;
+
 /**
  * A layer anchored to an element or a point, outside any plane, so its position comes from
  * `getBoundingClientRect`, which already includes a plane's 3D transforms. Placed as it opens,
@@ -239,10 +244,16 @@ export function useAnchoredLayer({
     const from = anchorBox ?? point;
     let size: Size | undefined;
     let floor = leastHeight;
+    // Edges are along the line of reading: in Arabic a menu's end is its left. The title bar and
+    // the space do not turn, so an anchor says which way it reads.
+    const turned = anchor
+      ? getComputedStyle(anchor).direction === 'rtl'
+      : point !== undefined && readsRightToLeft();
+    const edge = readingEdge(align ?? (point ? 'start' : 'end'), turned);
     const place = (at: LayerAnchor) => {
       if (!element || !size) return;
       const view = { width: innerWidth, height: innerHeight };
-      const position = anchoredPosition(size, at, view, align ?? (point ? 'start' : 'end'), floor);
+      const position = anchoredPosition(size, at, view, edge, floor);
       const { left, top } = layerCoordinates(element, position);
       // Without a `fit`, its stylesheet's height limit holds: it grows no taller than measured.
       const height = Math.min(fit ?? size.height, position.maxHeight);

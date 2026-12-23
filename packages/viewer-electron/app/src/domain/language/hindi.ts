@@ -204,7 +204,8 @@ export const hindi: Catalog = {
     'Quick Command': 'झटपट कमांड',
     'Ask in Words': 'अपने शब्दों में पूछें',
     Commands: 'कमांड',
-    'Use VS Code Project Manager’s Projects…': 'VS Code Project Manager के प्रोजेक्ट इस्तेमाल करें…',
+    'Use VS Code Project Manager’s Projects…':
+      'VS Code Project Manager के प्रोजेक्ट इस्तेमाल करें…',
     Workspaces: 'वर्कस्पेस',
     'Search {folder}': '“{folder}” में खोजें',
     'Search workspaces': 'वर्कस्पेस खोजें',
@@ -260,7 +261,8 @@ export const hindi: Catalog = {
     'Cancel search': 'खोज रद्द करें',
     'Document text isn’t indexed. Turn it on for a location in Settings → Search.':
       'दस्तावेज़ों का टेक्स्ट इंडेक्स नहीं किया गया है। किसी स्थान के लिए इसे सेटिंग्ज़ → खोज में चालू करें।',
-    'This folder is outside the indexed locations.': 'यह फ़ोल्डर इंडेक्स किए गए स्थानों से बाहर है।',
+    'This folder is outside the indexed locations.':
+      'यह फ़ोल्डर इंडेक्स किए गए स्थानों से बाहर है।',
     'Still searching…': 'खोज अभी जारी है…',
     'Save Search': 'खोज सहेजें',
     'Search commands…': 'कमांड खोजें…',
@@ -316,7 +318,8 @@ export const hindi: Catalog = {
     Unlock: 'अनलॉक करें',
     'Copy SHA-256': 'SHA-256 कॉपी करें',
     'Paste Here': 'यहाँ पेस्ट करें',
-    'Open a files plane to create a folder inside it.': 'फ़ोल्डर बनाने के लिए पहले कोई फ़ाइल पैनल खोलें।',
+    'Open a files plane to create a folder inside it.':
+      'फ़ोल्डर बनाने के लिए पहले कोई फ़ाइल पैनल खोलें।',
     'New File…': 'नई फ़ाइल…',
     'New QR Code…': 'नया QR कोड…',
     'New Folder with Selection…': 'चयन के साथ नया फ़ोल्डर…',
@@ -342,7 +345,8 @@ export const hindi: Catalog = {
     Lens: 'लेंस',
     lens: 'लेंस',
     'New Lens…': 'नया लेंस…',
-    'Group this folder’s items without moving them': 'इस फ़ोल्डर के आइटम बिना मूव किए समूहों में रखें',
+    'Group this folder’s items without moving them':
+      'इस फ़ोल्डर के आइटम बिना मूव किए समूहों में रखें',
     'Group Selection…': 'चयन का समूह बनाएँ…',
     'Puts the items in a lens group': 'आइटम को लेंस के किसी समूह में रखता है',
     'Move to Group…': 'समूह में मूव करें…',
@@ -398,7 +402,8 @@ export const hindi: Catalog = {
     'Choose a region of another app to inspect or watch.':
       'जाँचने या नज़र रखने के लिए किसी दूसरे ऐप का हिस्सा चुनें।',
     'Delegate Work…': 'काम सौंपें…',
-    'Prepare a brief and choose who works on it.': 'काम का ब्योरा तैयार करें और चुनें कि उसे कौन करेगा।',
+    'Prepare a brief and choose who works on it.':
+      'काम का ब्योरा तैयार करें और चुनें कि उसे कौन करेगा।',
     'Agent Runs…': 'एजेंट रन…',
     'Where Are We?': 'हम कहाँ तक पहुँचे?',
     'Agent Sessions…': 'एजेंट सत्र…',
@@ -426,7 +431,8 @@ export const hindi: Catalog = {
     'This custom action changed. Choose it again.': 'यह कस्टम क्रिया बदल गई है। इसे फिर से चुनें।',
     'This request cannot run the command because {reason}.':
       'यह अनुरोध कमांड नहीं चला सकता। कारण: {reason}।',
-    'Only the person can run a workflow command.': 'वर्कफ़्लो का कमांड सिर्फ़ व्यक्ति ख़ुद चला सकता है।',
+    'Only the person can run a workflow command.':
+      'वर्कफ़्लो का कमांड सिर्फ़ व्यक्ति ख़ुद चला सकता है।',
     'The workspace changed. The workflow stopped.': 'वर्कस्पेस बदल गया, इसलिए वर्कफ़्लो रुक गया।',
     'The plane this started from changed, so the workflow stopped.':
       'जिस पैनल से यह शुरू हुआ था वह बदल गया, इसलिए वर्कफ़्लो रुक गया।',
@@ -572,8 +578,10 @@ export const hindi: Catalog = {
     'Theme: {name}': 'थीम: {name}',
     'Save Profile As…': 'प्रोफ़ाइल ऐसे सहेजें…',
     Automatic: 'ऑटोमैटिक',
-    'Use Profile Defaults in This Workspace': 'इस वर्कस्पेस में प्रोफ़ाइल के डिफ़ॉल्ट इस्तेमाल करें',
-    'Use the General Settings in This Workspace': 'इस वर्कस्पेस में सामान्य सेटिंग्ज़ इस्तेमाल करें',
+    'Use Profile Defaults in This Workspace':
+      'इस वर्कस्पेस में प्रोफ़ाइल के डिफ़ॉल्ट इस्तेमाल करें',
+    'Use the General Settings in This Workspace':
+      'इस वर्कस्पेस में सामान्य सेटिंग्ज़ इस्तेमाल करें',
     'Hide ': 'छिपाएँ: ',
     'Turn Off: {name}': 'बंद करें: {name}',
     'Turn On: {name}': 'चालू करें: {name}',
@@ -605,8 +613,10 @@ export const hindi: Catalog = {
     'Saved {count}': 'सहेजा गया: {count}',
     'Nothing to save': 'सहेजने के लिए कुछ नहीं है',
     '{failed} not saved': '{failed} नहीं सहेजे गए',
-    'Open a text preview that supports editing.': 'ऐसा टेक्स्ट प्रीव्यू खोलें जिसमें संपादन हो सके।',
-    'Open a text editor with changes to save.': 'ऐसा टेक्स्ट संपादक खोलें जिसमें सहेजने लायक़ बदलाव हों।',
+    'Open a text preview that supports editing.':
+      'ऐसा टेक्स्ट प्रीव्यू खोलें जिसमें संपादन हो सके।',
+    'Open a text editor with changes to save.':
+      'ऐसा टेक्स्ट संपादक खोलें जिसमें सहेजने लायक़ बदलाव हों।',
     'Save All': 'सभी सहेजें',
     'Done Editing': 'संपादन पूरा करें',
     'Split Right': 'दाईं ओर बाँटें',
@@ -835,7 +845,8 @@ export const hindi: Catalog = {
     'Top left': 'ऊपर बाएँ',
     Agents: 'एजेंट',
     Notifications: 'सूचनाएँ',
-    'Notify when an agent finishes or needs you': 'एजेंट का काम पूरा होने या आपकी ज़रूरत पड़ने पर सूचित करें',
+    'Notify when an agent finishes or needs you':
+      'एजेंट का काम पूरा होने या आपकी ज़रूरत पड़ने पर सूचित करें',
     'A macOS notification for runs you start in Viewer, sessions a connected client reports and the conversations you let Viewer watch below.':
       'Viewer में शुरू किए गए रन, कनेक्टेड क्लाइंट के बताए सत्रों और नीचे चुनी गई बातचीत के लिए macOS सूचना।',
     'Say it aloud': 'बोलकर बताएँ',
@@ -865,7 +876,8 @@ export const hindi: Catalog = {
       'टास्क खोलने के अनुरोध का समय ख़त्म हो गया। दोबारा पूछने से पहले उसका बनाया वर्कट्री देख लें।',
     'Close the open dialog, then open the task’s worktree again.':
       'खुला डायलॉग बंद करें, फिर टास्क का वर्कट्री दोबारा खोलें।',
-    'The task’s workspace was closed or deleted.': 'टास्क का वर्कस्पेस बंद या डिलीट कर दिया गया था।',
+    'The task’s workspace was closed or deleted.':
+      'टास्क का वर्कस्पेस बंद या डिलीट कर दिया गया था।',
     'The task opening request expired.': 'टास्क खोलने के अनुरोध का समय ख़त्म हो गया।',
     'Close the open dialog, then ask for the action again.':
       'खुला डायलॉग बंद करें, फिर क्रिया के लिए दोबारा कहें।',
@@ -966,7 +978,8 @@ export const hindi: Catalog = {
     'No files to show': 'दिखाने के लिए कोई फ़ाइल नहीं',
     '{count} not found': '{count} नहीं मिले',
     '{count} · {count2} selected': '{count} · {count2} चयनित',
-    'Smart folder · follows indexed matches': 'स्मार्ट फ़ोल्डर · इंडेक्स में मिलने वाली फ़ाइलों के अनुसार',
+    'Smart folder · follows indexed matches':
+      'स्मार्ट फ़ोल्डर · इंडेक्स में मिलने वाली फ़ाइलों के अनुसार',
     'Smart folder · follows Finder tags': 'स्मार्ट फ़ोल्डर · Finder टैग के अनुसार',
     'Files stay in their own folders': 'फ़ाइलें अपने-अपने फ़ोल्डर में ही रहती हैं',
     'Without it the files don’t open, but their names can be read. Viewer doesn’t save it.':
@@ -1051,7 +1064,8 @@ export const hindi: Catalog = {
     Target: 'लक्ष्य',
     'Copy target path': 'लक्ष्य का पाथ कॉपी करें',
     'Resize {label} column': 'कॉलम “{label}” का आकार बदलें',
-    'Drag to resize; double-click to reset': 'आकार बदलने के लिए ड्रैग करें; रीसेट करने के लिए डबल-क्लिक करें',
+    'Drag to resize; double-click to reset':
+      'आकार बदलने के लिए ड्रैग करें; रीसेट करने के लिए डबल-क्लिक करें',
     'Only items in this folder can be grouped here.':
       'यहाँ सिर्फ़ इसी फ़ोल्डर के आइटम के समूह बनाए जा सकते हैं।',
     'Move to “{label}”': '“{label}” में मूव करें',
@@ -1070,7 +1084,8 @@ export const hindi: Catalog = {
       'यह फ़ोल्डर खोलने के लिए Viewer को आपकी अनुमति चाहिए।',
     'No matches in the folders searched so far': 'अब तक देखे गए फ़ोल्डरों में कुछ नहीं मिला',
     'Try a different name.': 'कोई दूसरा नाम आज़माएँ।',
-    'Try a different name, or turn on Subfolders.': 'कोई दूसरा नाम आज़माएँ, या “सब-फ़ोल्डर” चालू करें।',
+    'Try a different name, or turn on Subfolders.':
+      'कोई दूसरा नाम आज़माएँ, या “सब-फ़ोल्डर” चालू करें।',
     'Create a folder or drop files here.': 'फ़ोल्डर बनाएँ या फ़ाइलें यहाँ छोड़ें।',
     'Hidden files shown': 'छिपी फ़ाइलें दिख रही हैं',
     '{formatBytes} on disk': 'डिस्क पर {formatBytes}',
@@ -1121,7 +1136,8 @@ export const hindi: Catalog = {
     Drawing: 'ड्रॉइंग',
     Data: 'डेटा',
     'Use extensions such as step, stp or pdf.': 'step, stp या pdf जैसे एक्सटेंशन इस्तेमाल करें।',
-    'Use a year such as 2025, or a range of dates.': '2025 जैसा कोई साल या तिथियों की रेंज इस्तेमाल करें।',
+    'Use a year such as 2025, or a range of dates.':
+      '2025 जैसा कोई साल या तिथियों की रेंज इस्तेमाल करें।',
     'Check the highlighted rule.': 'हाइलाइट किया गया नियम जाँचें।',
     'Edit rules of “{name}”': '“{name}” के नियम संपादित करें',
     'Rules for “{name}”': '“{name}” के नियम',
@@ -1182,7 +1198,8 @@ export const hindi: Catalog = {
     'Shared as {name}.': '“{name}” नाम से शेयर किया गया।',
     Shared: 'शेयर किया गया',
     'Inside the shared folder {name}': 'शेयर किए गए फ़ोल्डर “{name}” के अंदर',
-    'Guest permissions refer to the folder shown below.': 'गेस्ट की अनुमतियाँ नीचे दिखाए गए फ़ोल्डर की हैं।',
+    'Guest permissions refer to the folder shown below.':
+      'गेस्ट की अनुमतियाँ नीचे दिखाए गए फ़ोल्डर की हैं।',
     'Copy permissions folder path': 'अनुमतियों वाले फ़ोल्डर का पाथ कॉपी करें',
     'Share name': 'शेयर का नाम',
     'Who can connect': 'कौन कनेक्ट कर सकता है',
@@ -1190,7 +1207,8 @@ export const hindi: Catalog = {
     'Registered users only': 'सिर्फ़ पंजीकृत यूज़र',
     Access: 'ऐक्सेस',
     'Read-only': 'सिर्फ़ पढ़ना',
-    'Read and write, subject to folder permissions': 'पढ़ना और लिखना, फ़ोल्डर की अनुमतियों के अनुसार',
+    'Read and write, subject to folder permissions':
+      'पढ़ना और लिखना, फ़ोल्डर की अनुमतियों के अनुसार',
     'Guest access is enabled for this share but disabled for this Mac.':
       'इस शेयर के लिए गेस्ट ऐक्सेस चालू है, पर इस Mac के लिए बंद है।',
     'This Mac is not on a network. Connect it to the same network as the other computer to use these addresses.':
@@ -1237,8 +1255,10 @@ export const hindi: Catalog = {
     ' · Hidden files excluded': ' · छिपी फ़ाइलें छोड़ी गईं',
     'Live folder scan · {count} checked': 'फ़ोल्डर का लाइव स्कैन · {count} देखे गए',
     ' · {count} not readable': ' · {count} पढ़े नहीं जा सके',
-    ' · Stopped at the scan limit. Narrow the query.': ' · स्कैन सीमा पर रुका। खोज को और सटीक करें।',
-    'The search stopped before every folder was checked.': 'सभी फ़ोल्डर देखे जाने से पहले ही खोज रुक गई।',
+    ' · Stopped at the scan limit. Narrow the query.':
+      ' · स्कैन सीमा पर रुका। खोज को और सटीक करें।',
+    'The search stopped before every folder was checked.':
+      'सभी फ़ोल्डर देखे जाने से पहले ही खोज रुक गई।',
     '{pathText} · {count} indexed · {statusLabel}':
       '{pathText} · {count} इंडेक्स किए गए · {statusLabel}',
     'More matches are available on the next page.': 'और परिणाम अगले पृष्ठ पर हैं।',
@@ -1260,7 +1280,8 @@ export const hindi: Catalog = {
     'Show in Picture': 'तस्वीर में दिखाएँ',
     'Open Source': 'स्रोत खोलें',
     'Partially indexed': 'आंशिक रूप से इंडेक्स किया गया',
-    'No source passage is available for this match.': 'इस परिणाम के लिए स्रोत का कोई अंश उपलब्ध नहीं है।',
+    'No source passage is available for this match.':
+      'इस परिणाम के लिए स्रोत का कोई अंश उपलब्ध नहीं है।',
     'Indexing in progress': 'इंडेक्सिंग जारी है',
     '{count} on this page': 'इस पृष्ठ पर {count}',
     Previous: 'पिछला',
@@ -1292,11 +1313,13 @@ export const hindi: Catalog = {
     'Measured at {time}': '{time} पर मापा गया',
     'Stop measuring': 'मापना बंद करें',
     'Measure again': 'फिर से मापें',
-    "This folder won't update by itself. {message}": 'यह फ़ोल्डर अपने आप अपडेट नहीं होगा। {message}',
+    "This folder won't update by itself. {message}":
+      'यह फ़ोल्डर अपने आप अपडेट नहीं होगा। {message}',
     "This folder won't update by itself: Viewer can't watch it for changes.":
       'यह फ़ोल्डर अपने आप अपडेट नहीं होगा: Viewer इसके बदलावों पर नज़र नहीं रख सकता।',
     'More matches in a search plane': 'और परिणाम खोज पैनल में',
-    'Still indexing: some matches may be missing': 'इंडेक्सिंग अभी जारी है: कुछ परिणाम छूट सकते हैं',
+    'Still indexing: some matches may be missing':
+      'इंडेक्सिंग अभी जारी है: कुछ परिणाम छूट सकते हैं',
     'Indexed search': 'इंडेक्स में खोज',
     Collapse: 'समेटें',
     Expand: 'फैलाएँ',
@@ -1306,13 +1329,15 @@ export const hindi: Catalog = {
     'Double-click to open this folder.': 'यह फ़ोल्डर खोलने के लिए डबल-क्लिक करें।',
     'No preview for this kind of file.': 'इस प्रकार की फ़ाइल का प्रीव्यू नहीं है।',
     'Gallery files': 'गैलरी की फ़ाइलें',
-    'The basket holds at most 10,000 files.': 'बास्केट में ज़्यादा से ज़्यादा 10,000 फ़ाइलें आ सकती हैं।',
+    'The basket holds at most 10,000 files.':
+      'बास्केट में ज़्यादा से ज़्यादा 10,000 फ़ाइलें आ सकती हैं।',
     'Remove a collection before creating another.': 'नया संग्रह बनाने से पहले कोई संग्रह हटाएँ।',
     'This collection was deleted.': 'यह संग्रह डिलीट कर दिया गया था।',
     'Close a plane before opening another.': 'नया पैनल खोलने से पहले कोई पैनल बंद करें।',
     'This collection has no locations.': 'इस संग्रह में कोई स्थान नहीं है।',
     'The workspace could not be opened.': 'वर्कस्पेस नहीं खोला जा सका।',
-    'Close a workspace before opening another.': 'नया वर्कस्पेस खोलने से पहले कोई वर्कस्पेस बंद करें।',
+    'Close a workspace before opening another.':
+      'नया वर्कस्पेस खोलने से पहले कोई वर्कस्पेस बंद करें।',
     'Opened your last planes. This workspace’s definition has changed since.':
       'आपके पिछले पैनल खोले गए। तब से इस वर्कस्पेस की परिभाषा बदल गई है।',
     'Untitled {value}': 'अनामांकित {value}',
@@ -1341,7 +1366,8 @@ export const hindi: Catalog = {
       'यह फ़ोल्डर मूव या डिलीट कर दिया गया था। इसे अपनी हिस्ट्री से हटाने के लिए “फ़ोल्डर भुलाएँ” चुनें।',
     'The workspace changed while the project opened. Open it again.':
       'प्रोजेक्ट खुलने के दौरान वर्कस्पेस बदल गया। इसे फिर से खोलें।',
-    'Close a workspace before opening another project.': 'दूसरा प्रोजेक्ट खोलने से पहले कोई वर्कस्पेस बंद करें।',
+    'Close a workspace before opening another project.':
+      'दूसरा प्रोजेक्ट खोलने से पहले कोई वर्कस्पेस बंद करें।',
     'Recent Files cleared.': 'हालिया फ़ाइलें साफ़ की गईं।',
     '“{baseName}” was moved or deleted. It is no longer in Recent Files.':
       '“{baseName}” को मूव या डिलीट कर दिया गया था। वह अब हालिया फ़ाइलों में नहीं है।',
@@ -1353,7 +1379,8 @@ export const hindi: Catalog = {
       'इसका नाम बदलने के लिए इस वर्कस्पेस की विंडो पर जाएँ।',
     'Switch to this workspace’s window to delete it.':
       'इसे डिलीट करने के लिए इस वर्कस्पेस की विंडो पर जाएँ।',
-    'Close a workspace before restoring this one.': 'इसे रीस्टोर करने से पहले कोई वर्कस्पेस बंद करें।',
+    'Close a workspace before restoring this one.':
+      'इसे रीस्टोर करने से पहले कोई वर्कस्पेस बंद करें।',
     'Open in {name}': '“{name}” में खोलें',
     '{name} now opens every {kind}.': 'अब इस प्रकार की हर फ़ाइल “{name}” में खुलेगी: {kind}।',
     'Open With': 'इसमें खोलें',
@@ -1394,7 +1421,8 @@ export const hindi: Catalog = {
     'The workspace to open into has changed. Ask the agent again.':
       'जिस वर्कस्पेस में खोलना था वह बदल गया है। एजेंट से दोबारा कहें।',
     'Focus a files plane first.': 'पहले किसी फ़ाइल पैनल पर फ़ोकस करें।',
-    'Focus a files plane before selecting files.': 'फ़ाइलें चुनने से पहले किसी फ़ाइल पैनल पर फ़ोकस करें।',
+    'Focus a files plane before selecting files.':
+      'फ़ाइलें चुनने से पहले किसी फ़ाइल पैनल पर फ़ोकस करें।',
     'A file the agent chose has changed or is outside its folder. Ask the agent again.':
       'एजेंट की चुनी हुई कोई फ़ाइल बदल गई है या अपने फ़ोल्डर से बाहर है। एजेंट से दोबारा कहें।',
     '{count} open plane': '{count} खुला पैनल',
@@ -1424,13 +1452,15 @@ export const hindi: Catalog = {
     'Prepare file changes and settings for you to review.':
       'आपकी समीक्षा के लिए फ़ाइल बदलाव और सेटिंग्ज़ तैयार करना।',
     'Run programs': 'प्रोग्राम चलाना',
-    'Viewer asks you before every agent command.': 'एजेंट के हर कमांड से पहले Viewer आपसे पूछता है।',
+    'Viewer asks you before every agent command.':
+      'एजेंट के हर कमांड से पहले Viewer आपसे पूछता है।',
     'Read terminal output': 'टर्मिनल का आउटपुट पढ़ना',
     'Also needs a terminal grant for the folder, below.':
       'इसके लिए नीचे फ़ोल्डर के लिए टर्मिनल की अनुमति भी चाहिए।',
     'Type into terminals': 'टर्मिनल में टाइप करना',
     'Agents never type into a terminal.': 'एजेंट कभी टर्मिनल में टाइप नहीं करते।',
-    'Turn on Allow local agent clients above first.': 'पहले ऊपर “लोकल एजेंट क्लाइंट को अनुमति दें” चालू करें।',
+    'Turn on Allow local agent clients above first.':
+      'पहले ऊपर “लोकल एजेंट क्लाइंट को अनुमति दें” चालू करें।',
     'Enter a name to save the client.': 'क्लाइंट को सहेजने के लिए नाम डालें।',
     'Enter a name to create the client.': 'क्लाइंट बनाने के लिए नाम डालें।',
     'Choose a folder the client may use.': 'ऐसा फ़ोल्डर चुनें जिसे क्लाइंट इस्तेमाल कर सके।',
@@ -1441,7 +1471,8 @@ export const hindi: Catalog = {
     Revoked: 'अनुमति वापस ली गई',
     'Stop Tasks': 'टास्क रोकें',
     'Revoke the client “{name}”?': 'क्लाइंट “{name}” की अनुमति वापस लें?',
-    'Its key stops working and its tasks stop.': 'इसकी कुंजी काम करना बंद कर देगी और इसके टास्क रुक जाएँगे।',
+    'Its key stops working and its tasks stop.':
+      'इसकी कुंजी काम करना बंद कर देगी और इसके टास्क रुक जाएँगे।',
     Revoke: 'अनुमति वापस लें',
     Remove: 'हटाएँ',
     Activity: 'गतिविधि',
@@ -1497,7 +1528,8 @@ export const hindi: Catalog = {
       'इस वर्कफ़्लो के इनपुट और आउटपुट के लिए। क्लाउड की फ़ाइलें डाउनलोड हो सकती हैं। मॉडल रेसिपी ख़ुद चलानी पड़ती हैं।',
     'Minimum time between runs': 'रन के बीच कम से कम समय',
     '{cooldown} seconds': '{cooldown} सेकंड',
-    'Choose the workflow’s folder bindings above first.': 'पहले ऊपर वर्कफ़्लो के लिए फ़ोल्डर तय करें।',
+    'Choose the workflow’s folder bindings above first.':
+      'पहले ऊपर वर्कफ़्लो के लिए फ़ोल्डर तय करें।',
     'Reopen the rule’s workflow to review this approval.':
       'इस स्वीकृति की समीक्षा के लिए नियम का वर्कफ़्लो फिर से खोलें।',
     'Enable Watch Rule': 'निगरानी का नियम चालू करें',
@@ -1634,9 +1666,11 @@ export const hindi: Catalog = {
     'Comparing file contents…': 'फ़ाइलों के कॉन्टेंट की तुलना हो रही है…',
     '{count} of identical files among {scanned} checked; removing the copies frees {formatBytes}.':
       'एक जैसी फ़ाइलों के {count} मिले (जाँची गईं: {scanned}); अतिरिक्त कॉपी हटाने से {formatBytes} जगह ख़ाली होगी।',
-    'No identical files among {scanned} checked.': 'कोई एक जैसी फ़ाइल नहीं मिली (जाँची गईं: {scanned})।',
+    'No identical files among {scanned} checked.':
+      'कोई एक जैसी फ़ाइल नहीं मिली (जाँची गईं: {scanned})।',
     ' Search stopped at 100,000 files.': ' खोज 1,00,000 फ़ाइलों पर रुक गई।',
-    ' Folders more than 64 levels deep were skipped.': ' 64 स्तर से ज़्यादा गहरे फ़ोल्डर छोड़ दिए गए।',
+    ' Folders more than 64 levels deep were skipped.':
+      ' 64 स्तर से ज़्यादा गहरे फ़ोल्डर छोड़ दिए गए।',
     ' {count} couldn’t be read, so some duplicates may be missing.':
       ' {count} पढ़े नहीं जा सके, इसलिए कुछ डुप्लिकेट छूट सकते हैं।',
     'Choose All but the Oldest Copy': 'सबसे पुरानी कॉपी छोड़कर सभी चुनें',
@@ -1653,11 +1687,14 @@ export const hindi: Catalog = {
     Nothing: 'कुछ नहीं',
     '{name} and {value} more': '{name} और {value} अन्य',
     'Enter a name other than “.” or “..”.': '“.” या “..” के अलावा कोई नाम डालें।',
-    'Remove the invisible control character from the name.': 'नाम से न दिखने वाला कंट्रोल वर्ण हटाएँ।',
+    'Remove the invisible control character from the name.':
+      'नाम से न दिखने वाला कंट्रोल वर्ण हटाएँ।',
     'On Windows, a file name can\'t contain < > : " \\ | ? *.':
       'Windows पर फ़ाइल के नाम में < > : " \\ | ? * नहीं हो सकते।',
-    'Starts with a dot, so the file will be hidden.': 'नाम डॉट से शुरू होता है, इसलिए फ़ाइल छिपी रहेगी।',
-    'Recent folders and visit counts cleared.': 'हालिया फ़ोल्डर और उन्हें खोलने की गिनती साफ़ की गई।',
+    'Starts with a dot, so the file will be hidden.':
+      'नाम डॉट से शुरू होता है, इसलिए फ़ाइल छिपी रहेगी।',
+    'Recent folders and visit counts cleared.':
+      'हालिया फ़ोल्डर और उन्हें खोलने की गिनती साफ़ की गई।',
     'Undo Clear Recent Folders': 'हालिया फ़ोल्डर साफ़ करना पहले जैसा करें',
     'Dismiss recent folder Undo': 'हालिया फ़ोल्डरों वाला “पहले जैसा करें” ख़ारिज करें',
     'Plane Notes': 'पैनल के नोट्स',
@@ -1770,7 +1807,8 @@ export const hindi: Catalog = {
     'Keep a copy of the originals first': 'पहले मूल फ़ाइलों की कॉपी रखें',
     'Keeps contents and permissions. A copy also keeps what it replaces.':
       'कॉन्टेंट और अनुमतियाँ रखता है। कॉपी में वे चीज़ें भी रहती हैं जिनकी जगह नई आती हैं।',
-    'Show the first change that needs attention': 'वह पहला बदलाव दिखाएँ जिस पर ध्यान देना ज़रूरी है',
+    'Show the first change that needs attention':
+      'वह पहला बदलाव दिखाएँ जिस पर ध्यान देना ज़रूरी है',
     'Checking and queuing changes…': 'बदलाव जाँचे और कतार में लगाए जा रहे हैं…',
     'Apply {count}': 'लागू करें: {count}',
     Change: 'बदलाव',
@@ -1785,7 +1823,8 @@ export const hindi: Catalog = {
       'फ़ोल्डर की कोई अनुमति नहीं। सीधे डाउनलोड किए गए संस्करण आपकी macOS फ़ाइल अनुमतियाँ इस्तेमाल करते हैं।',
     'Clipboard or drag permission · until Quit': 'क्लिपबोर्ड या ड्रैग की अनुमति · ऐप बंद होने तक',
     'In use': 'इस्तेमाल में',
-    'Access stopped; the revoke isn’t saved yet': 'ऐक्सेस रुक गया; अनुमति वापस लेना अभी सहेजा नहीं गया',
+    'Access stopped; the revoke isn’t saved yet':
+      'ऐक्सेस रुक गया; अनुमति वापस लेना अभी सहेजा नहीं गया',
     'Folder not found; choose it again to restore access':
       'फ़ोल्डर नहीं मिला; ऐक्सेस वापस पाने के लिए इसे फिर से चुनें',
     'Saved permission': 'सहेजी गई अनुमति',
@@ -1812,7 +1851,8 @@ export const hindi: Catalog = {
     'Dashed links are inferred.': 'टूटी रेखाओं वाले लिंक अनुमान से जोड़े गए हैं।',
     'The diagram shows up to 20 related files; the list shows them all.':
       'आरेख में ज़्यादा से ज़्यादा 20 संबंधित फ़ाइलें दिखती हैं; सूची में सभी दिखती हैं।',
-    'Viewer couldn’t read this file’s related files.': 'Viewer इस फ़ाइल की संबंधित फ़ाइलें नहीं पढ़ सका।',
+    'Viewer couldn’t read this file’s related files.':
+      'Viewer इस फ़ाइल की संबंधित फ़ाइलें नहीं पढ़ सका।',
     'Related Files': 'संबंधित फ़ाइलें',
     'Read local references in this file': 'इस फ़ाइल के लोकल संदर्भ पढ़ें',
     'Reading relationships…': 'संबंध पढ़े जा रहे हैं…',
@@ -1941,7 +1981,8 @@ export const hindi: Catalog = {
     'Shell profile': 'शेल प्रोफ़ाइल',
     'Command executable': 'कमांड का एक्ज़ीक्यूटेबल',
     Arguments: 'आर्ग्युमेंट',
-    '$1 is the directory; $2 onward are selected paths.': '$1 डाइरेक्टरी है; $2 से आगे चयनित पाथ हैं।',
+    '$1 is the directory; $2 onward are selected paths.':
+      '$1 डाइरेक्टरी है; $2 से आगे चयनित पाथ हैं।',
     'Command shell script': 'कमांड की शेल स्क्रिप्ट',
     'Run once per selected item': 'हर चयनित आइटम के लिए एक बार चलाएँ',
     'Remove the command “{name}”?': 'कमांड “{name}” हटाएँ?',
@@ -1975,7 +2016,8 @@ export const hindi: Catalog = {
     'Reset {label} to its defaults?': '“{label}” को डिफ़ॉल्ट पर रीसेट करें?',
     'Every {toLowerCase} entry of your own is removed.':
       'आपकी जोड़ी हर एंट्री हट जाएगी: {toLowerCase}।',
-    'Every {label} setting goes back to its default.': '“{label}” की हर सेटिंग डिफ़ॉल्ट पर लौट जाएगी।',
+    'Every {label} setting goes back to its default.':
+      '“{label}” की हर सेटिंग डिफ़ॉल्ट पर लौट जाएगी।',
     Reset: 'रीसेट करें',
     'Reset Section': 'सेक्शन रीसेट करें',
     'A folder’s view is shared across planes, roots and workspaces. The controls above set defaults for folders without overrides.':
@@ -2011,7 +2053,8 @@ export const hindi: Catalog = {
     'Remove Parameter': 'पैरामीटर हटाएँ',
     Value: 'मान',
     'Add Parameter': 'पैरामीटर जोड़ें',
-    'A command takes up to 20 parameters.': 'एक कमांड में ज़्यादा से ज़्यादा 20 पैरामीटर हो सकते हैं।',
+    'A command takes up to 20 parameters.':
+      'एक कमांड में ज़्यादा से ज़्यादा 20 पैरामीटर हो सकते हैं।',
     'Workflow steps': 'वर्कफ़्लो के चरण',
     'Steps run in order. A failed or stopped process ends the workflow. Built-in command lines can navigate or operate on files; dialogs still need your input.':
       'चरण क्रम से चलते हैं। कोई प्रोसेस विफल हो या रुक जाए तो वर्कफ़्लो वहीं ख़त्म हो जाता है। बिल्ट-इन कमांड लाइनें नैविगेट कर सकती हैं या फ़ाइलों पर काम कर सकती हैं; डायलॉग में जवाब आपको ही देना होता है।',
@@ -2219,12 +2262,14 @@ export const hindi: Catalog = {
       'ख़ाली छोड़ने पर वही नाम इस्तेमाल होता है जो टर्मिनल में ssh इस्तेमाल करता।',
     Port: 'पोर्ट',
     'Key file': 'कुंजी फ़ाइल',
-    'Empty lets ssh choose a key, as in Terminal.': 'ख़ाली छोड़ने पर ssh ख़ुद कुंजी चुनता है, जैसे टर्मिनल में।',
+    'Empty lets ssh choose a key, as in Terminal.':
+      'ख़ाली छोड़ने पर ssh ख़ुद कुंजी चुनता है, जैसे टर्मिनल में।',
     'Jump hosts': 'जंप होस्ट',
     'Servers to connect through, in order, separated by commas.':
       'जिन सर्वर से होकर कनेक्ट करना है, क्रम से, कॉमा से अलग किए हुए।',
     'Start folder': 'शुरुआती फ़ोल्डर',
-    'Empty starts in the folder the server opens.': 'ख़ाली छोड़ने पर वह फ़ोल्डर खुलता है जो सर्वर खोलता है।',
+    'Empty starts in the folder the server opens.':
+      'ख़ाली छोड़ने पर वह फ़ोल्डर खुलता है जो सर्वर खोलता है।',
     'Add Server': 'सर्वर जोड़ें',
     Disconnect: 'डिस्कनेक्ट करें',
     Connect: 'कनेक्ट करें',
@@ -2298,7 +2343,8 @@ export const hindi: Catalog = {
     'Viewer keeps using the last definitions it read until workspaces.jsonc is fixed.':
       'workspaces.jsonc ठीक होने तक Viewer वही परिभाषाएँ इस्तेमाल करता है जो उसने आख़िरी बार पढ़ी थीं।',
     'Use VS Code Project Manager projects': 'VS Code Project Manager के प्रोजेक्ट इस्तेमाल करें',
-    'Viewer reads the list and never changes it.': 'Viewer सूची सिर्फ़ पढ़ता है, उसे कभी नहीं बदलता।',
+    'Viewer reads the list and never changes it.':
+      'Viewer सूची सिर्फ़ पढ़ता है, उसे कभी नहीं बदलता।',
     'Allow Access…': 'ऐक्सेस की अनुमति दें…',
     'Diagnostics ({count})': 'डायग्नोस्टिक ({count})',
     Waiting: 'इंतज़ार में',
@@ -2355,7 +2401,8 @@ export const hindi: Catalog = {
     'Next file': 'अगली फ़ाइल',
     "Can't show this file": 'यह फ़ाइल नहीं दिखाई जा सकती',
     'Opening preview…': 'प्रीव्यू खुल रहा है…',
-    'The workspace could not be prepared for closing.': 'वर्कस्पेस को बंद करने की तैयारी नहीं हो सकी।',
+    'The workspace could not be prepared for closing.':
+      'वर्कस्पेस को बंद करने की तैयारी नहीं हो सकी।',
     'A definition key could not be proposed.': 'परिभाषा के लिए कुंजी नहीं सुझाई जा सकी।',
     'Close workspace?': 'वर्कस्पेस बंद करें?',
     'Reset to definition?': 'परिभाषा पर रीसेट करें?',
@@ -2379,7 +2426,8 @@ export const hindi: Catalog = {
       'इस वर्कस्पेस के खुलने के बाद परिभाषा बदल गई है। जो पैनल सिर्फ़ फ़ाइल में हैं वे रहेंगे, यहाँ बंद किए गए पैनल भी। ',
     'This save removes a command from the definition. ':
       'इस तरह सहेजने से परिभाषा से एक कमांड हट जाएगा। ',
-    'Save the current supported planes over the definition?': 'मौजूदा समर्थित पैनल इस परिभाषा पर सहेजें?',
+    'Save the current supported planes over the definition?':
+      'मौजूदा समर्थित पैनल इस परिभाषा पर सहेजें?',
     Key: 'कुंजी',
     'The definition records supported planes, their order and layout. Unsaved text stays in Viewer.':
       'परिभाषा में समर्थित पैनल, उनका क्रम और लेआउट दर्ज होता है। बिना सहेजा टेक्स्ट Viewer में ही रहता है।',
@@ -2419,7 +2467,8 @@ export const hindi: Catalog = {
     'Open in another window · ': 'दूसरी विंडो में खुला है · ',
     ' · Definition changed': ' · परिभाषा बदल गई',
     'Rename {name}': '“{name}” का नाम बदलें',
-    'Switch to this workspace’s window to rename it': 'नाम बदलने के लिए इस वर्कस्पेस की विंडो पर जाएँ',
+    'Switch to this workspace’s window to rename it':
+      'नाम बदलने के लिए इस वर्कस्पेस की विंडो पर जाएँ',
     'Switch to that window to delete it.': 'इसे डिलीट करने के लिए उस विंडो पर जाएँ।',
     'Close {name}': '“{name}” बंद करें',
     'Save {name} as definition…': '“{name}” को परिभाषा के रूप में सहेजें…',
@@ -2550,7 +2599,8 @@ export const hindi: Catalog = {
       ' सटीक जाँच में सबसे पास के दो पार्ट {gapText} दूर मिले।',
     'An offcut is the largest piece one straight cut across the sheet takes off, the cut at the spacing from the parts; it is reusable when both its sides reach {lengthText}.':
       'ऑफ़कट वह सबसे बड़ा टुकड़ा है जो शीट के आर-पार एक सीधे कट से निकलता है, और यह कट पार्ट से तय फ़ासले पर होता है; जब इसकी दोनों भुजाएँ {lengthText} तक पहुँचती हैं, तब इसे दोबारा इस्तेमाल किया जा सकता है।',
-    'Marking lines: {lengthText}, not timed.': 'मार्किंग की रेखाएँ: {lengthText}, समय में नहीं गिनी गईं।',
+    'Marking lines: {lengthText}, not timed.':
+      'मार्किंग की रेखाएँ: {lengthText}, समय में नहीं गिनी गईं।',
     'Sheet {value} of {count} · {sheetName} {unitSymbol} · {percentText} used · {countText}':
       '{count} में से शीट {value} · {sheetName} {unitSymbol} · {percentText} इस्तेमाल · {countText}',
     'Sheet {value}: part {value2} crosses the margin.':
@@ -2596,7 +2646,8 @@ export const hindi: Catalog = {
     'Every page on a sheet': 'हर पृष्ठ एक ही शीट पर',
     'Card-sized pages repeat on a sheet': 'कार्ड के आकार के पृष्ठ शीट पर दोहराए जाते हैं',
     'Several pages to a sheet': 'एक शीट पर कई पृष्ठ',
-    '{value} pages print {perSheet} on A4': '{value} पृष्ठ A4 पर {perSheet} के हिसाब से प्रिंट होते हैं',
+    '{value} pages print {perSheet} on A4':
+      '{value} पृष्ठ A4 पर {perSheet} के हिसाब से प्रिंट होते हैं',
     Small: 'छोटा',
     '{value} page tiles onto A4': '{value} पृष्ठ कई A4 शीटों पर बँटता है',
     Large: 'बड़ा',
@@ -2735,7 +2786,8 @@ export const hindi: Catalog = {
     'Save {value}': '{value} सहेजें',
     'Open {baseName}': '“{baseName}” खोलें',
     'Save as': 'इस रूप में सहेजें',
-    'An image holds one page without PDF pages.': 'इमेज में एक ही पृष्ठ आता है, और PDF के पृष्ठ नहीं आते।',
+    'An image holds one page without PDF pages.':
+      'इमेज में एक ही पृष्ठ आता है, और PDF के पृष्ठ नहीं आते।',
     Resolution: 'रेज़ॉल्यूशन',
     'Its size could not be read.': 'इसका आकार नहीं पढ़ा जा सका।',
     'It is larger than 256 MB.': 'यह 256 MB से बड़ी है।',
@@ -2807,7 +2859,8 @@ export const hindi: Catalog = {
     Fit: 'फ़िट करें',
     Abrasive: 'अब्रेसिव',
     "Rows down the sheet's long side": 'पंक्तियाँ शीट की लंबी भुजा के साथ',
-    'Across the sheet first; a strip at the far end': 'पहले शीट की चौड़ाई में; आख़िरी सिरे पर एक पट्टी',
+    'Across the sheet first; a strip at the far end':
+      'पहले शीट की चौड़ाई में; आख़िरी सिरे पर एक पट्टी',
     'Custom size…': 'कस्टम आकार…',
     Units: 'इकाइयाँ',
     Millimeters: 'मिलीमीटर',
@@ -2844,7 +2897,8 @@ export const hindi: Catalog = {
     Currency: 'मुद्रा',
     'Typical abrasive values at 4,100 bar, a 0.30 mm orifice and a 1.0 mm focusing tube, medium edge quality. Check them against your machine.':
       '4,100 bar, 0.30 mm ओरिफ़िस और 1.0 mm फ़ोकसिंग ट्यूब पर अब्रेसिव के सामान्य मान, मध्यम किनारा क्वॉलिटी। इन्हें अपनी मशीन के हिसाब से जाँचें।',
-    'Typical values. Check them against your machine.': 'सामान्य मान। इन्हें अपनी मशीन के हिसाब से जाँचें।',
+    'Typical values. Check them against your machine.':
+      'सामान्य मान। इन्हें अपनी मशीन के हिसाब से जाँचें।',
     'Separate parts': 'अलग-अलग पार्ट',
     'One part': 'एक पार्ट',
     'Reading {name}…': '“{name}” पढ़ी जा रही है…',
@@ -2866,7 +2920,8 @@ export const hindi: Catalog = {
     "Viewer couldn't read this drawing. Select it again.":
       'Viewer यह ड्रॉइंग नहीं पढ़ सका। इसे फिर से चुनें।',
     'This drawing is larger than 32 MB.': 'यह ड्रॉइंग 32 MB से बड़ी है।',
-    'The drawing is no longer open. Select it again.': 'यह ड्रॉइंग अब खुली नहीं है। इसे फिर से चुनें।',
+    'The drawing is no longer open. Select it again.':
+      'यह ड्रॉइंग अब खुली नहीं है। इसे फिर से चुनें।',
     'Parts on {title}': '“{title}” पर पार्ट',
     'About ': 'लगभग ',
     'By thickness': 'मोटाई के अनुसार',
@@ -2905,14 +2960,17 @@ export const hindi: Catalog = {
     'The workspace changed while opening the task.': 'टास्क खुलने के दौरान वर्कस्पेस बदल गया।',
     'The task’s planes didn’t finish opening. Open the task again from Tasks.':
       'टास्क के सभी पैनल नहीं खुल सके। टास्क को “टास्क” से फिर खोलें।',
-    'The source plane closed. Open the comparison again.': 'स्रोत पैनल बंद हो गया। तुलना फिर से खोलें।',
+    'The source plane closed. Open the comparison again.':
+      'स्रोत पैनल बंद हो गया। तुलना फिर से खोलें।',
     'The check opened in space, but could not be pinned. Use Pin plane to try again.':
       'जाँच स्पेस में खुली, पर पिन नहीं हो सकी। फिर कोशिश करने के लिए “पैनल पिन करें” चुनें।',
     'The folder this started from changed or was closed. Open Worktrees again.':
       'जिस फ़ोल्डर से यह शुरू हुआ था वह बदल गया या बंद हो गया। “वर्कट्री” फिर से खोलें।',
     'The worktree could not be opened.': 'वर्कट्री नहीं खोला जा सका।',
-    'The new worktree view could not open. Try again.': 'नया वर्कट्री दृश्य नहीं खुल सका। फिर कोशिश करें।',
-    'Save a view or open a tour file to present.': 'प्रस्तुत करने के लिए कोई दृश्य सहेजें या टूर फ़ाइल खोलें।',
+    'The new worktree view could not open. Try again.':
+      'नया वर्कट्री दृश्य नहीं खुल सका। फिर कोशिश करें।',
+    'Save a view or open a tour file to present.':
+      'प्रस्तुत करने के लिए कोई दृश्य सहेजें या टूर फ़ाइल खोलें।',
     'Wait for the workspace to finish opening.': 'वर्कस्पेस के पूरा खुलने का इंतज़ार करें।',
     'This arrangement needs a plane that is no longer open. Reload the saved project to restore it.':
       'इस व्यवस्था को ऐसा पैनल चाहिए जो अब खुला नहीं है। इसे बहाल करने के लिए सहेजा गया प्रोजेक्ट फिर से लोड करें।',
@@ -2935,18 +2993,23 @@ export const hindi: Catalog = {
       'वर्कस्पेस बदल गया। आपका नोट सहेजा गया था; उसे “नोट्स” से फिर खोलें।',
     'The note could not be opened.': 'नोट नहीं खोला जा सका।',
     'The workspace changed. Open the note again.': 'वर्कस्पेस बदल गया। नोट फिर से खोलें।',
-    'The files plane this started from was closed.': 'जिस फ़ाइल पैनल से यह शुरू हुआ था वह बंद हो गया।',
-    'The second files plane could not open. Try again.': 'दूसरा फ़ाइल पैनल नहीं खुल सका। फिर कोशिश करें।',
+    'The files plane this started from was closed.':
+      'जिस फ़ाइल पैनल से यह शुरू हुआ था वह बंद हो गया।',
+    'The second files plane could not open. Try again.':
+      'दूसरा फ़ाइल पैनल नहीं खुल सका। फिर कोशिश करें।',
     'The project could not be opened.': 'प्रोजेक्ट नहीं खोला जा सका।',
     'The source plane is no longer available.': 'स्रोत पैनल अब उपलब्ध नहीं है।',
     'Choose two to four different files.': 'दो से चार अलग-अलग फ़ाइलें चुनें।',
-    'Close some planes to make room for this group.': 'इस समूह के लिए जगह बनाने को कुछ पैनल बंद करें।',
+    'Close some planes to make room for this group.':
+      'इस समूह के लिए जगह बनाने को कुछ पैनल बंद करें।',
     'Place pinned previews in space and unstack grouped previews first.':
       'पहले पिन किए गए प्रीव्यू स्पेस में रखें और समूह वाले प्रीव्यू का स्टैक खोलें।',
     'An existing preview belongs to another tiled group. Untile it first.':
       'एक मौजूदा प्रीव्यू दूसरे टाइल समूह का हिस्सा है। पहले उसे वहाँ से हटाएँ।',
-    'This workspace has 200 planes. Close some first.': 'इस वर्कस्पेस में 200 पैनल हैं। पहले कुछ बंद करें।',
-    '“{baseName}” has no subfolders to open.': '“{baseName}” में खोलने के लिए कोई सब-फ़ोल्डर नहीं है।',
+    'This workspace has 200 planes. Close some first.':
+      'इस वर्कस्पेस में 200 पैनल हैं। पहले कुछ बंद करें।',
+    '“{baseName}” has no subfolders to open.':
+      '“{baseName}” में खोलने के लिए कोई सब-फ़ोल्डर नहीं है।',
     'Workspace commands': 'वर्कस्पेस के कमांड',
     '{commands} in this workspace': 'इस वर्कस्पेस में {commands}',
     'Run all {commands}': 'सभी चलाएँ ({commands})',
@@ -2965,7 +3028,8 @@ export const hindi: Catalog = {
     'No matching planes': 'मेल खाता कोई पैनल नहीं',
     'From {parent}': '“{parent}” से',
     'Frame branch of {label}': '“{label}” की शाखा फ़्रेम में लाएँ',
-    'This browser cannot show the workspace overview.': 'यह ब्राउज़र वर्कस्पेस का ओवरव्यू नहीं दिखा सकता।',
+    'This browser cannot show the workspace overview.':
+      'यह ब्राउज़र वर्कस्पेस का ओवरव्यू नहीं दिखा सकता।',
     'Expand pinned plane': 'पिन किया गया पैनल फैलाएँ',
     'Collapse pinned plane': 'पिन किया गया पैनल समेटें',
     'Place plane in space': 'पैनल स्पेस में रखें',
@@ -3021,7 +3085,8 @@ export const hindi: Catalog = {
     'Folder choices are saved on this Mac. Choosing a folder gives Viewer access to it.':
       'फ़ोल्डर के चुनाव इसी Mac पर सहेजे जाते हैं। फ़ोल्डर चुनने से Viewer को उसका ऐक्सेस मिलता है।',
     'All planes are inside the project folder.': 'सभी पैनल प्रोजेक्ट के फ़ोल्डर के अंदर हैं।',
-    'Not chosen. Planes in this folder stay closed.': 'नहीं चुना गया। इस फ़ोल्डर के पैनल बंद रहेंगे।',
+    'Not chosen. Planes in this folder stay closed.':
+      'नहीं चुना गया। इस फ़ोल्डर के पैनल बंद रहेंगे।',
     'Add External Folder…': 'बाहरी फ़ोल्डर जोड़ें…',
     'No saved arrangements.': 'कोई सहेजी गई व्यवस्था नहीं।',
     Restore: 'रीस्टोर करें',
@@ -3032,7 +3097,8 @@ export const hindi: Catalog = {
     'Choose between two and twelve evidence planes to compare.':
       'तुलना के लिए दो से बारह साक्ष्य पैनल चुनें।',
     'The workspace changed. Open the comparison again.': 'वर्कस्पेस बदल गया। तुलना फिर से खोलें।',
-    'Place the evidence planes in space before comparing them.': 'तुलना से पहले साक्ष्य पैनल स्पेस में रखें।',
+    'Place the evidence planes in space before comparing them.':
+      'तुलना से पहले साक्ष्य पैनल स्पेस में रखें।',
     'Unstack the existing group before comparing only some of its planes.':
       'कुछ ही पैनल की तुलना करने से पहले मौजूदा समूह का स्टैक खोलें।',
     'Save a view first: choose Save View… in Commands{value}.':
@@ -3144,7 +3210,8 @@ export const hindi: Catalog = {
     'What you filled in is lost unless you save a copy first.':
       'पहले कॉपी नहीं सहेजी तो आपका भरा हुआ सब खो जाएगा।',
     'The subtitles of “{name}” aren’t saved.': '“{name}” के सबटाइटल सहेजे नहीं गए हैं।',
-    'The subtitles of {count} recordings aren’t saved.': '{count} रिकॉर्डिंग के सबटाइटल सहेजे नहीं गए हैं।',
+    'The subtitles of {count} recordings aren’t saved.':
+      '{count} रिकॉर्डिंग के सबटाइटल सहेजे नहीं गए हैं।',
     'They are lost unless you save them first.': 'पहले नहीं सहेजे तो वे खो जाएँगे।',
     'Filled-in PDFs and subtitles aren’t saved.': 'भरे हुए PDF और सबटाइटल सहेजे नहीं गए हैं।',
     'Segment {value} has no audio. Export the whole sequence or add an audio track.':
@@ -3158,7 +3225,8 @@ export const hindi: Catalog = {
     'A damaged image is left out.': 'एक ख़राब इमेज छोड़ी गई है।',
     'An image too large to show is left out.': 'दिखाने के लिए बहुत बड़ी एक इमेज छोड़ी गई है।',
     'An empty output is not shown.': 'एक ख़ाली आउटपुट नहीं दिखाया गया है।',
-    "An output Viewer can't show is left out.": 'एक ऐसा आउटपुट छोड़ा गया है जिसे Viewer नहीं दिखा सकता।',
+    "An output Viewer can't show is left out.":
+      'एक ऐसा आउटपुट छोड़ा गया है जिसे Viewer नहीं दिखा सकता।',
     'The file is not valid JSON.': 'फ़ाइल मान्य JSON नहीं है।',
     'The file is not a notebook object.': 'फ़ाइल में नोटबुक ऑब्जेक्ट नहीं है।',
     'Notebook format {major} is not supported; format 4 is.':
@@ -3265,7 +3333,8 @@ export const hindi: Catalog = {
     'The media draft could not be opened.': 'मीडिया ड्राफ़्ट नहीं खोला जा सका।',
     'File access changed. Try again to check its sources.':
       'फ़ाइल का ऐक्सेस बदल गया। इसके स्रोत जाँचने के लिए फिर कोशिश करें।',
-    'Finish choosing a source in the other plane first.': 'पहले दूसरे पैनल में स्रोत चुनने का काम पूरा करें।',
+    'Finish choosing a source in the other plane first.':
+      'पहले दूसरे पैनल में स्रोत चुनने का काम पूरा करें।',
     'File access changed. Try again to check the image.':
       'फ़ाइल का ऐक्सेस बदल गया। इमेज जाँचने के लिए फिर कोशिश करें।',
     'The image preview is taking longer than expected.':
@@ -3369,7 +3438,8 @@ export const hindi: Catalog = {
     'Original gain': 'मूल ऑडियो का गेन',
     'Export each segment': 'हर सेगमेंट एक्सपोर्ट करें',
     'Export current frame as PNG': 'मौजूदा फ़्रेम PNG के रूप में एक्सपोर्ट करें',
-    'File names start with {name} 1.{extension}.': 'फ़ाइलों के नाम {name} 1.{extension} से शुरू होते हैं।',
+    'File names start with {name} 1.{extension}.':
+      'फ़ाइलों के नाम {name} 1.{extension} से शुरू होते हैं।',
     'Export Frame': 'फ़्रेम एक्सपोर्ट करें',
     'Export Segments': 'सेगमेंट एक्सपोर्ट करें',
     'Export Sequence': 'सीक्वेंस एक्सपोर्ट करें',
@@ -3430,7 +3500,8 @@ export const hindi: Catalog = {
     'Scanned pages': 'स्कैन किए गए पृष्ठ',
     'Scans shrink to this many pixels. Text, drawings and signed PDFs don’t change.':
       'स्कैन इतने पिक्सेल तक छोटे किए जाते हैं। टेक्स्ट, ड्रॉइंग और हस्ताक्षर वाले PDF नहीं बदलते।',
-    'Keeps the scans in a PDF as sharp as they are.': 'PDF के स्कैन उतने ही साफ़ रखता है जितने वे हैं।',
+    'Keeps the scans in a PDF as sharp as they are.':
+      'PDF के स्कैन उतने ही साफ़ रखता है जितने वे हैं।',
     'As they are': 'जैसे हैं',
     'Longest side of a scan in pixels': 'स्कैन की सबसे लंबी भुजा, पिक्सेल में',
     'Size limit': 'आकार की सीमा',
@@ -3505,7 +3576,8 @@ export const hindi: Catalog = {
     'Selected reference': 'चयनित संदर्भ',
     'Return to reference': 'संदर्भ पर लौटें',
     'More preview actions': 'प्रीव्यू की और क्रियाएँ',
-    "Viewer couldn't search the rows in this table.": 'Viewer इस टेबल की पंक्तियों में खोज नहीं कर सका।',
+    "Viewer couldn't search the rows in this table.":
+      'Viewer इस टेबल की पंक्तियों में खोज नहीं कर सका।',
     'Saved value: ': 'सहेजा गया मान: ',
     'No saved value': 'कोई सहेजा गया मान नहीं',
     'Value: ': 'मान: ',
@@ -3520,12 +3592,14 @@ export const hindi: Catalog = {
     'Filter table rows': 'टेबल की पंक्तियाँ फ़िल्टर करें',
     'Filter this page': 'यह पृष्ठ फ़िल्टर करें',
     'Filter rows': 'पंक्तियाँ फ़िल्टर करें',
-    'Enter a cell from A1 to {columnName}1048576.': 'A1 से {columnName}1048576 तक का कोई सेल डालें।',
+    'Enter a cell from A1 to {columnName}1048576.':
+      'A1 से {columnName}1048576 तक का कोई सेल डालें।',
     'Cell address': 'सेल का पता',
     'Selected range': 'चयनित रेंज',
     'Copy canceled': 'कॉपी रद्द की गई',
     'Cancel Copy': 'कॉपी रद्द करें',
-    'The referenced cell is outside the available preview.': 'संदर्भ वाला सेल उपलब्ध प्रीव्यू से बाहर है।',
+    'The referenced cell is outside the available preview.':
+      'संदर्भ वाला सेल उपलब्ध प्रीव्यू से बाहर है।',
     'Row number': 'पंक्ति संख्या',
     'Column {value}': 'कॉलम {value}',
     Empty: 'ख़ाली',
@@ -3549,7 +3623,8 @@ export const hindi: Catalog = {
     'DjVu decoding failed.': 'DjVu को डिकोड नहीं किया जा सका।',
     'Wait for another document preview to finish opening.':
       'दूसरे दस्तावेज़ का प्रीव्यू पूरा खुलने का इंतज़ार करें।',
-    'Preview access changed. Open the file again.': 'प्रीव्यू का ऐक्सेस बदल गया। फ़ाइल फिर से खोलें।',
+    'Preview access changed. Open the file again.':
+      'प्रीव्यू का ऐक्सेस बदल गया। फ़ाइल फिर से खोलें।',
     "Viewer couldn't draw this file.": 'Viewer यह फ़ाइल नहीं दिखा सका।',
     "Viewer couldn't read this drawing.": 'Viewer यह ड्रॉइंग नहीं पढ़ सका।',
     'Invalid pattern': 'अमान्य पैटर्न',
@@ -3603,7 +3678,8 @@ export const hindi: Catalog = {
       'यह ग्रंथसूची 4 MiB की फ़ाइल सीमा से बड़ी है। पूरे टेक्स्ट के लिए “कॉपी करें” इस्तेमाल करें।',
     'Preview shortened. The export includes the full text.':
       'प्रीव्यू छोटा किया गया है। एक्सपोर्ट में पूरा टेक्स्ट है।',
-    'Choose CSL JSON to preserve the original keys.': 'मूल कुंजियाँ बनाए रखने के लिए CSL JSON चुनें।',
+    'Choose CSL JSON to preserve the original keys.':
+      'मूल कुंजियाँ बनाए रखने के लिए CSL JSON चुनें।',
     'No references to export.': 'एक्सपोर्ट करने के लिए कोई संदर्भ नहीं है।',
     'Formatting…': 'फ़ॉर्मैट हो रहा है…',
     'Bibliography preview': 'ग्रंथसूची का प्रीव्यू',
@@ -3626,7 +3702,8 @@ export const hindi: Catalog = {
     "Part of the file couldn't be read.": 'फ़ाइल का कुछ हिस्सा नहीं पढ़ा जा सका।',
     'File bytes': 'फ़ाइल के बाइट',
     'The image decoder returned an invalid preview.': 'इमेज डिकोडर ने अमान्य प्रीव्यू लौटाया।',
-    'The derived preview exceeds its memory limit.': 'बनाया गया प्रीव्यू अपनी मेमोरी सीमा से बड़ा है।',
+    'The derived preview exceeds its memory limit.':
+      'बनाया गया प्रीव्यू अपनी मेमोरी सीमा से बड़ा है।',
     'Preparing image…': 'इमेज तैयार हो रही है…',
     'Frame reader': 'फ़्रेम रीडर',
     'Viewer couldn’t read this frame.': 'Viewer यह फ़्रेम नहीं पढ़ सका।',
@@ -3640,7 +3717,8 @@ export const hindi: Catalog = {
     'Inspect Frames': 'फ़्रेम जाँचें',
     'Unsupported animation.': 'यह ऐनिमेशन समर्थित नहीं है।',
     'Invalid frame.': 'फ़्रेम अमान्य है।',
-    'This animation frame exceeds the preview limit.': 'ऐनिमेशन का यह फ़्रेम प्रीव्यू की सीमा से बड़ा है।',
+    'This animation frame exceeds the preview limit.':
+      'ऐनिमेशन का यह फ़्रेम प्रीव्यू की सीमा से बड़ा है।',
     'Viewer can’t read codes here.': 'Viewer यहाँ कोड नहीं पढ़ सकता।',
     'Open in Mail App': 'मेल ऐप में खोलें',
     'Open in Browser': 'ब्राउज़र में खोलें',
@@ -3648,7 +3726,8 @@ export const hindi: Catalog = {
     Codes: 'कोड',
     'Close codes': 'कोड बंद करें',
     'Reading codes…': 'कोड पढ़े जा रहे हैं…',
-    'No QR code or barcode was found in this picture.': 'इस तस्वीर में कोई QR कोड या बारकोड नहीं मिला।',
+    'No QR code or barcode was found in this picture.':
+      'इस तस्वीर में कोई QR कोड या बारकोड नहीं मिला।',
     'The first {foundCodeLimit} are listed. The picture holds more.':
       'पहले {foundCodeLimit} सूची में हैं। तस्वीर में और भी हैं।',
     'Layer reader': 'लेयर रीडर',
@@ -3721,7 +3800,8 @@ export const hindi: Catalog = {
     '−{n} to {n}': '−{n} से {n}',
     'Function plot': 'फ़ंक्शन का प्लॉट',
     'Inspect x': 'x जाँचें',
-    'Sampled curve · extreme values may be clipped': 'नमूनों से बना वक्र · बहुत बड़े या छोटे मान कट सकते हैं',
+    'Sampled curve · extreme values may be clipped':
+      'नमूनों से बना वक्र · बहुत बड़े या छोटे मान कट सकते हैं',
     'No curve to show in this domain.': 'इस डोमेन में दिखाने के लिए कोई वक्र नहीं है।',
     'The transcription did not start. Try again.': 'ट्रांसक्रिप्शन शुरू नहीं हुआ। फिर कोशिश करें।',
     'The subtitles of {baseName} are ready to correct.':
@@ -3770,7 +3850,8 @@ export const hindi: Catalog = {
     'Copy the result without changing your file.': 'अपनी फ़ाइल बदले बिना परिणाम कॉपी करें।',
     'Copy CSL JSON': 'CSL JSON कॉपी करें',
     'Copy BibTeX': 'BibTeX कॉपी करें',
-    'No geometry could be read from this CAD file.': 'इस CAD फ़ाइल से कोई ज्यामिति नहीं पढ़ी जा सकी।',
+    'No geometry could be read from this CAD file.':
+      'इस CAD फ़ाइल से कोई ज्यामिति नहीं पढ़ी जा सकी।',
     'This CAD assembly has too many parts to preview.':
       'इस CAD असेंबली में प्रीव्यू के लिए बहुत ज़्यादा पार्ट हैं।',
     'This CAD model exceeds the geometry limit for previews.':
@@ -3794,11 +3875,13 @@ export const hindi: Catalog = {
     'This building exceeds the geometry limit for previews.':
       'यह बिल्डिंग प्रीव्यू की ज्यामिति सीमा से बड़ी है।',
     'This IFC model produced invalid geometry.': 'इस IFC मॉडल से अमान्य ज्यामिति बनी।',
-    'Choose a supported IFC2x3, IFC4 or IFC4.3 model.': 'समर्थित IFC2x3, IFC4 या IFC4.3 मॉडल चुनें।',
+    'Choose a supported IFC2x3, IFC4 or IFC4.3 model.':
+      'समर्थित IFC2x3, IFC4 या IFC4.3 मॉडल चुनें।',
     'Unable to open this IFC model.': 'यह IFC मॉडल नहीं खोला जा सका।',
     'This IFC model has too many records to preview.':
       'इस IFC मॉडल में प्रीव्यू के लिए बहुत ज़्यादा रिकॉर्ड हैं।',
-    'This IFC model has too many parts to preview.': 'इस IFC मॉडल में प्रीव्यू के लिए बहुत ज़्यादा पार्ट हैं।',
+    'This IFC model has too many parts to preview.':
+      'इस IFC मॉडल में प्रीव्यू के लिए बहुत ज़्यादा पार्ट हैं।',
     'No solid geometry could be read from this IFC model.':
       'इस IFC मॉडल से कोई ठोस ज्यामिति नहीं पढ़ी जा सकी।',
     'Building preview': 'बिल्डिंग का प्रीव्यू',
@@ -3815,7 +3898,8 @@ export const hindi: Catalog = {
     'Unsupported mesh index.': 'यह मेश इंडेक्स समर्थित नहीं है।',
     'Binary mesh input is required.': 'बाइनरी मेश इनपुट ज़रूरी है।',
     'This model has invalid geometry indices.': 'इस मॉडल में ज्यामिति के इंडेक्स अमान्य हैं।',
-    'This model exceeds the geometry limit for previews.': 'यह मॉडल प्रीव्यू की ज्यामिति सीमा से बड़ा है।',
+    'This model exceeds the geometry limit for previews.':
+      'यह मॉडल प्रीव्यू की ज्यामिति सीमा से बड़ा है।',
     'Unsupported interleaved mesh data.': 'इंटरलीव्ड मेश डेटा समर्थित नहीं है।',
     'This model has invalid geometry.': 'इस मॉडल की ज्यामिति अमान्य है।',
     'Mesh parsing': 'मेश की पार्सिंग',
@@ -3839,11 +3923,14 @@ export const hindi: Catalog = {
     'View cube': 'व्यू क्यूब',
     '{label} view': '{label} दृश्य',
     'This OFF file is malformed at line {line}.': 'यह OFF फ़ाइल लाइन {line} पर ग़लत बनी है।',
-    'This OFF file ends before its last face.': 'यह OFF फ़ाइल अपने आख़िरी फ़लक से पहले ही ख़त्म हो जाती है।',
+    'This OFF file ends before its last face.':
+      'यह OFF फ़ाइल अपने आख़िरी फ़लक से पहले ही ख़त्म हो जाती है।',
     'This file does not start with an OFF header.': 'यह फ़ाइल OFF हेडर से शुरू नहीं होती।',
     'Binary OFF files are not supported.': 'बाइनरी OFF फ़ाइलें समर्थित नहीं हैं।',
-    'Only three-dimensional OFF files are supported.': 'सिर्फ़ तीन आयामों वाली OFF फ़ाइलें समर्थित हैं।',
-    'This {format} archive exceeds the preview limit.': 'यह {format} आर्काइव प्रीव्यू की सीमा से बड़ा है।',
+    'Only three-dimensional OFF files are supported.':
+      'सिर्फ़ तीन आयामों वाली OFF फ़ाइलें समर्थित हैं।',
+    'This {format} archive exceeds the preview limit.':
+      'यह {format} आर्काइव प्रीव्यू की सीमा से बड़ा है।',
     'This 3MF file has an invalid model document.': 'इस 3MF फ़ाइल का मॉडल दस्तावेज़ अमान्य है।',
     'Unsupported 3MF unit: {unit}.': '3MF की यह इकाई समर्थित नहीं है: {unit}।',
     'No model was found in this 3MF file.': 'इस 3MF फ़ाइल में कोई मॉडल नहीं मिला।',
@@ -3857,7 +3944,8 @@ export const hindi: Catalog = {
       'इस USDZ पैकेज में एक से ज़्यादा USD लेयर हैं; प्रीव्यू सिर्फ़ एक पढ़ता है।',
     'This {format} scene uses a node inside itself.':
       'इस {format} सीन में एक नोड अपने ही अंदर इस्तेमाल हुआ है।',
-    'This {format} scene is nested too deeply.': 'इस {format} सीन में बहुत ज़्यादा परतें एक-दूसरे के अंदर हैं।',
+    'This {format} scene is nested too deeply.':
+      'इस {format} सीन में बहुत ज़्यादा परतें एक-दूसरे के अंदर हैं।',
     'This {name} file exceeds the {value} MB preview limit.':
       'यह {name} फ़ाइल प्रीव्यू की {value} MB की सीमा से बड़ी है।',
     'Collada files that declare entities are not supported.':
@@ -3889,7 +3977,8 @@ export const hindi: Catalog = {
     'X3D files that declare entities are not supported.':
       'एंटिटी घोषित करने वाली X3D फ़ाइलें समर्थित नहीं हैं।',
     'This file is not a valid X3D scene.': 'यह फ़ाइल मान्य X3D सीन नहीं है।',
-    'This X3D scene is nested too deeply.': 'इस X3D सीन में बहुत ज़्यादा परतें एक-दूसरे के अंदर हैं।',
+    'This X3D scene is nested too deeply.':
+      'इस X3D सीन में बहुत ज़्यादा परतें एक-दूसरे के अंदर हैं।',
     "Viewer couldn't read the list of files in this archive.":
       'Viewer इस आर्काइव की फ़ाइलों की सूची नहीं पढ़ सका।',
     'Extract Here…': 'यहीं एक्सट्रैक्ट करें…',
@@ -3974,7 +4063,8 @@ export const hindi: Catalog = {
     'Protected by a passphrase': 'पासफ़्रेज़ से सुरक्षित',
     'Not readable': 'पढ़ी नहीं जा सकती',
     'Public key': 'पब्लिक कुंजी',
-    "Viewer couldn't load the preview for this file.": 'Viewer इस फ़ाइल का प्रीव्यू लोड नहीं कर सका।',
+    "Viewer couldn't load the preview for this file.":
+      'Viewer इस फ़ाइल का प्रीव्यू लोड नहीं कर सका।',
     'Show Certificates': 'सर्टिफ़िकेट दिखाएँ',
     'Show Source': 'स्रोत दिखाएँ',
     'Show as Hex': 'Hex के रूप में दिखाएँ',
@@ -4013,10 +4103,12 @@ export const hindi: Catalog = {
     'Find text': 'टेक्स्ट ढूँढें',
     'Found on {count}': 'यहाँ मिला: {count}',
     'Not found': 'नहीं मिला',
-    'This drawing exceeds the preview limit (32 MB).': 'यह ड्रॉइंग प्रीव्यू की सीमा (32 MB) से बड़ी है।',
+    'This drawing exceeds the preview limit (32 MB).':
+      'यह ड्रॉइंग प्रीव्यू की सीमा (32 MB) से बड़ी है।',
     'Drawing preview took too long. Simplify the drawing or export its 2D model space and reopen it.':
       'ड्रॉइंग के प्रीव्यू में बहुत समय लग गया। ड्रॉइंग को सरल बनाएँ या उसका 2D मॉडल स्पेस एक्सपोर्ट करके फिर से खोलें।',
-    "Viewer couldn't read the shapes in this drawing.": 'Viewer इस ड्रॉइंग की आकृतियाँ नहीं पढ़ सका।',
+    "Viewer couldn't read the shapes in this drawing.":
+      'Viewer इस ड्रॉइंग की आकृतियाँ नहीं पढ़ सका।',
     "Viewer couldn't load this drawing.": 'Viewer यह ड्रॉइंग लोड नहीं कर सका।',
     'Fit Drawing': 'ड्रॉइंग फ़िट करें',
     'Select Drawing Geometry': 'ड्रॉइंग की ज्यामिति चुनें',
@@ -4029,7 +4121,8 @@ export const hindi: Catalog = {
     'Clear Drawing Measurements': 'ड्रॉइंग के माप साफ़ करें',
     'Click geometry to select it · drag to pan · scroll to zoom':
       'चुनने के लिए ज्यामिति पर क्लिक करें · खिसकाने के लिए ड्रैग करें · ज़ूम के लिए स्क्रोल करें',
-    'Pick two points · hold ⇧ to turn off snap': 'दो पॉइंट चुनें · स्नैप बंद रखने के लिए ⇧ दबाए रखें',
+    'Pick two points · hold ⇧ to turn off snap':
+      'दो पॉइंट चुनें · स्नैप बंद रखने के लिए ⇧ दबाए रखें',
     'Pick first point, vertex, then last point': 'पहला पॉइंट, फिर शीर्ष, फिर आख़िरी पॉइंट चुनें',
     'Pick boundary points · ↩ or double-click to finish · Esc cancels':
       'सीमा के पॉइंट चुनें · पूरा करने के लिए ↩ या डबल-क्लिक · रद्द करने के लिए Esc',
@@ -4091,7 +4184,8 @@ export const hindi: Catalog = {
     'The image this document saved, not a live rendering':
       'यह दस्तावेज़ में सहेजी गई इमेज है, अभी का रूप नहीं',
     'Kindle or Mobipocket book': 'Kindle या Mobipocket किताब',
-    "Viewer couldn't search the text in this book.": 'Viewer इस किताब के टेक्स्ट में खोज नहीं कर सका।',
+    "Viewer couldn't search the text in this book.":
+      'Viewer इस किताब के टेक्स्ट में खोज नहीं कर सका।',
     "This link points to a part of the book that isn't shown.":
       'यह लिंक किताब के ऐसे हिस्से का है जो यहाँ नहीं दिखाया गया।',
     'Find in Book': 'किताब में ढूँढें',
@@ -4181,7 +4275,8 @@ export const hindi: Catalog = {
     'Remote images are blocked.': 'इंटरनेट से आने वाली इमेज ब्लॉक हैं।',
     'Message body': 'संदेश का मुख्य भाग',
     Attachments: 'अटैचमेंट',
-    'Attachment details only in Outlook mailboxes': 'Outlook मेलबॉक्स में अटैचमेंट का सिर्फ़ विवरण मिलता है',
+    'Attachment details only in Outlook mailboxes':
+      'Outlook मेलबॉक्स में अटैचमेंट का सिर्फ़ विवरण मिलता है',
     'Save {name} to…': '“{name}” यहाँ सहेजें…',
     'Save To…': 'यहाँ सहेजें…',
     'Save All To…': 'सभी यहाँ सहेजें…',
@@ -4195,7 +4290,8 @@ export const hindi: Catalog = {
     Details: 'विवरण',
     'Message view': 'संदेश का दृश्य',
     Cc: 'Cc',
-    'Parts of this message are past the reading limits.': 'इस संदेश के कुछ हिस्से पढ़ने की सीमा से बाहर हैं।',
+    'Parts of this message are past the reading limits.':
+      'इस संदेश के कुछ हिस्से पढ़ने की सीमा से बाहर हैं।',
     "Viewer couldn't read this message.": 'Viewer यह संदेश नहीं पढ़ सका।',
     'Next Message': 'अगला संदेश',
     'Previous Message': 'पिछला संदेश',
@@ -4220,7 +4316,8 @@ export const hindi: Catalog = {
     "Can't read this email": 'यह ईमेल नहीं पढ़ा जा सकता',
     'Reading email…': 'ईमेल पढ़ा जा रहा है…',
     'No email message': 'कोई ईमेल संदेश नहीं',
-    'Viewer found no email message in this file.': 'Viewer को इस फ़ाइल में कोई ईमेल संदेश नहीं मिला।',
+    'Viewer found no email message in this file.':
+      'Viewer को इस फ़ाइल में कोई ईमेल संदेश नहीं मिला।',
     'Boundary ≈ ': 'सीमा ≈ ',
     'First point (lat, lon) ': 'पहला पॉइंट (अक्षांश, देशांतर) ',
     'Map feature': 'मैप का फ़ीचर',
@@ -4264,7 +4361,8 @@ export const hindi: Catalog = {
     'Subtitles off': 'सबटाइटल बंद',
     "Viewer can't show this video's picture. Its sound plays.":
       'Viewer इस वीडियो की तस्वीर नहीं दिखा सकता। आवाज़ चल रही है।',
-    'Showing the first {cues} subtitles of {name}.': '“{name}” के पहले {cues} सबटाइटल दिखाए जा रहे हैं।',
+    'Showing the first {cues} subtitles of {name}.':
+      '“{name}” के पहले {cues} सबटाइटल दिखाए जा रहे हैं।',
     'Media is taking longer to load.': 'मीडिया लोड होने में ज़्यादा समय लग रहा है।',
     'Loading media…': 'मीडिया लोड हो रहा है…',
     'Bounds ': 'सीमाएँ ',
@@ -4275,14 +4373,16 @@ export const hindi: Catalog = {
     'Vertices · ': 'वर्टेक्स · ',
     'Measured distance ': 'मापी गई दूरी ',
     'Units assumed by the viewer.': 'इकाइयाँ Viewer ने मान ली हैं।',
-    'This model exceeds the file limit in Settings.': 'यह मॉडल सेटिंग्ज़ में तय फ़ाइल सीमा से बड़ा है।',
+    'This model exceeds the file limit in Settings.':
+      'यह मॉडल सेटिंग्ज़ में तय फ़ाइल सीमा से बड़ा है।',
     "Viewer couldn't draw this model.": 'Viewer यह मॉडल नहीं दिखा सका।',
     "This model loads files from the internet, which Viewer doesn't do. Put its textures next to the model file.":
       'यह मॉडल इंटरनेट से फ़ाइलें लोड करता है, जो Viewer नहीं करता। इसके टेक्सचर मॉडल फ़ाइल के साथ रखें।',
     "Couldn't read this model file. Check that it's still there, then try again.":
       'यह मॉडल फ़ाइल नहीं पढ़ी जा सकी। देख लें कि वह अब भी वहीं है, फिर कोशिश करें।',
     'This 3D format is not supported.': 'यह 3D फ़ॉर्मैट समर्थित नहीं है।',
-    'No renderable geometry was found in this model.': 'इस मॉडल में दिखाने लायक़ कोई ज्यामिति नहीं मिली।',
+    'No renderable geometry was found in this model.':
+      'इस मॉडल में दिखाने लायक़ कोई ज्यामिति नहीं मिली।',
     'Animation {value}': 'ऐनिमेशन {value}',
     "Viewer couldn't read the shapes in this model.": 'Viewer इस मॉडल की आकृतियाँ नहीं पढ़ सका।',
     'Stop Measuring Model': 'मॉडल मापना बंद करें',
@@ -4320,7 +4420,8 @@ export const hindi: Catalog = {
     'Missing files next to the model: {warnings}': 'मॉडल के साथ ये फ़ाइलें नहीं हैं: {warnings}',
     '{value} · Pick the second point': '{value} · दूसरा पॉइंट चुनें',
     'Surface selected': 'सतह चुनी गई',
-    'Click two surface points · drag to rotate': 'सतह के दो पॉइंट पर क्लिक करें · घुमाने के लिए ड्रैग करें',
+    'Click two surface points · drag to rotate':
+      'सतह के दो पॉइंट पर क्लिक करें · घुमाने के लिए ड्रैग करें',
     'Distance: {distance} {unit}': 'दूरी: {distance} {unit}',
     'Score reader': 'स्कोर रीडर',
     'All parts': 'सभी पार्ट',
@@ -4370,7 +4471,8 @@ export const hindi: Catalog = {
     ' on this page': ' इस पृष्ठ पर',
     '· {missingCached} without a saved value': '· {missingCached} का कोई सहेजा गया मान नहीं',
     'Some long cells and columns are cut short.': 'कुछ लंबे सेल और कॉलम छोटे करके दिखाए गए हैं।',
-    'Only the first part of this document is shown.': 'इस दस्तावेज़ का सिर्फ़ पहला हिस्सा दिखाया गया है।',
+    'Only the first part of this document is shown.':
+      'इस दस्तावेज़ का सिर्फ़ पहला हिस्सा दिखाया गया है।',
     "Some cells show plain numbers because Viewer can't apply their format. Select a cell for details.":
       'कुछ सेल में सादी संख्याएँ दिखती हैं, क्योंकि Viewer उनका फ़ॉर्मैट लागू नहीं कर सकता। विवरण के लिए कोई सेल चुनें।',
     'Some merged cells are too large to show merged.':
@@ -4383,7 +4485,8 @@ export const hindi: Catalog = {
     'No document body text.': 'दस्तावेज़ के मुख्य भाग में कोई टेक्स्ट नहीं है।',
     'This page is missing, unreadable or larger than 4 MB.':
       'यह पृष्ठ मौजूद नहीं है, पढ़ा नहीं जा सकता या 4 MB से बड़ा है।',
-    'This page has no supported drawing or text.': 'इस पृष्ठ पर कोई समर्थित ड्रॉइंग या टेक्स्ट नहीं है।',
+    'This page has no supported drawing or text.':
+      'इस पृष्ठ पर कोई समर्थित ड्रॉइंग या टेक्स्ट नहीं है।',
     "Viewer couldn't read this PDF page.": 'Viewer यह PDF पृष्ठ नहीं पढ़ सका।',
     'Next PDF Page': 'अगला PDF पृष्ठ',
     'Previous PDF Page': 'पिछला PDF पृष्ठ',
@@ -4475,7 +4578,8 @@ export const hindi: Catalog = {
       'इस प्रोफ़ाइल में किसी डेवलपर सर्टिफ़िकेट का नाम नहीं है।',
     'Previous TIFF Page': 'पिछला TIFF पृष्ठ',
     'Next TIFF Page': 'अगला TIFF पृष्ठ',
-    "Viewer couldn't read the image data in this file.": 'Viewer इस फ़ाइल की इमेज का डेटा नहीं पढ़ सका।',
+    "Viewer couldn't read the image data in this file.":
+      'Viewer इस फ़ाइल की इमेज का डेटा नहीं पढ़ सका।',
     'Reading camera preview…': 'कैमरे का प्रीव्यू पढ़ा जा रहा है…',
     'Rendering RAW…': 'RAW रेंडर हो रही है…',
     'Rendering preview…': 'प्रीव्यू रेंडर हो रहा है…',
@@ -4491,7 +4595,8 @@ export const hindi: Catalog = {
     'Show Shortcut': 'शॉर्टकट दिखाएँ',
     'Reading shortcut…': 'शॉर्टकट पढ़ा जा रहा है…',
     "Can't read this shortcut": 'यह शॉर्टकट नहीं पढ़ा जा सकता',
-    'Viewer does not load the address to preview it.': 'Viewer प्रीव्यू के लिए यह पता लोड नहीं करता।',
+    'Viewer does not load the address to preview it.':
+      'Viewer प्रीव्यू के लिए यह पता लोड नहीं करता।',
     Table: 'टेबल',
     'Virtual table': 'वर्चुअल टेबल',
     'Not counted': 'गिनी नहीं गई',
@@ -4509,7 +4614,8 @@ export const hindi: Catalog = {
     'Show Table Rows': 'टेबल की पंक्तियाँ दिखाएँ',
     'Show Table Schema': 'टेबल का स्कीमा दिखाएँ',
     'Recent changes may not appear yet.': 'हो सकता है हालिया बदलाव अभी न दिखें।',
-    'Showing the first {objects} tables and views.': 'पहली {objects} टेबल और व्यू दिखाए जा रहे हैं।',
+    'Showing the first {objects} tables and views.':
+      'पहली {objects} टेबल और व्यू दिखाए जा रहे हैं।',
     'Views are not run': 'व्यू चलाए नहीं जाते',
     "Can't read these rows": 'ये पंक्तियाँ नहीं पढ़ी जा सकतीं',
     'Show Schema': 'स्कीमा दिखाएँ',
@@ -4524,7 +4630,8 @@ export const hindi: Catalog = {
     ' of about {estimate}': ' (कुल लगभग {estimate})',
     'Reading rows…': 'पंक्तियाँ पढ़ी जा रही हैं…',
     "Viewer couldn't read this table.": 'Viewer यह टेबल नहीं पढ़ सका।',
-    'The database changed since its tables were listed.': 'टेबल की सूची बनने के बाद डेटाबेस बदल गया।',
+    'The database changed since its tables were listed.':
+      'टेबल की सूची बनने के बाद डेटाबेस बदल गया।',
     'Showing the first {count} of {columnCount} columns.':
       '{columnCount} में से पहले {count} कॉलम दिखाए जा रहे हैं।',
     'Table rows': 'टेबल की पंक्तियाँ',
@@ -4586,7 +4693,8 @@ export const hindi: Catalog = {
     Comment: 'टिप्पणी',
     Trackers: 'ट्रैकर',
     'Web seeds': 'वेब सीड',
-    'Viewer does not contact the trackers or web seeds.': 'Viewer ट्रैकर या वेब सीड से संपर्क नहीं करता।',
+    'Viewer does not contact the trackers or web seeds.':
+      'Viewer ट्रैकर या वेब सीड से संपर्क नहीं करता।',
     'Showing the first {count} files.': 'पहली {count} फ़ाइलें दिखाई जा रही हैं।',
     'Reload Saved Page': 'सहेजा गया पृष्ठ फिर से लोड करें',
     'Reload the page from the archive': 'पृष्ठ को आर्काइव से फिर लोड करें',
@@ -4684,8 +4792,10 @@ export const hindi: Catalog = {
     'Preview type': 'प्रीव्यू का प्रकार',
     'All files ({total})': 'सभी फ़ाइलें ({total})',
     'No files to check': 'जाँचने के लिए कोई फ़ाइल नहीं',
-    'Try another file name or preview type.': 'दूसरा फ़ाइल नाम या प्रीव्यू का दूसरा प्रकार आज़माएँ।',
-    'Select files or a folder with visible files.': 'फ़ाइलें चुनें, या ऐसा फ़ोल्डर जिसमें दिखने वाली फ़ाइलें हों।',
+    'Try another file name or preview type.':
+      'दूसरा फ़ाइल नाम या प्रीव्यू का दूसरा प्रकार आज़माएँ।',
+    'Select files or a folder with visible files.':
+      'फ़ाइलें चुनें, या ऐसा फ़ोल्डर जिसमें दिखने वाली फ़ाइलें हों।',
     'Preview {name}': '“{name}” का प्रीव्यू करें',
     'Show More': 'और दिखाएँ',
     'Copy Summary': 'सारांश कॉपी करें',
@@ -4712,10 +4822,12 @@ export const hindi: Catalog = {
     'Locate File': 'फ़ाइल का स्थान बताएँ',
     'File path': 'फ़ाइल का पाथ',
     'Choose a file, not a folder or alias.': 'फ़ोल्डर या एलियस नहीं, कोई फ़ाइल चुनें।',
-    'Bring the preview into view before selecting a region.': 'हिस्सा चुनने से पहले प्रीव्यू को सामने लाएँ।',
+    'Bring the preview into view before selecting a region.':
+      'हिस्सा चुनने से पहले प्रीव्यू को सामने लाएँ।',
     'The preview changed. Select the current version again.':
       'प्रीव्यू बदल गया। मौजूदा संस्करण फिर से चुनें।',
-    'The preview moved. Choose the region again.': 'प्रीव्यू अपनी जगह से हट गया। हिस्सा फिर से चुनें।',
+    'The preview moved. Choose the region again.':
+      'प्रीव्यू अपनी जगह से हट गया। हिस्सा फिर से चुनें।',
     'Ask About Selection…': 'चयन के बारे में पूछें…',
     'Select Region…': 'हिस्सा चुनें…',
     'Size not known': 'आकार पता नहीं',
@@ -4752,7 +4864,8 @@ export const hindi: Catalog = {
     Check: 'जाँचें',
     'Reference links': 'संदर्भ के लिंक',
     'Linked references': 'लिंक किए गए संदर्भ',
-    'Showing 40 of {count} linked references.': '{count} में से 40 लिंक किए गए संदर्भ दिखाए जा रहे हैं।',
+    'Showing 40 of {count} linked references.':
+      '{count} में से 40 लिंक किए गए संदर्भ दिखाए जा रहे हैं।',
     'Check manuscripts in the selected folders for this key':
       'चयनित फ़ोल्डरों की पांडुलिपियों में यह कुंजी ढूँढें',
     'Hide Citations': 'उद्धरण छिपाएँ',
@@ -4771,7 +4884,8 @@ export const hindi: Catalog = {
     'Includes subfolders': 'सब-फ़ोल्डर शामिल हैं',
     'A research collection already uses this name. Choose another name.':
       'इस नाम का रिसर्च संग्रह पहले से है। दूसरा नाम चुनें।',
-    'Save or reuse research folders and searches': 'रिसर्च के फ़ोल्डर और खोजें सहेजें या दोबारा इस्तेमाल करें',
+    'Save or reuse research folders and searches':
+      'रिसर्च के फ़ोल्डर और खोजें सहेजें या दोबारा इस्तेमाल करें',
     'Collections…': 'संग्रह…',
     'Research Collections': 'रिसर्च संग्रह',
     'Current search': 'मौजूदा खोज',
@@ -4809,7 +4923,8 @@ export const hindi: Catalog = {
       'ट्री की सीमा पूरी हुई। पढ़ने लायक़ पूरा टेक्स्ट “स्रोत” में है।',
     'Data tree': 'डेटा ट्री',
     '{count} of {count2} nodes': '{count2} में से {count} नोड',
-    'This table exceeds the 4 MB text preview limit.': 'यह टेबल टेक्स्ट प्रीव्यू की 4 MB की सीमा से बड़ी है।',
+    'This table exceeds the 4 MB text preview limit.':
+      'यह टेबल टेक्स्ट प्रीव्यू की 4 MB की सीमा से बड़ी है।',
     'Choose CSV or tab-separated data.': 'CSV या टैब से अलग किया गया डेटा चुनें।',
     'Use a table filter shorter than 4096 characters.': 'टेबल का फ़िल्टर 4096 वर्णों से छोटा रखें।',
     'Table processing': 'टेबल की प्रोसेसिंग',
@@ -4832,7 +4947,8 @@ export const hindi: Catalog = {
     'Show as {kind}': '{kind} के रूप में दिखाएँ',
     'Review in Settings': 'सेटिंग्ज़ में समीक्षा करें',
     'Ask Again': 'फिर से पूछें',
-    'Bibliographies over 16 MB show as text.': '16 MB से बड़ी ग्रंथसूचियाँ टेक्स्ट के रूप में दिखती हैं।',
+    'Bibliographies over 16 MB show as text.':
+      '16 MB से बड़ी ग्रंथसूचियाँ टेक्स्ट के रूप में दिखती हैं।',
     'Could not read the references. Showing the file as text.':
       'संदर्भ नहीं पढ़े जा सके। फ़ाइल टेक्स्ट के रूप में दिखाई जा रही है।',
     "Viewer couldn't read the certificate or key data in this file.":
@@ -4846,7 +4962,8 @@ export const hindi: Catalog = {
     'Viewer could not read this file.': 'Viewer यह फ़ाइल नहीं पढ़ सका।',
     'Reading this document is taking longer than expected. Try again.':
       'यह दस्तावेज़ पढ़ने में उम्मीद से ज़्यादा समय लग रहा है। फिर कोशिश करें।',
-    "Viewer couldn't read the contents of this document.": 'Viewer इस दस्तावेज़ का कॉन्टेंट नहीं पढ़ सका।',
+    "Viewer couldn't read the contents of this document.":
+      'Viewer इस दस्तावेज़ का कॉन्टेंट नहीं पढ़ सका।',
     "Viewer couldn't lay out the pages in this document.":
       'Viewer इस दस्तावेज़ के पृष्ठों का लेआउट नहीं बना सका।',
     'File access is taking longer than expected. Try again or open the file in its app.':
@@ -4871,7 +4988,8 @@ export const hindi: Catalog = {
     "Viewer can't show this page safely. View its source instead.":
       'Viewer यह पृष्ठ सुरक्षित रूप से नहीं दिखा सकता। इसके बजाय इसका स्रोत देखें।',
     "Viewer couldn't read this page.": 'Viewer यह पृष्ठ नहीं पढ़ सका।',
-    "Viewer couldn't read this picture in the document.": 'Viewer दस्तावेज़ की यह तस्वीर नहीं पढ़ सका।',
+    "Viewer couldn't read this picture in the document.":
+      'Viewer दस्तावेज़ की यह तस्वीर नहीं पढ़ सका।',
     'This embedded image could not be decoded.': 'दस्तावेज़ में रखी यह इमेज डिकोड नहीं हो सकी।',
     'Reading embedded image…': 'दस्तावेज़ में रखी इमेज पढ़ी जा रही है…',
     '{name} stopped. Try again.': '{name} रुक गया। फिर कोशिश करें।',
@@ -4918,8 +5036,10 @@ export const hindi: Catalog = {
     'Only the first 1,000 collections are available.': 'सिर्फ़ पहले 1,000 संग्रह उपलब्ध हैं।',
     ' Showing the previous results.': ' पिछले परिणाम दिखाए जा रहे हैं।',
     'Reading Zotero references…': 'Zotero के संदर्भ पढ़े जा रहे हैं…',
-    'Read your personal library or choose a collection.': 'अपनी निजी लाइब्रेरी पढ़ें या कोई संग्रह चुनें।',
-    'Read references directly assigned to this collection.': 'सीधे इस संग्रह में रखे गए संदर्भ पढ़ें।',
+    'Read your personal library or choose a collection.':
+      'अपनी निजी लाइब्रेरी पढ़ें या कोई संग्रह चुनें।',
+    'Read references directly assigned to this collection.':
+      'सीधे इस संग्रह में रखे गए संदर्भ पढ़ें।',
     'Text message': 'टेक्स्ट संदेश',
     'The host mixes {found} letters, which can imitate another address.':
       'होस्ट के नाम में {found} अक्षर मिले हुए हैं, जो किसी दूसरे पते की नक़ल हो सकते हैं।',
@@ -4947,7 +5067,8 @@ export const hindi: Catalog = {
     'Enter a name that ends in .{format}.': 'ऐसा नाम डालें जो .{format} पर ख़त्म हो।',
     'Choose {minimum} to {maximum} pixels a module.':
       'हर मॉड्यूल के लिए {minimum} से {maximum} पिक्सेल चुनें।',
-    'Choose a width from {minimum} to {maximum} mm.': '{minimum} से {maximum} mm तक की चौड़ाई चुनें।',
+    'Choose a width from {minimum} to {maximum} mm.':
+      '{minimum} से {maximum} mm तक की चौड़ाई चुनें।',
     'This is {length} {unit}. A QR code holds at most ':
       'इसकी लंबाई {length} {unit} है। QR कोड में ज़्यादा से ज़्यादा इतना आता है: ',
     '{capacity} at this error correction.': '{capacity}, एरर सुधार के इस स्तर पर।',
@@ -4960,7 +5081,8 @@ export const hindi: Catalog = {
       '{where} में {ref} का नाम है, जिसका प्रकार {kind} है; वहाँ यह चाहिए: {kinds}।',
     '{where} names page {page} of {ref}, which has {pages}.':
       '{where} में {ref} के पृष्ठ {page} का नाम है, जबकि उसमें {pages} हैं।',
-    '{where} has a box whose sides are the wrong way round.': '{where} में एक बॉक्स की भुजाएँ उलटी हैं।',
+    '{where} has a box whose sides are the wrong way round.':
+      '{where} में एक बॉक्स की भुजाएँ उलटी हैं।',
     'Request part {value}': 'अनुरोध का हिस्सा {value}',
     '{id} is used for two findings.': '{id} दो निष्कर्षों के लिए इस्तेमाल हुआ है।',
     '{id} has a feature box whose sides are the wrong way round.':
@@ -4985,14 +5107,17 @@ export const hindi: Catalog = {
     'Only {length} of material is left beside a moved hole.':
       'मूव किए गए छेद के पास सिर्फ़ {length} सामग्री बचती है।',
     '{ref} is not a DXF part in this job.': '{ref} इस जॉब का DXF पार्ट नहीं है।',
-    '{lead}, not the {amount} the finding gives.': '{lead}, न कि {amount}, जो निष्कर्ष में दिया है।',
+    '{lead}, not the {amount} the finding gives.':
+      '{lead}, न कि {amount}, जो निष्कर्ष में दिया है।',
     '{lead}; you confirmed {amount}. Review that it applies to the highlighted part.':
       '{lead}; आपने {amount} की पुष्टि की थी। देख लें कि यह हाइलाइट किए गए पार्ट पर लागू होता है।',
     'Entity {entity} is not a hole in {name}.': '“{name}” में एंटिटी {entity} छेद नहीं है।',
-    'Viewer measured {length} across hole {number}': 'Viewer ने छेद {number} की चौड़ाई {length} मापी',
+    'Viewer measured {length} across hole {number}':
+      'Viewer ने छेद {number} की चौड़ाई {length} मापी',
     'Entities {entities} are not an outline in {name}.':
       '“{name}” में एंटिटी {entities} आउटलाइन नहीं हैं।',
-    'Viewer counted {amount} in outline {number}': 'Viewer ने आउटलाइन {number} में इतने गिने: {amount}',
+    'Viewer counted {amount} in outline {number}':
+      'Viewer ने आउटलाइन {number} में इतने गिने: {amount}',
     'Viewer counted {amount} in the drawing': 'Viewer ने ड्रॉइंग में इतने गिने: {amount}',
     'Viewer measured {length} for the width of {place}': 'Viewer ने {length} चौड़ाई मापी ({place})',
     'outline {number}': 'आउटलाइन {number}',
@@ -5006,14 +5131,17 @@ export const hindi: Catalog = {
     '“{title}” nests {fileName}, not its corrected copy, so it is left out.':
       '“{title}” में {fileName} की नेस्टिंग है, उसकी सुधारी गई कॉपी की नहीं, इसलिए इसे छोड़ा गया है।',
     'Review the cut values for {names}': 'इनके कटाई के मान जाँचें: {names}',
-    'Nothing in the job gives the quantity of {names}': 'जॉब में कहीं इनकी मात्रा नहीं दी गई: {names}',
-    'Nothing in the job gives the thickness of {names}': 'जॉब में कहीं इनकी मोटाई नहीं दी गई: {names}',
+    'Nothing in the job gives the quantity of {names}':
+      'जॉब में कहीं इनकी मात्रा नहीं दी गई: {names}',
+    'Nothing in the job gives the thickness of {names}':
+      'जॉब में कहीं इनकी मोटाई नहीं दी गई: {names}',
     'Nothing in the job gives the quantity or thickness of {names}':
       'जॉब में कहीं इनकी मात्रा या मोटाई नहीं दी गई: {names}',
     '{reasons}. Enter the missing values under Cut sheets, then choose Prepare Cut Sheets.':
       '{reasons}। “कट शीट” के नीचे बाक़ी मान डालें, फिर “कट शीट तैयार करें” चुनें।',
     '{job} holds {value}: check it on its own.': '“{job}” में {value} है: उसे अलग से जाँचें।',
-    '{job} holds {someNames}. Check one of them.': '“{job}” में {someNames} हैं। इनमें से कोई एक जाँचें।',
+    '{job} holds {someNames}. Check one of them.':
+      '“{job}” में {someNames} हैं। इनमें से कोई एक जाँचें।',
     'The selection holds': 'चयन में',
     '{job} and its folder hold': '“{job}” और उसके फ़ोल्डर में',
     '{job} and its {folders} hold': '“{job}” और उसके {folders} में',
@@ -5122,7 +5250,8 @@ export const hindi: Catalog = {
     '"{name}" was not placed; this lens is full.': '“{name}” को नहीं रखा गया; यह लेंस भर चुका है।',
     'Group "{name}" was not saved; its parent was removed.':
       'समूह “{name}” सहेजा नहीं गया; उसका मूल समूह हटा दिया गया था।',
-    'Group "{name}" cannot be placed inside itself.': 'समूह “{name}” को उसी के अंदर नहीं रखा जा सकता।',
+    'Group "{name}" cannot be placed inside itself.':
+      'समूह “{name}” को उसी के अंदर नहीं रखा जा सकता।',
     'Group "{name}" would nest too deeply.': 'समूह “{name}” बहुत ज़्यादा गहराई में चला जाएगा।',
     'Group "{name}" was not added; this lens has too many groups.':
       'समूह “{name}” नहीं जोड़ा गया; इस लेंस में बहुत ज़्यादा समूह हैं।',
@@ -5230,7 +5359,8 @@ export const hindi: Catalog = {
       'WebP · क्वॉलिटी 80 · ज़्यादा से ज़्यादा 2048 px · GPS हटाएँ',
     'Choose format, quality and dimensions for the selection':
       'चयन के लिए फ़ॉर्मैट, क्वॉलिटी और आयाम चुनें',
-    'Smaller copies · compatible JPEG scans up to 1600 px': 'छोटी कॉपी · संगत JPEG स्कैन 1600 px तक',
+    'Smaller copies · compatible JPEG scans up to 1600 px':
+      'छोटी कॉपी · संगत JPEG स्कैन 1600 px तक',
     'Review an M4A export from your selected audio or video':
       'अपने चयनित ऑडियो या वीडियो से M4A एक्सपोर्ट की समीक्षा करें',
     'recompress compatible JPEG scans, maximum edge {maxImageEdge}px':
@@ -5249,7 +5379,8 @@ export const hindi: Catalog = {
     'It holds “{name}”, which is neither a file, a link nor a folder.':
       'इसमें “{name}” है, जो न फ़ाइल है, न लिंक, न फ़ोल्डर।',
     '“{name}” was not duplicated. {reason}': '“{name}” की नक़ल नहीं बनाई गई। {reason}',
-    '“{name}” changed on the server while it was copied.': 'कॉपी होते समय “{name}” सर्वर पर बदल गया।',
+    '“{name}” changed on the server while it was copied.':
+      'कॉपी होते समय “{name}” सर्वर पर बदल गया।',
     'The server path is too long.': 'सर्वर का पाथ बहुत लंबा है।',
     'The server name is too long.': 'सर्वर का नाम बहुत लंबा है।',
     'Use a valid Viewer server location.': 'Viewer सर्वर का मान्य स्थान इस्तेमाल करें।',
@@ -5310,7 +5441,8 @@ export const hindi: Catalog = {
       '{host} ने साइन-इन स्वीकार नहीं किया। नाम और पासवर्ड जाँचें, फिर दोबारा कनेक्ट करें।',
     'Connecting to {host} took longer than {count}, so Viewer stopped. Nothing was mounted.':
       '{host} से कनेक्ट करने में {count} से ज़्यादा समय लगा, इसलिए Viewer रुक गया। कुछ माउंट नहीं किया गया।',
-    '{host} is already mounted. Open it from Volumes.': '{host} पहले से माउंट है। इसे “वॉल्यूम” से खोलें।',
+    '{host} is already mounted. Open it from Volumes.':
+      '{host} पहले से माउंट है। इसे “वॉल्यूम” से खोलें।',
     'macOS could not mount {host} (error {status}).':
       'macOS {host} को माउंट नहीं कर सका (एरर {status})।',
     '{count} still to be read': '{count} अभी पढ़ने बाक़ी हैं',
@@ -5338,15 +5470,18 @@ export const hindi: Catalog = {
     'Disk images and packages in Downloads, older than a week':
       'डाउनलोड में एक हफ़्ते से पुरानी डिस्क इमेज और पैकेज',
     'Archives already extracted': 'पहले ही खोले जा चुके आर्काइव',
-    'The folder Extract Here made is beside them': '“यहीं एक्सट्रैक्ट करें” से बना फ़ोल्डर उनके साथ ही है',
+    'The folder Extract Here made is beside them':
+      '“यहीं एक्सट्रैक्ट करें” से बना फ़ोल्डर उनके साथ ही है',
     'Files over 1 GB': '1 GB से बड़ी फ़ाइलें',
     'The quickest space to win back': 'जगह ख़ाली करने का सबसे तेज़ तरीक़ा',
     'Screenshots on the Desktop': 'डेस्कटॉप पर स्क्रीनशॉट',
     'Captures that could share a folder': 'कैप्चर, जो एक ही फ़ोल्डर में रखे जा सकते हैं',
     'Old downloads': 'पुराने डाउनलोड',
-    'Files in Downloads unchanged for three months': 'डाउनलोड की वे फ़ाइलें जो तीन महीने से नहीं बदलीं',
+    'Files in Downloads unchanged for three months':
+      'डाउनलोड की वे फ़ाइलें जो तीन महीने से नहीं बदलीं',
     'PDFs over 10 MB': '10 MB से बड़े PDF',
-    'Optimize often makes them much smaller': '“ऑप्टिमाइज़ करें” इन्हें अक्सर काफ़ी छोटा कर देता है',
+    'Optimize often makes them much smaller':
+      '“ऑप्टिमाइज़ करें” इन्हें अक्सर काफ़ी छोटा कर देता है',
     'Files named as copies': 'कॉपी जैसे नाम वाली फ़ाइलें',
     'Names ending " copy" or "(1)"; Find duplicates compares contents':
       '“ copy” या “(1)” पर ख़त्म होने वाले नाम; “डुप्लिकेट ढूँढें” कॉन्टेंट की तुलना करता है',
@@ -5406,14 +5541,16 @@ export const hindi: Catalog = {
       'रेसिपी “{chosen}” अब मौजूद नहीं है। दूसरी क्रिया चुनें।',
     Suffix: 'प्रत्यय',
     'Replace with': 'इससे बदलें',
-    'Template fields: {name} {extension} {number}': 'टेम्पलेट के फ़ील्ड: {name} {extension} {number}',
+    'Template fields: {name} {extension} {number}':
+      'टेम्पलेट के फ़ील्ड: {name} {extension} {number}',
     'Letter case': 'अक्षरों का रूप',
     UPPERCASE: 'सभी बड़े अक्षर',
     'Title Case': 'हर शब्द का पहला अक्षर बड़ा',
     'Number padding': 'संख्या के अंक',
     'Find with regular expression': 'रेगुलर एक्सप्रेशन से ढूँढें',
     'Ignore case': 'छोटे-बड़े अक्षर अनदेखे करें',
-    'Read document metadata for template fields': 'टेम्पलेट के फ़ील्ड के लिए दस्तावेज़ का मेटाडेटा पढ़ें',
+    'Read document metadata for template fields':
+      'टेम्पलेट के फ़ील्ड के लिए दस्तावेज़ का मेटाडेटा पढ़ें',
     'Start numbering at': 'इस संख्या से शुरू करें',
     'Additional instructions': 'अतिरिक्त निर्देश',
     'Reads each book’s title and author from the file. Missing ones stay blank.':
@@ -5456,7 +5593,8 @@ export const hindi: Catalog = {
     'Export Summary': 'सारांश एक्सपोर्ट करें',
     'Summary.md': 'Summary.md',
     'Review Export': 'एक्सपोर्ट की समीक्षा करें',
-    '{proposalRequester} requested this action.': 'इस क्रिया का अनुरोध {proposalRequester} ने किया।',
+    '{proposalRequester} requested this action.':
+      'इस क्रिया का अनुरोध {proposalRequester} ने किया।',
     'And {count} more': 'और {count} अन्य',
     Reject: 'अस्वीकार करें',
     'From an agent': 'एजेंट से',
@@ -5474,7 +5612,8 @@ export const hindi: Catalog = {
     Reviewer: 'समीक्षक',
     Assignment: 'असाइनमेंट',
     'Add Evidence': 'साक्ष्य जोड़ें',
-    'Only this brief and its evidence are shared.': 'सिर्फ़ यह ब्रीफ़ और इसके साक्ष्य साझा होते हैं।',
+    'Only this brief and its evidence are shared.':
+      'सिर्फ़ यह ब्रीफ़ और इसके साक्ष्य साझा होते हैं।',
     'Inspect Window': 'विंडो की जाँच करें',
     'Select Region': 'हिस्सा चुनें',
     'Review Region': 'हिस्से की समीक्षा करें',
@@ -5633,7 +5772,8 @@ export const hindi: Catalog = {
     'What should the agents deliver? You can name each agent and its assignment.':
       'एजेंट क्या तैयार करें? आप हर एजेंट और उसके असाइनमेंट का नाम दे सकते हैं।',
     'Use Named Agents': 'नाम वाले एजेंट इस्तेमाल करें',
-    'Review suggested assignments before sending.': 'भेजने से पहले सुझाए गए असाइनमेंट की समीक्षा करें।',
+    'Review suggested assignments before sending.':
+      'भेजने से पहले सुझाए गए असाइनमेंट की समीक्षा करें।',
     Mode: 'मोड',
     'Installed clients use their signed-in accounts. They receive the brief in a private working folder with no project or terminal access.':
       'इंस्टॉल किए गए क्लाइंट अपने साइन-इन खाते इस्तेमाल करते हैं। उन्हें ब्रीफ़ एक निजी फ़ोल्डर में मिलता है, प्रोजेक्ट या टर्मिनल का ऐक्सेस नहीं।',
@@ -5657,7 +5797,8 @@ export const hindi: Catalog = {
       'दिखाए गए रन के बताए गए कुल आँकड़े। कोटा पिछली रिपोर्ट के अनुसार है और Viewer के बाहर बदल सकता है।',
     ' · {active} active': ' · {active} सक्रिय',
     'Cost unknown': 'लागत अज्ञात',
-    'US${value} reported for {costs} of {count}': '{count} में से {costs} के लिए US${value} बताया गया',
+    'US${value} reported for {costs} of {count}':
+      '{count} में से {costs} के लिए US${value} बताया गया',
     '{remainingPercent}% remaining as of {value}': '{value} तक {remainingPercent}% बाक़ी',
     ' · Reported reset {value}': ' · बताया गया रीसेट {value}',
     'No agent runs': 'कोई एजेंट रन नहीं',
@@ -5928,7 +6069,8 @@ export const hindi: Catalog = {
     'Attached context': 'अटैच किया गया संदर्भ',
     Context: 'संदर्भ',
     'Open {label}': '“{label}” खोलें',
-    'Drop files or folders here to add context.': 'संदर्भ जोड़ने के लिए फ़ाइलें या फ़ोल्डर यहाँ छोड़ें।',
+    'Drop files or folders here to add context.':
+      'संदर्भ जोड़ने के लिए फ़ाइलें या फ़ोल्डर यहाँ छोड़ें।',
     'Source Conversation': 'स्रोत बातचीत',
     'Inherited context': 'पिछली बातचीत का संदर्भ',
     'Taken from the quoted message; later messages aren’t included.':
@@ -5968,7 +6110,8 @@ export const hindi: Catalog = {
     'Background runs ({value})': 'बैकग्राउंड के रन ({value})',
     'Catch Up…': 'अब तक का हाल जानें…',
     'No matching sessions': 'मेल खाता कोई सत्र नहीं',
-    'Try another search or change the session filter.': 'दूसरी खोज आज़माएँ या सत्र का फ़िल्टर बदलें।',
+    'Try another search or change the session filter.':
+      'दूसरी खोज आज़माएँ या सत्र का फ़िल्टर बदलें।',
     'No project reported': 'कोई प्रोजेक्ट नहीं बताया गया',
     'Include {title}': '“{title}” शामिल करें',
     Attach: 'अटैच करें',
@@ -5996,11 +6139,13 @@ export const hindi: Catalog = {
       'इस सत्र का वर्कस्पेस बदल गया। फ़ाइल को उसके लिंक से फिर खोलें।',
     'No messages in this excerpt': 'इस अंश में कोई संदेश नहीं',
     'No messages reported': 'कोई संदेश नहीं बताया गया',
-    'Open the original conversation for its full history.': 'पूरी हिस्ट्री के लिए मूल बातचीत खोलें।',
+    'Open the original conversation for its full history.':
+      'पूरी हिस्ट्री के लिए मूल बातचीत खोलें।',
     'The agent reported its status only.': 'एजेंट ने सिर्फ़ अपनी स्थिति बताई।',
     'Saved locally. View Run shows the approved brief and results.':
       'इसी Mac पर सहेजा गया। “रन देखें” में स्वीकृत ब्रीफ़ और परिणाम दिखते हैं।',
-    'In memory. Copy the results before quitting.': 'मेमोरी में। बंद करने से पहले परिणाम कॉपी कर लें।',
+    'In memory. Copy the results before quitting.':
+      'मेमोरी में। बंद करने से पहले परिणाम कॉपी कर लें।',
     'Local history. Refresh from Agent Sessions to see changes.':
       'लोकल हिस्ट्री। बदलाव देखने के लिए “एजेंट सत्र” से रीफ़्रेश करें।',
     'Reports from the agent. Opening this never starts or resumes it.':
@@ -6071,7 +6216,8 @@ export const hindi: Catalog = {
     '{name} · Try a different request': '{name} · कोई दूसरा अनुरोध आज़माएँ',
     '{name} · ↩ asks, then runs the line · ⇥ edits it':
       '{name} · ↩ पूछकर लाइन चलाता है · ⇥ उसे संपादित करता है',
-    'Ask in words with a model from Settings → Models': 'सेटिंग्ज़ → मॉडल के किसी मॉडल से अपने शब्दों में पूछें',
+    'Ask in words with a model from Settings → Models':
+      'सेटिंग्ज़ → मॉडल के किसी मॉडल से अपने शब्दों में पूछें',
     'Continue in Chat': 'बातचीत में जारी रखें',
     'Commands call each other too deeply.': 'कमांड एक-दूसरे को बहुत गहराई तक चला रहे हैं।',
     'Branch tasks require Git actions, which are unavailable in this edition.':
@@ -6096,7 +6242,8 @@ export const hindi: Catalog = {
       'इसी Mac पर ट्रांसक्राइब किया गया; ऑडियो मेमोरी में ही रहा।',
     '{providerName} at {endpoint} using {model}': '{endpoint} पर {providerName}, मॉडल {model}',
     'Sent to {where} for transcription.': 'ट्रांसक्रिप्शन के लिए यहाँ भेजा गया: {where}।',
-    'Finishing sends the recording to {where}.': '“पूरा करें” चुनने पर रिकॉर्डिंग यहाँ जाएगी: {where}।',
+    'Finishing sends the recording to {where}.':
+      '“पूरा करें” चुनने पर रिकॉर्डिंग यहाँ जाएगी: {where}।',
     'Finish and Transcribe': 'पूरा करें और ट्रांसक्राइब करें',
     Finish: 'पूरा करें',
     'Edit as Text': 'टेक्स्ट के रूप में संपादित करें',
@@ -6138,7 +6285,8 @@ export const hindi: Catalog = {
     'Nothing at {path}.': '{path} पर कुछ नहीं है।',
     'No plane is active.': 'कोई पैनल सक्रिय नहीं है।',
     'There are {count} workspaces.': '{count} वर्कस्पेस हैं।',
-    '“{text}” starts {count} workspaces’ names.': '{count} वर्कस्पेस के नाम “{text}” से शुरू होते हैं।',
+    '“{text}” starts {count} workspaces’ names.':
+      '{count} वर्कस्पेस के नाम “{text}” से शुरू होते हैं।',
     'No workspace “{text}”.{value}': '“{text}” नाम का कोई वर्कस्पेस नहीं।{value}',
     'No {what} “{text}”.{value}': 'यह नहीं मिला: {what} “{text}”।{value}',
     'Workspace {index}': 'वर्कस्पेस {index}',
@@ -6173,9 +6321,11 @@ export const hindi: Catalog = {
       'इस सत्र में :{text} से “{line}” चलता है; इसे सेटिंग्ज़ → शॉर्टकट में रखा जा सकता है।',
     ':{text} forgotten this session.': 'इस सत्र में :{text} भुला दिया गया।',
     ':send-keys types into a terminal plane.': ':send-keys टर्मिनल पैनल में टाइप करता है।',
-    ':{verb} needs a pattern: *.md, or a query.': ':{verb} के लिए पैटर्न चाहिए: *.md, या कोई क्वेरी।',
+    ':{verb} needs a pattern: *.md, or a query.':
+      ':{verb} के लिए पैटर्न चाहिए: *.md, या कोई क्वेरी।',
     ':{verb} works in a files plane.': ':{verb} फ़ाइल पैनल में चलता है।',
-    'A mode’s name is lowercase: resize, panes.': 'मोड का नाम छोटे अक्षरों में होता है: resize, panes।',
+    'A mode’s name is lowercase: resize, panes.':
+      'मोड का नाम छोटे अक्षरों में होता है: resize, panes।',
     '“{written}” is not a key.': '“{written}” कोई कुंजी नहीं है।',
     'One to four keys, in turn.': 'एक से चार कुंजियाँ, एक के बाद एक।',
     'A key without the prefix needs ⌃, ⌥ or ⌘, or is an F-key.':
@@ -6193,12 +6343,14 @@ export const hindi: Catalog = {
     'These images are too large to compare here.': 'ये इमेज यहाँ तुलना के लिए बहुत बड़ी हैं।',
     "Viewer couldn't compare these images.": 'Viewer इन इमेज की तुलना नहीं कर सका।',
     "Viewer couldn't read one of the images.": 'Viewer इनमें से एक इमेज नहीं पढ़ सका।',
-    'Pixel comparison failed. Try another view.': 'पिक्सेल की तुलना नहीं हो सकी। दूसरा दृश्य आज़माएँ।',
+    'Pixel comparison failed. Try another view.':
+      'पिक्सेल की तुलना नहीं हो सकी। दूसरा दृश्य आज़माएँ।',
     'Images too large to compare': 'इमेज तुलना के लिए बहुत बड़ी हैं',
     'Use smaller images, or raise Image pixel limit in Settings → Previews.':
       'छोटी इमेज इस्तेमाल करें, या सेटिंग्ज़ → प्रीव्यू में “इमेज की पिक्सेल सीमा” बढ़ाएँ।',
     'Image dimensions unavailable': 'इमेज के आयाम उपलब्ध नहीं',
-    'Viewer couldn’t measure this image for comparison.': 'Viewer तुलना के लिए यह इमेज माप नहीं सका।',
+    'Viewer couldn’t measure this image for comparison.':
+      'Viewer तुलना के लिए यह इमेज माप नहीं सका।',
     "Can't compare these images": 'इन इमेज की तुलना नहीं की जा सकती',
     'An image could not be decoded.': 'एक इमेज डिकोड नहीं हो सकी।',
     'Empty side': 'ख़ाली साइड',
@@ -6250,7 +6402,8 @@ export const hindi: Catalog = {
     '{listText} could not be nested. Nothing was exported.':
       'इनकी नेस्टिंग नहीं हो सकी: {listText}। कुछ एक्सपोर्ट नहीं हुआ।',
     'Nesting {listText}…': 'नेस्टिंग जारी है: {listText}…',
-    'The nesting was canceled. Nothing was exported.': 'नेस्टिंग रद्द की गई। कुछ एक्सपोर्ट नहीं हुआ।',
+    'The nesting was canceled. Nothing was exported.':
+      'नेस्टिंग रद्द की गई। कुछ एक्सपोर्ट नहीं हुआ।',
     '{errorMessage} Nothing was exported.': '{errorMessage} कुछ एक्सपोर्ट नहीं हुआ।',
     'Starting…': 'शुरू हो रहा है…',
     'It failed.': 'यह पूरा नहीं हो सका।',
@@ -6286,9 +6439,11 @@ export const hindi: Catalog = {
     'Add a model in Settings': 'सेटिंग्ज़ में मॉडल जोड़ें',
     '{name} may receive {value}; this check also sends pictures.':
       '{name} को यह मिल सकता है: {value}; इस जाँच में तस्वीरें भी भेजी जाती हैं।',
-    '{name} may not receive file data yet.': '{name} को अभी फ़ाइलों का डेटा पाने की अनुमति नहीं है।',
+    '{name} may not receive file data yet.':
+      '{name} को अभी फ़ाइलों का डेटा पाने की अनुमति नहीं है।',
     'Allow pictures for {name}': '{name} को तस्वीरों की अनुमति दें',
-    'Enter {name}’s model ID in Settings → Models.': 'सेटिंग्ज़ → मॉडल में {name} का मॉडल ID डालें।',
+    'Enter {name}’s model ID in Settings → Models.':
+      'सेटिंग्ज़ → मॉडल में {name} का मॉडल ID डालें।',
     'Run Again': 'फिर से चलाएँ',
     'Check {countText}': 'जाँचें: {countText}',
     '{stale} The findings below are from before.': '{stale} नीचे के निष्कर्ष पहले के हैं।',
@@ -6316,7 +6471,8 @@ export const hindi: Catalog = {
     Requirement: 'आवश्यकता',
     'Source not found': 'स्रोत नहीं मिला',
     '· page {page}': '· पृष्ठ {page}',
-    'No quoted passage. Open the source to review it.': 'कोई उद्धृत अंश नहीं। समीक्षा के लिए स्रोत खोलें।',
+    'No quoted passage. Open the source to review it.':
+      'कोई उद्धृत अंश नहीं। समीक्षा के लिए स्रोत खोलें।',
     'Associated part: {name}.': 'संबंधित पार्ट: {name}।',
     'Edit Confirmation…': 'पुष्टि संपादित करें…',
     'Confirm from Source…': 'स्रोत से पुष्टि करें…',
@@ -6348,7 +6504,8 @@ export const hindi: Catalog = {
     'A folder for the shop: {countText} as evidence, the tour pointed at them, the check record':
       'वर्कशॉप के लिए फ़ोल्डर: साक्ष्य के रूप में {countText}, उन पर ले जाने वाला टूर, जाँच का रिकॉर्ड',
     ', and {listText}': ', और {listText}',
-    'Prepare the cut sheets to use your changes.': 'अपने बदलाव इस्तेमाल करने के लिए कट शीट तैयार करें।',
+    'Prepare the cut sheets to use your changes.':
+      'अपने बदलाव इस्तेमाल करने के लिए कट शीट तैयार करें।',
     'The handoff finished without a location. Check File Operations.':
       'हैंडऑफ़ पूरा हुआ, पर उसका स्थान नहीं मिला। “फ़ाइल ऑपरेशन” देखें।',
     'Nest and Export Handoff': 'नेस्ट करके हैंडऑफ़ एक्सपोर्ट करें',
@@ -6358,7 +6515,8 @@ export const hindi: Catalog = {
     'Compare the selected {compared} with {value}': 'चयनित {compared} की तुलना {value} से करें',
     'Show the check from {clockText}, before the job changed':
       '{clockText} की जाँच दिखाएँ, जॉब बदलने से पहले की',
-    '{countText}, {confirmed} confirmed by Viewer': '{countText}, {confirmed} की पुष्टि Viewer ने की',
+    '{countText}, {confirmed} confirmed by Viewer':
+      '{countText}, {confirmed} की पुष्टि Viewer ने की',
     'Show the check from {clockText}: {findings}': '{clockText} की जाँच दिखाएँ: {findings}',
     'A check reads at most {inventoryLimit} files.':
       'एक जाँच ज़्यादा से ज़्यादा {inventoryLimit} फ़ाइलें पढ़ती है।',
@@ -6366,7 +6524,8 @@ export const hindi: Catalog = {
       'एक जॉब फ़ोल्डर चुनें, या DXF पार्ट के साथ उसकी फ़ाइलें।',
     'Open a job folder, or select its files.': 'जॉब फ़ोल्डर खोलें, या उसकी फ़ाइलें चुनें।',
     'Viewer is still counting the files here.': 'Viewer अभी यहाँ की फ़ाइलें गिन रहा है।',
-    '{job} holds {value}: select it to check it.': '“{job}” में {value} है: जाँचने के लिए उसे चुनें।',
+    '{job} holds {value}: select it to check it.':
+      '“{job}” में {value} है: जाँचने के लिए उसे चुनें।',
     '{job} holds {listText}: select one to check it.':
       '“{job}” में {listText} हैं: जाँचने के लिए कोई एक चुनें।',
     'The selection holds no DXF or DWG file.': 'चयन में कोई DXF या DWG फ़ाइल नहीं है।',
@@ -6379,7 +6538,8 @@ export const hindi: Catalog = {
     'Nest {checkedJob}’s {countText} in a Layout plane, as the check reads them':
       '“{checkedJob}” की नेस्टिंग लेआउट पैनल में करें ({countText}), जैसा जाँच ने पढ़ा है',
     'There are no pieces to cut.': 'काटने के लिए कोई पीस नहीं है।',
-    'Enter the missing values under Cut sheets in the check.': 'जाँच में “कट शीट” के नीचे बाक़ी मान डालें।',
+    'Enter the missing values under Cut sheets in the check.':
+      'जाँच में “कट शीट” के नीचे बाक़ी मान डालें।',
     'prepare {checkedJob}’s cut sheets': '“{checkedJob}” की कट शीट तैयार करें',
     'Opened {countText} in a Layout plane': 'लेआउट पैनल में खोला गया: {countText}',
     '{countText} through {checkedJob}’s files': '“{checkedJob}” की फ़ाइलों से होकर {countText}',
@@ -6416,7 +6576,8 @@ export const hindi: Catalog = {
     '{name} may not receive pictures yet. Choose Allow pictures for {name} in the check panel, then {files}.':
       '{name} को अभी तस्वीरें पाने की अनुमति नहीं है। जाँच पैनल में “{name} को तस्वीरों की अनुमति दें” चुनें, फिर यह चुनें: {files}।',
     'The check closed before it was graded.': 'आकलन होने से पहले ही जाँच बंद हो गई।',
-    'Comparing the job with the check at {clockText}': 'जॉब की तुलना {clockText} की जाँच से हो रही है',
+    'Comparing the job with the check at {clockText}':
+      'जॉब की तुलना {clockText} की जाँच से हो रही है',
     'There is nothing to check.': 'जाँचने के लिए कुछ नहीं है।',
     'The check did not finish.': 'जाँच पूरी नहीं हुई।',
     'Select files or folders to stage.': 'स्टेज करने के लिए फ़ाइलें या फ़ोल्डर चुनें।',
@@ -6553,7 +6714,8 @@ export const hindi: Catalog = {
       'गाइड और संदर्भ, Viewer की इसी कॉपी से।',
     'Help Contents': 'सहायता की विषय-सूची',
     'This page is not in this version of Viewer': 'यह पृष्ठ Viewer के इस संस्करण में नहीं है',
-    'It may have been renamed or removed.': 'हो सकता है इसका नाम बदला गया हो या इसे हटा दिया गया हो।',
+    'It may have been renamed or removed.':
+      'हो सकता है इसका नाम बदला गया हो या इसे हटा दिया गया हो।',
     'Event details': 'इवेंट का विवरण',
     'Close event details': 'इवेंट का विवरण बंद करें',
     '{source} · Desktop service': '{source} · डेस्कटॉप सेवा',
@@ -6569,7 +6731,8 @@ export const hindi: Catalog = {
     'Go to Plane': 'पैनल पर जाएँ',
     'Go to Workspace': 'वर्कस्पेस पर जाएँ',
     'Copy Event ID': 'इवेंट ID कॉपी करें',
-    'The source is no longer open. Its event is kept.': 'स्रोत अब खुला नहीं है। उसका इवेंट रखा गया है।',
+    'The source is no longer open. Its event is kept.':
+      'स्रोत अब खुला नहीं है। उसका इवेंट रखा गया है।',
     'Export Journal': 'जर्नल एक्सपोर्ट करें',
     '{count} · {formatBytes} · JSON': '{count} · {formatBytes} · JSON',
     'This is exactly what is saved. It holds workspace, plane and task IDs, and no file names, paths, chats or terminal output.':
@@ -6594,7 +6757,8 @@ export const hindi: Catalog = {
     'Paused · Resume': 'रुका हुआ · फिर शुरू करें',
     'The end of the time range must follow its start. The previous results are kept.':
       'समय की रेंज का अंत उसकी शुरुआत के बाद होना चाहिए। पिछले परिणाम रखे गए हैं।',
-    'The source plane has closed. Its event is kept.': 'स्रोत पैनल बंद हो गया है। उसका इवेंट रखा गया है।',
+    'The source plane has closed. Its event is kept.':
+      'स्रोत पैनल बंद हो गया है। उसका इवेंट रखा गया है।',
     'Search Journal': 'जर्नल में खोजें',
     'Search events or IDs': 'इवेंट या ID खोजें',
     'Event source': 'इवेंट का स्रोत',
@@ -6626,7 +6790,8 @@ export const hindi: Catalog = {
       'जर्नल भर गया है। इसके इवेंट एक्सपोर्ट करें, फिर दोबारा रिकॉर्ड करने के लिए इसकी हिस्ट्री रद्दी में मूव करें। ',
     'Journal can’t record right now. Its history is kept, and everything else works. ':
       'जर्नल अभी रिकॉर्ड नहीं कर सकता। इसकी हिस्ट्री सुरक्षित है, और बाक़ी सब कुछ काम कर रहा है। ',
-    'Waiting for your choice about the history. ': 'हिस्ट्री के बारे में आपके फ़ैसले का इंतज़ार है। ',
+    'Waiting for your choice about the history. ':
+      'हिस्ट्री के बारे में आपके फ़ैसले का इंतज़ार है। ',
     'Loading Journal…': 'जर्नल लोड हो रहा है…',
     'No matching events': 'मेल खाता कोई इवेंट नहीं',
     'No activity recorded yet': 'अभी कोई गतिविधि दर्ज नहीं हुई',
@@ -6650,7 +6815,8 @@ export const hindi: Catalog = {
       'यह ट्रांसक्रिप्ट भर चुकी है। इसे सहेजें, फिर नई शुरू करने के लिए साफ़ करें।',
     'The live transcript could not start. Try again.':
       'लाइव ट्रांसक्रिप्ट शुरू नहीं हो सकी। फिर कोशिश करें।',
-    'The live transcript did not start. Try again.': 'लाइव ट्रांसक्रिप्ट शुरू नहीं हुई। फिर कोशिश करें।',
+    'The live transcript did not start. Try again.':
+      'लाइव ट्रांसक्रिप्ट शुरू नहीं हुई। फिर कोशिश करें।',
     'Live transcript{value}.{extension}': 'लाइव ट्रांसक्रिप्ट{value}.{extension}',
     Listening: 'सुन रहा है',
     'Writing what was heard…': 'सुना हुआ लिखा जा रहा है…',
@@ -6698,7 +6864,8 @@ export const hindi: Catalog = {
       'पैनल बंद होने पर भी सर्वर चलते रहते हैं। यहाँ किसी को रोकें या उसके कंट्रोल फिर से खोलें।',
     'Show Plane': 'पैनल दिखाएँ',
     'No local servers in this window.': 'इस विंडो में कोई लोकल सर्वर नहीं है।',
-    'Start this server before using its controls.': 'इसके कंट्रोल इस्तेमाल करने से पहले यह सर्वर शुरू करें।',
+    'Start this server before using its controls.':
+      'इसके कंट्रोल इस्तेमाल करने से पहले यह सर्वर शुरू करें।',
     'The server reply no longer belongs to this plane. Refresh again.':
       'सर्वर का जवाब अब इस पैनल का नहीं है। फिर से रीफ़्रेश करें।',
     'This server plane has closed.': 'यह सर्वर पैनल बंद हो गया है।',
@@ -6731,8 +6898,10 @@ export const hindi: Catalog = {
       '“कमांड” में “नया नोट पैनल” या “नया चेकलिस्ट पैनल” से बनाएँ। पैनल बंद करने पर भी नोट यहाँ रहता है।',
     'Markdown note': 'Markdown नोट',
     'Move {title} to Trash': '“{title}” रद्दी में मूव करें',
-    'A new task can only start with a blank note.': 'नया टास्क सिर्फ़ ख़ाली नोट से शुरू हो सकता है।',
-    'This note view already belongs to another document.': 'यह नोट दृश्य पहले से दूसरे दस्तावेज़ का है।',
+    'A new task can only start with a blank note.':
+      'नया टास्क सिर्फ़ ख़ाली नोट से शुरू हो सकता है।',
+    'This note view already belongs to another document.':
+      'यह नोट दृश्य पहले से दूसरे दस्तावेज़ का है।',
     'This note was moved to Trash.': 'यह नोट रद्दी में मूव किया जा चुका है।',
     'Viewer couldn’t open this note.': 'Viewer यह नोट नहीं खोल सका।',
     'Untitled note': 'बिना शीर्षक का नोट',
@@ -6808,7 +6977,8 @@ export const hindi: Catalog = {
     "Viewer couldn't show this page. Try again.": 'Viewer यह पृष्ठ नहीं दिखा सका। फिर कोशिश करें।',
     'Reading page…': 'पृष्ठ पढ़ा जा रहा है…',
     Merged: 'मर्ज किया हुआ',
-    'PDF Tools takes up to 16 PDFs at once.': '“PDF टूल” एक बार में ज़्यादा से ज़्यादा 16 PDF लेता है।',
+    'PDF Tools takes up to 16 PDFs at once.':
+      '“PDF टूल” एक बार में ज़्यादा से ज़्यादा 16 PDF लेता है।',
     'PDF Tools takes up to 1,000 pages at once. Choose a smaller document.':
       '“PDF टूल” एक बार में ज़्यादा से ज़्यादा 1,000 पृष्ठ लेता है। छोटा दस्तावेज़ चुनें।',
     'Split up to 100 pages at once. Choose a smaller range.':
@@ -6875,7 +7045,8 @@ export const hindi: Catalog = {
     '{host} is not a saved server yet. Add it in Settings → Servers, then connect: Viewer saves servers only there.':
       '{host} अभी सहेजा गया सर्वर नहीं है। उसे सेटिंग्ज़ → सर्वर में जोड़ें, फिर कनेक्ट करें: Viewer सर्वर सिर्फ़ वहीं सहेजता है।',
     'That server is no longer saved.': 'वह सर्वर अब सहेजा हुआ नहीं है।',
-    'This action is not available in a folder on a server.': 'यह क्रिया सर्वर के फ़ोल्डर में उपलब्ध नहीं है।',
+    'This action is not available in a folder on a server.':
+      'यह क्रिया सर्वर के फ़ोल्डर में उपलब्ध नहीं है।',
     'Copy Server Path': 'सर्वर का पाथ कॉपी करें',
     'Move to Server Trash…': 'सर्वर की रद्दी में मूव करें…',
     'Undo Move of {movedItems} to Server Trash': 'सर्वर की रद्दी से वापस लाएँ: {movedItems}',
@@ -6938,10 +7109,12 @@ export const hindi: Catalog = {
     'Host key changed': 'होस्ट कुंजी बदल गई',
     'Can’t be reached': 'संपर्क नहीं हो सका',
     Servers: 'सर्वर',
-    'This copy of Viewer does not connect to servers': 'Viewer की यह कॉपी सर्वर से कनेक्ट नहीं होती',
+    'This copy of Viewer does not connect to servers':
+      'Viewer की यह कॉपी सर्वर से कनेक्ट नहीं होती',
     'Reading saved servers…': 'सहेजे गए सर्वर पढ़े जा रहे हैं…',
     'This server is no longer saved': 'यह सर्वर अब सहेजा हुआ नहीं है',
-    'Add it again in Settings to open its folders.': 'इसके फ़ोल्डर खोलने के लिए इसे सेटिंग्ज़ में फिर से जोड़ें।',
+    'Add it again in Settings to open its folders.':
+      'इसके फ़ोल्डर खोलने के लिए इसे सेटिंग्ज़ में फिर से जोड़ें।',
     'Open Settings': 'सेटिंग्ज़ खोलें',
     'Connecting to {name}…': '{name} से कनेक्ट हो रहा है…',
     'Reconnecting to {name}…': '{name} से फिर कनेक्ट हो रहा है…',
@@ -6952,7 +7125,8 @@ export const hindi: Catalog = {
     'Viewer asks for the password or the key’s passphrase on this window.':
       'Viewer पासवर्ड या कुंजी का पासफ़्रेज़ इसी विंडो पर माँगता है।',
     'Sign In…': 'साइन इन करें…',
-    '{address} has not answered since {clock}.': '{address} ने {clock} के बाद से जवाब नहीं दिया है।',
+    '{address} has not answered since {clock}.':
+      '{address} ने {clock} के बाद से जवाब नहीं दिया है।',
     'Can’t reach {name}': '{name} तक नहीं पहुँचा जा सका',
     'Check the address ({address}), your network, and that the server accepts SSH connections.':
       'पता ({address}) और अपना नेटवर्क जाँचें, और यह भी कि सर्वर SSH कनेक्शन स्वीकार करता है।',
@@ -7080,7 +7254,8 @@ export const hindi: Catalog = {
     Installed: 'इंस्टॉल है',
     'Not installed': 'इंस्टॉल नहीं है',
     'Installing {name}': '{name} इंस्टॉल हो रहा है',
-    'Downloaded {formatBytes} of {formatBytes2}…': '{formatBytes2} में से {formatBytes} डाउनलोड हुआ…',
+    'Downloaded {formatBytes} of {formatBytes2}…':
+      '{formatBytes2} में से {formatBytes} डाउनलोड हुआ…',
     'Checking the download…': 'डाउनलोड जाँचा जा रहा है…',
     'Preparing model…': 'मॉडल तैयार हो रहा है…',
     'Cancel Download': 'डाउनलोड रद्द करें',
@@ -7122,18 +7297,22 @@ export const hindi: Catalog = {
       'रिकॉर्डिंग शुरू नहीं हो सकी। सेटिंग्ज़ → स्पीच में अपना माइक्रोफ़ोन जाँचें और फिर कोशिश करें।',
     'The speech engine did not return a transcript.': 'स्पीच इंजन से कोई ट्रांसक्रिप्ट नहीं मिली।',
     'The recording did not start. Try again.': 'रिकॉर्डिंग शुरू नहीं हुई। फिर कोशिश करें।',
-    'Return to Viewer and start recording again.': 'Viewer पर लौटें और फिर से रिकॉर्डिंग शुरू करें।',
-    'Recording stopped. Start again when you are ready.': 'रिकॉर्डिंग रुक गई। तैयार हों तो फिर शुरू करें।',
+    'Return to Viewer and start recording again.':
+      'Viewer पर लौटें और फिर से रिकॉर्डिंग शुरू करें।',
+    'Recording stopped. Start again when you are ready.':
+      'रिकॉर्डिंग रुक गई। तैयार हों तो फिर शुरू करें।',
     'Recording stopped when Viewer lost focus. Start again when you are ready.':
       'Viewer से फ़ोकस हटने पर रिकॉर्डिंग रुक गई। तैयार हों तो फिर शुरू करें।',
     'Viewer could not start': 'Viewer शुरू नहीं हो सका',
     'This task area no longer exists. Open Tasks… to choose another.':
       'यह टास्क क्षेत्र अब मौजूद नहीं है। दूसरा चुनने के लिए “टास्क…” खोलें।',
-    'The workspace changed. Reopen the task area.': 'वर्कस्पेस बदल गया। टास्क क्षेत्र फिर से खोलें।',
+    'The workspace changed. Reopen the task area.':
+      'वर्कस्पेस बदल गया। टास्क क्षेत्र फिर से खोलें।',
     'Choose an ordinary folder for this task.': 'इस टास्क के लिए कोई सामान्य फ़ोल्डर चुनें।',
     'A different task already uses this ID.': 'यह ID पहले से किसी दूसरे टास्क का है।',
     'The task note does not match its checkout.': 'टास्क का नोट उसके चेकआउट से मेल नहीं खाता।',
-    'A workspace supports up to 50 task areas.': 'एक वर्कस्पेस में ज़्यादा से ज़्यादा 50 टास्क क्षेत्र हो सकते हैं।',
+    'A workspace supports up to 50 task areas.':
+      'एक वर्कस्पेस में ज़्यादा से ज़्यादा 50 टास्क क्षेत्र हो सकते हैं।',
     'The task overview is missing.': 'टास्क का ओवरव्यू नहीं मिला।',
     'The folder this started from changed. Try again from its plane.':
       'जिस फ़ोल्डर से यह शुरू हुआ था वह बदल गया। उसके पैनल से फिर कोशिश करें।',
@@ -7170,7 +7349,8 @@ export const hindi: Catalog = {
     Scratch: 'स्क्रैच',
     Media: 'मीडिया',
     'This task area is gone': 'यह टास्क क्षेत्र अब नहीं है',
-    'Open Tasks… to choose a saved task area.': 'सहेजा गया टास्क क्षेत्र चुनने के लिए “टास्क…” खोलें।',
+    'Open Tasks… to choose a saved task area.':
+      'सहेजा गया टास्क क्षेत्र चुनने के लिए “टास्क…” खोलें।',
     'Folder task': 'फ़ोल्डर टास्क',
     '· checked {value}': '· {value} को जाँचा गया',
     'Refresh Checkout': 'चेकआउट रीफ़्रेश करें',
@@ -7189,7 +7369,8 @@ export const hindi: Catalog = {
     'Plane closed': 'पैनल बंद है',
     'Created task “{name}”. Its terminal is stopped.':
       '“{name}” टास्क बनाया गया। उसका टर्मिनल रुका हुआ है।',
-    'Canceled. Your choices are still here to edit.': 'रद्द किया गया। आपके चुनाव संपादन के लिए यहीं हैं।',
+    'Canceled. Your choices are still here to edit.':
+      'रद्द किया गया। आपके चुनाव संपादन के लिए यहीं हैं।',
     'Preparing the task… Confirm in the dialog to continue.':
       'टास्क तैयार हो रहा है… जारी रखने के लिए डायलॉग में पुष्टि करें।',
     'Workspace not found': 'वर्कस्पेस नहीं मिला',
@@ -7239,7 +7420,8 @@ export const hindi: Catalog = {
     'Open a files plane to create a task.': 'टास्क बनाने के लिए फ़ाइल पैनल खोलें।',
     'Reading saved receipts…': 'सहेजी गई रसीदें पढ़ी जा रही हैं…',
     'No matching commands.': 'मेल खाता कोई कमांड नहीं।',
-    'Commands you run from a folder are listed here.': 'फ़ोल्डर से चलाए गए आपके कमांड यहाँ दिखते हैं।',
+    'Commands you run from a folder are listed here.':
+      'फ़ोल्डर से चलाए गए आपके कमांड यहाँ दिखते हैं।',
     'Show {min} More Commands': '{min} और कमांड दिखाएँ',
     'Declared commands': 'घोषित कमांड',
     'Last run': 'आख़िरी रन',
@@ -7269,7 +7451,8 @@ export const hindi: Catalog = {
     'Open Receipt': 'रसीद खोलें',
     'Enter a shell command…': 'शेल कमांड डालें…',
     '↩ to run · ⇧↩ for a new line': '↩ से चलाएँ · ⇧↩ से नई लाइन',
-    'Use a terminal for interactive programs.': 'इंटरैक्टिव प्रोग्राम के लिए टर्मिनल इस्तेमाल करें।',
+    'Use a terminal for interactive programs.':
+      'इंटरैक्टिव प्रोग्राम के लिए टर्मिनल इस्तेमाल करें।',
     'Command output': 'कमांड का आउटपुट',
     'Waiting for output…': 'आउटपुट का इंतज़ार है…',
     'No output.': 'कोई आउटपुट नहीं।',
@@ -7279,7 +7462,8 @@ export const hindi: Catalog = {
     'Save Command as Action': 'कमांड को क्रिया के रूप में सहेजें',
     'Run Command': 'कमांड चलाएँ',
     'Action name': 'क्रिया का नाम',
-    'Review and add this command in Settings.': 'सेटिंग्ज़ में इस कमांड की समीक्षा करें और इसे जोड़ें।',
+    'Review and add this command in Settings.':
+      'सेटिंग्ज़ में इस कमांड की समीक्षा करें और इसे जोड़ें।',
     'Shell syntax works. Commands and their output are kept in Command History. Use a terminal for interactive programs.':
       'शेल सिंटैक्स चलता है। कमांड और उनके आउटपुट “कमांड हिस्ट्री” में रखे जाते हैं। इंटरैक्टिव प्रोग्राम के लिए टर्मिनल इस्तेमाल करें।',
     'Recent commands': 'हालिया कमांड',
@@ -7351,7 +7535,8 @@ export const hindi: Catalog = {
     'the DXF part': 'DXF पार्ट',
     'Save “{checkedJob} handoff” in the job’s folder, nesting first what no Layout plane has':
       'जॉब के फ़ोल्डर में “{checkedJob} handoff” सहेजें; जो किसी लेआउट पैनल में नहीं है उसकी नेस्टिंग पहले करें',
-    'Save “{checkedJob} handoff” in the job’s folder': 'जॉब के फ़ोल्डर में “{checkedJob} handoff” सहेजें',
+    'Save “{checkedJob} handoff” in the job’s folder':
+      'जॉब के फ़ोल्डर में “{checkedJob} handoff” सहेजें',
     '{count} wasn’t recorded this session.': 'इस सत्र में {count} दर्ज नहीं हुआ।',
     '{count} weren’t recorded this session.': 'इस सत्र में {count} दर्ज नहीं हुए।',
     'Keys after {prefix}': '{prefix} के बाद की कुंजियाँ',
@@ -7360,7 +7545,8 @@ export const hindi: Catalog = {
       'यह चेकलिस्ट और इसके खुले दृश्य बंद हो जाएँगे, और यह रद्दी में जाएगी।',
     'This note and its open views close, and it moves to the Trash.':
       'यह नोट और इसके खुले दृश्य बंद हो जाएँगे, और यह रद्दी में जाएगा।',
-    '{count} indexed in {count2} · indexing': 'इंडेक्स हुआ: {count}, जगह: {count2} · इंडेक्सिंग जारी है',
+    '{count} indexed in {count2} · indexing':
+      'इंडेक्स हुआ: {count}, जगह: {count2} · इंडेक्सिंग जारी है',
     '{count} indexed in {count2}': 'इंडेक्स हुआ: {count}, जगह: {count2}',
     '{items} is in the Trash on {name}.': '{name} की रद्दी में है: {items}।',
     '{items} are in the Trash on {name}.': '{name} की रद्दी में हैं: {items}।',
@@ -7381,7 +7567,8 @@ export const hindi: Catalog = {
     'Terminal profile {stringify}': 'टर्मिनल प्रोफ़ाइल {stringify}',
     'Run “{name}” for the first time?': '“{name}” पहली बार चलाएँ?',
     'Use this tmux program for the first time?': 'यह tmux प्रोग्राम पहली बार इस्तेमाल करें?',
-    'Open terminals with this application for the first time?': 'इस ऐप्लिकेशन से पहली बार टर्मिनल खोलें?',
+    'Open terminals with this application for the first time?':
+      'इस ऐप्लिकेशन से पहली बार टर्मिनल खोलें?',
     'Interrupted task. Review its recorded paths before restoring or continuing.':
       'टास्क बीच में रुक गया। बहाल करने या जारी रखने से पहले इसके दर्ज पाथ की समीक्षा करें।',
     'Interrupted task. Its recovery log could not be read':
@@ -7453,14 +7640,16 @@ export const hindi: Catalog = {
       'इस फ़ाइल में कमांड, सहेजा गया आउटपुट और रन का विवरण है। इसे मूव करने से कमांड के परिणामों पर असर नहीं पड़ता।',
     'Only this unfinished model file will move. Viewer keeps installed models and the original import file.':
       'सिर्फ़ मॉडल की यह अधूरी फ़ाइल मूव होगी। Viewer इंस्टॉल किए गए मॉडल और इंपोर्ट की मूल फ़ाइल रखता है।',
-    'Index configuration failed: {errorMessage}': 'इंडेक्स का कॉन्फ़िगरेशन विफल रहा: {errorMessage}',
+    'Index configuration failed: {errorMessage}':
+      'इंडेक्स का कॉन्फ़िगरेशन विफल रहा: {errorMessage}',
     'Allow the shared agent connection more?': 'साझा एजेंट कनेक्शन को और अनुमतियाँ दें?',
     'Clients with Viewer’s agent token will also have: {join}.':
       'Viewer के एजेंट टोकन वाले क्लाइंट को ये अनुमतियाँ भी मिलेंगी: {join}।',
     'Allow local agent clients to use Viewer?': 'लोकल एजेंट क्लाइंट को Viewer इस्तेमाल करने दें?',
     'No folder is authorized yet: add one in Settings → Agents.':
       'अभी किसी फ़ोल्डर की अनुमति नहीं है: सेटिंग्ज़ → एजेंट में जोड़ें।',
-    'The workspace closed before completing the action.': 'क्रिया पूरी होने से पहले वर्कस्पेस बंद हो गया।',
+    'The workspace closed before completing the action.':
+      'क्रिया पूरी होने से पहले वर्कस्पेस बंद हो गया।',
     'The application closed before completing the action.':
       'क्रिया पूरी होने से पहले ऐप्लिकेशन बंद हो गया।',
     'Choose a new name. Journal exports keep existing files.':
@@ -7521,8 +7710,10 @@ export const hindi: Catalog = {
       'यह फ़ाइल हंक की समीक्षा की 20,000 लाइनों की सीमा से बड़ी है। फ़ाइल देखने के लिए डिफ़ खोलें।',
     'Conflicts, renames, mode changes and binary files need whole-file review.':
       'टकराव, नाम बदलने, मोड बदलने और बाइनरी फ़ाइलों के लिए पूरी फ़ाइल की समीक्षा चाहिए।',
-    'No text hunks are available for this file.': 'इस फ़ाइल के लिए टेक्स्ट का कोई हंक उपलब्ध नहीं है।',
-    'A bare repository has no working files.': 'Bare रिपॉज़िटरी में काम करने की फ़ाइलें नहीं होतीं।',
+    'No text hunks are available for this file.':
+      'इस फ़ाइल के लिए टेक्स्ट का कोई हंक उपलब्ध नहीं है।',
+    'A bare repository has no working files.':
+      'Bare रिपॉज़िटरी में काम करने की फ़ाइलें नहीं होतीं।',
     'Folder missing. Git still lists this worktree, but its folder is gone.':
       'फ़ोल्डर नहीं मिला। यह वर्कट्री अब भी Git की सूची में है, पर उसका फ़ोल्डर नहीं है।',
     'This checkout is missing, inaccessible or its Git pointer is invalid.':
@@ -7573,7 +7764,8 @@ export const hindi: Catalog = {
       'सिर्फ़ इमेज का हेडर देखा गया; पिक्सेल और OCR का विश्लेषण नहीं हुआ।',
     'The reader limit was reached; unexamined content may contain more results.':
       'पढ़ने की सीमा आ गई; जो कॉन्टेंट नहीं देखा गया उसमें और परिणाम हो सकते हैं।',
-    'Choose an absolute local file or folder path.': 'किसी लोकल फ़ाइल या फ़ोल्डर का पूरा पाथ चुनें।',
+    'Choose an absolute local file or folder path.':
+      'किसी लोकल फ़ाइल या फ़ोल्डर का पूरा पाथ चुनें।',
     'Folder access was revoked. Choose the folder again to allow access.':
       'फ़ोल्डर का ऐक्सेस वापस ले लिया गया। ऐक्सेस देने के लिए फ़ोल्डर फिर से चुनें।',
     'Choose Application': 'ऐप्लिकेशन चुनें',
@@ -7609,7 +7801,8 @@ export const hindi: Catalog = {
       'इसके बाद क्रिया चलाने का एजेंट का अनुरोध आपकी फ़ाइलों का डेटा यहाँ भेजता है:\n{modelEndpoint}\n\nइसे आप सेटिंग्ज़ → मॉडल में बंद कर सकते हैं।',
     'Server folders are available only to the person using Viewer.':
       'सर्वर के फ़ोल्डर सिर्फ़ Viewer इस्तेमाल करने वाले व्यक्ति के लिए उपलब्ध हैं।',
-    'The server connection window is no longer available.': 'सर्वर कनेक्शन की विंडो अब उपलब्ध नहीं है।',
+    'The server connection window is no longer available.':
+      'सर्वर कनेक्शन की विंडो अब उपलब्ध नहीं है।',
     'Server connections are available only to the person using Viewer.':
       'सर्वर के कनेक्शन सिर्फ़ Viewer इस्तेमाल करने वाले व्यक्ति के लिए उपलब्ध हैं।',
     'Export configuration': 'कॉन्फ़िगरेशन एक्सपोर्ट करें',
@@ -7629,7 +7822,8 @@ export const hindi: Catalog = {
       'आर्काइव का कॉन्टेंट उसकी फ़ाइलों की सूची से मेल नहीं खाता। कुछ एक्सट्रैक्ट नहीं हुआ।',
     'This checkpoint needs more space than checkpoints have left. Delete an older checkpoint, then try again.':
       'इस चेकपॉइंट को चेकपॉइंट के लिए बची जगह से ज़्यादा जगह चाहिए। कोई पुराना चेकपॉइंट डिलीट करें, फिर कोशिश करें।',
-    'Remove an older checkpoint before creating another.': 'नया चेकपॉइंट बनाने से पहले कोई पुराना हटाएँ।',
+    'Remove an older checkpoint before creating another.':
+      'नया चेकपॉइंट बनाने से पहले कोई पुराना हटाएँ।',
     'A file operation record couldn’t be read, so that operation can’t be undone. Viewer kept the record at {kept}. ({message})':
       'फ़ाइल ऑपरेशन का एक रिकॉर्ड नहीं पढ़ा जा सका, इसलिए उस ऑपरेशन को पहले जैसा नहीं किया जा सकता। Viewer ने रिकॉर्ड यहाँ रखा है: {kept}। ({message})',
     'Recent file operation history couldn’t be read, so earlier operations can’t be undone. Viewer kept it at {kept}.':
@@ -7709,7 +7903,8 @@ export const hindi: Catalog = {
     'Recovery content was kept at {path}.': 'रिकवरी का कॉन्टेंट यहाँ रखा गया: {path}।',
     'The recovery folder was kept at {path}: {errorMessage}':
       'रिकवरी का फ़ोल्डर यहाँ रखा गया: {path}: {errorMessage}',
-    'Choose a destination. Existing files will be kept.': 'गंतव्य चुनें। मौजूदा फ़ाइलें बनी रहेंगी।',
+    'Choose a destination. Existing files will be kept.':
+      'गंतव्य चुनें। मौजूदा फ़ाइलें बनी रहेंगी।',
     'Allow access to {name} Trash': '“{name}” की रद्दी के ऐक्सेस की अनुमति दें',
     'Select {path}. The folder is hidden; use Command-Shift-G to enter this exact path.':
       '{path} चुनें। यह फ़ोल्डर छिपा हुआ है; ठीक यही पाथ डालने के लिए Command-Shift-G दबाएँ।',
@@ -7748,8 +7943,10 @@ export const hindi: Catalog = {
     'Image count exceeds the preview limit.': 'इमेज की संख्या प्रीव्यू की सीमा से ज़्यादा है।',
     'This embedded drawing is not supported.': 'एम्बेड की गई यह ड्रॉइंग समर्थित नहीं है।',
     'External images are not loaded.': 'बाहरी इमेज लोड नहीं की जातीं।',
-    'An embedded image is missing from this document.': 'इस दस्तावेज़ में एम्बेड की गई एक इमेज नहीं मिली।',
-    'Only embedded PNG and JPEG images are shown.': 'सिर्फ़ एम्बेड की गई PNG और JPEG इमेज दिखाई जाती हैं।',
+    'An embedded image is missing from this document.':
+      'इस दस्तावेज़ में एम्बेड की गई एक इमेज नहीं मिली।',
+    'Only embedded PNG and JPEG images are shown.':
+      'सिर्फ़ एम्बेड की गई PNG और JPEG इमेज दिखाई जाती हैं।',
     'The embedded image exceeds the 8 MiB preview limit.':
       'एम्बेड की गई इमेज प्रीव्यू की 8 MiB सीमा से बड़ी है।',
     'Additional images': 'अतिरिक्त इमेज',
@@ -7791,9 +7988,11 @@ export const hindi: Catalog = {
     'Connect to this server first.': 'पहले इस सर्वर से कनेक्ट करें।',
     'The item this link points to is not there.': 'यह लिंक जिस आइटम पर ले जाता है वह वहाँ नहीं है।',
     'The link could not be followed.': 'लिंक का आइटम नहीं खोजा जा सका।',
-    'The file changed on the server while Viewer read it.': 'Viewer के पढ़ते समय सर्वर पर फ़ाइल बदल गई।',
+    'The file changed on the server while Viewer read it.':
+      'Viewer के पढ़ते समय सर्वर पर फ़ाइल बदल गई।',
     'The file is no longer on the server.': 'फ़ाइल अब सर्वर पर नहीं है।',
-    'Server connections are not available in this build.': 'इस बिल्ड में सर्वर के कनेक्शन उपलब्ध नहीं हैं।',
+    'Server connections are not available in this build.':
+      'इस बिल्ड में सर्वर के कनेक्शन उपलब्ध नहीं हैं।',
     'The server would not make a Trash folder: {reasonOf}':
       'सर्वर ने रद्दी का फ़ोल्डर नहीं बनाया: {reasonOf}',
     'The server would not write the Trash record: {reasonOf}':
@@ -7811,11 +8010,13 @@ export const hindi: Catalog = {
     'The server answered with something else.': 'सर्वर से कुछ और ही जवाब मिला।',
     'This Mac’s disk is full.': 'इस Mac की डिस्क भर गई है।',
     'The disk on this Mac is read-only.': 'इस Mac की डिस्क सिर्फ़ पढ़ने के लिए है।',
-    'This Mac does not let Viewer use that place.': 'यह Mac Viewer को वह जगह इस्तेमाल नहीं करने देता।',
+    'This Mac does not let Viewer use that place.':
+      'यह Mac Viewer को वह जगह इस्तेमाल नहीं करने देता।',
     'Another item took its place on this Mac.': 'इस Mac पर उसकी जगह कोई दूसरा आइटम आ गया।',
     'Its place on this Mac is no longer there.': 'इस Mac पर उसकी जगह अब मौजूद नहीं है।',
     'This Mac’s disk could not be read or written.': 'इस Mac की डिस्क पढ़ी या लिखी नहीं जा सकी।',
-    'The file on this Mac became shorter while it was sent.': 'भेजते समय इस Mac की फ़ाइल छोटी हो गई।',
+    'The file on this Mac became shorter while it was sent.':
+      'भेजते समय इस Mac की फ़ाइल छोटी हो गई।',
     'The file on this Mac changed before it was sent.': 'भेजने से पहले इस Mac की फ़ाइल बदल गई।',
     'The file on this Mac changed while it was sent.': 'भेजते समय इस Mac की फ़ाइल बदल गई।',
     'The server file changed before it was copied.': 'कॉपी होने से पहले सर्वर की फ़ाइल बदल गई।',
@@ -7884,7 +8085,8 @@ export const hindi: Catalog = {
       'कमांड का टर्मिनल अपना नतीजा बताने से पहले ही रुक गया।',
     'Terminal process stopped. Reopen the terminal to start a fresh shell.':
       'टर्मिनल की प्रोसेस रुक गई। नया शेल शुरू करने के लिए टर्मिनल फिर से खोलें।',
-    'Terminal stopped because folder access changed.': 'फ़ोल्डर का ऐक्सेस बदलने से टर्मिनल रुक गया।',
+    'Terminal stopped because folder access changed.':
+      'फ़ोल्डर का ऐक्सेस बदलने से टर्मिनल रुक गया।',
     'Writing the corrected copy': 'सुधारी गई कॉपी लिखी जा रही है',
     'Measuring the corrected copy again': 'सुधारी गई कॉपी फिर से मापी जा रही है',
     'This layout is too large for one PDF. Choose a lower resolution or fewer pages.':
@@ -7910,7 +8112,8 @@ export const hindi: Catalog = {
     'Drawing the text': 'टेक्स्ट बनाया जा रहा है',
     'Writing the copy': 'कॉपी लिखी जा रही है',
     'PDF ready': 'PDF तैयार है',
-    'Recompressing scan {count} of {count2}': '{count2} में से स्कैन {count} फिर से कंप्रेस हो रहा है',
+    'Recompressing scan {count} of {count2}':
+      '{count2} में से स्कैन {count} फिर से कंप्रेस हो रहा है',
     'Inspecting PDF sources': 'PDF के स्रोत देखे जा रहे हैं',
     'Assembling PDF pages': 'PDF के पृष्ठ जोड़े जा रहे हैं',
     'Writing compact PDF · quality {quality}': 'कॉम्पैक्ट PDF लिखा जा रहा है · क्वॉलिटी {quality}',
@@ -7931,7 +8134,8 @@ export const hindi: Catalog = {
     'Viewer is up to date': 'Viewer अप-टू-डेट है',
     'Version {installedName} is the latest version.': 'संस्करण {installedName} ही नवीनतम है।',
     'Viewer {version} is available': 'Viewer {version} उपलब्ध है',
-    'You have version {installedName}.\n\n{notes}': 'आपके पास संस्करण {installedName} है।\n\n{notes}',
+    'You have version {installedName}.\n\n{notes}':
+      'आपके पास संस्करण {installedName} है।\n\n{notes}',
     'Viewer {version} needs macOS {minimumSystemVersion} or later':
       'Viewer {version} के लिए macOS {minimumSystemVersion} या उसके बाद का संस्करण चाहिए',
     'This Mac has macOS {systemVersion}. Version {installedName} keeps working.':
@@ -8062,12 +8266,14 @@ export const hindi: Catalog = {
     'Save every edited file': 'संपादित की गई हर फ़ाइल सहेजें',
     'Save, then close the plane': 'सहेजें, फिर पैनल बंद करें',
     'Save if changed, then close the plane': 'बदलाव हों तो सहेजें, फिर पैनल बंद करें',
-    'Open a path as a plane, a text file for editing': 'पाथ को पैनल में खोलें, टेक्स्ट फ़ाइल को संपादन के लिए',
+    'Open a path as a plane, a text file for editing':
+      'पाथ को पैनल में खोलें, टेक्स्ट फ़ाइल को संपादन के लिए',
     'Show a folder in this files plane; home without one':
       'इस फ़ाइल पैनल में फ़ोल्डर दिखाएँ; पाथ न हो तो होम',
     'Show this plane’s folder': 'इस पैनल का फ़ोल्डर दिखाएँ',
     'Split Down: a tile below, showing the path': 'नीचे बाँटें: नीचे एक टाइल, जिसमें पाथ दिखे',
-    'Split Right: a tile beside, showing the path': 'दाएँ बाँटें: बग़ल में एक टाइल, जिसमें पाथ दिखे',
+    'Split Right: a tile beside, showing the path':
+      'दाएँ बाँटें: बग़ल में एक टाइल, जिसमें पाथ दिखे',
     'Split Down, or Split Right with -h': 'नीचे बाँटें, या -h के साथ दाएँ',
     'A new folder in this folder': 'इस फ़ोल्डर में नया फ़ोल्डर',
     'A new file here': 'यहाँ नई फ़ाइल',
@@ -8081,7 +8287,8 @@ export const hindi: Catalog = {
     'Take the items matching out of the selection': 'मेल खाते आइटम चयन से निकालें',
     'Move the selection to the Trash': 'चयन को रद्दी में मूव करें',
     'A new workspace': 'नया वर्कस्पेस',
-    'The next workspace, or the one numbered or named': 'अगला वर्कस्पेस, या दिए गए नंबर या नाम वाला',
+    'The next workspace, or the one numbered or named':
+      'अगला वर्कस्पेस, या दिए गए नंबर या नाम वाला',
     'The previous workspace': 'पिछला वर्कस्पेस',
     'The workspace named': 'दिए गए नाम वाला वर्कस्पेस',
     'Delete the workspace, after asking; Undo restores it':
@@ -8094,8 +8301,10 @@ export const hindi: Catalog = {
     'Apply a setting profile': 'सेटिंग प्रोफ़ाइल लागू करें',
     'A tiling layout or a layout template': 'टाइलिंग लेआउट या लेआउट टेम्पलेट',
     'The plane left, right, up or down': 'बाईं, दाईं, ऊपर या नीचे वाला पैनल',
-    'Grow the active tile toward a neighbor, n steps': 'सक्रिय टाइल को पड़ोसी टाइल की ओर n क़दम बढ़ाएँ',
-    'Label the planes in view to jump to one': 'दिख रहे पैनल पर लेबल लगाएँ, ताकि किसी पर सीधे जा सकें',
+    'Grow the active tile toward a neighbor, n steps':
+      'सक्रिय टाइल को पड़ोसी टाइल की ओर n क़दम बढ़ाएँ',
+    'Label the planes in view to jump to one':
+      'दिख रहे पैनल पर लेबल लगाएँ, ताकि किसी पर सीधे जा सकें',
     'The command line': 'कमांड लाइन',
     'Enter a key mode until Escape; none leaves it':
       'Escape दबाने तक किसी कुंजी मोड में रहें; कुछ न देने पर मोड से बाहर आएँ',
@@ -8107,7 +8316,8 @@ export const hindi: Catalog = {
     'Forget a named line of this session': 'इस सत्र की नाम वाली कोई लाइन भूल जाएँ',
     'Type into the terminal plane: words as text, Enter, Tab, C-c as keys':
       'टर्मिनल पैनल में टाइप करें: शब्द टेक्स्ट के रूप में; Enter, Tab, C-c कुंजियों के रूप में',
-    'This list, or one command’s or setting’s help': 'यह सूची, या किसी एक कमांड या सेटिंग की सहायता',
+    'This list, or one command’s or setting’s help':
+      'यह सूची, या किसी एक कमांड या सेटिंग की सहायता',
     'Recent lines': 'हालिया लाइनें',
     'Stage selected': 'चयनित स्टेज करें',
     'Stage all in repository': 'रिपॉज़िटरी में सब स्टेज करें',
@@ -8118,7 +8328,8 @@ export const hindi: Catalog = {
     'Bare repository': 'Bare रिपॉज़िटरी',
     'Unborn checkout': 'बिना कमिट का चेकआउट',
     'The failure could not be described.': 'विफलता का विवरण नहीं दिया जा सका।',
-    'Notes support up to 4 MiB of text.': 'नोट में ज़्यादा से ज़्यादा 4 MiB टेक्स्ट रखा जा सकता है।',
+    'Notes support up to 4 MiB of text.':
+      'नोट में ज़्यादा से ज़्यादा 4 MiB टेक्स्ट रखा जा सकता है।',
     'Invalid value': 'अमान्य मान',
     'A rendered page is larger than 4 MB.': 'बनाया गया एक पृष्ठ 4 MB से बड़ा है।',
     'Viewer’s measurement: holes, pitches and size, not the drawing':
@@ -8157,7 +8368,8 @@ export const hindi: Catalog = {
       'आवश्यकता के स्रोत के साथ फ़ाइल का कोई संस्करण दर्ज नहीं है।',
     'The human confirmation does not match this requirement and source version.':
       'व्यक्ति की पुष्टि इस आवश्यकता और स्रोत के संस्करण से मेल नहीं खाती।',
-    'The requirement has no quoted source passage.': 'आवश्यकता के साथ स्रोत का कोई उद्धृत अंश नहीं है।',
+    'The requirement has no quoted source passage.':
+      'आवश्यकता के साथ स्रोत का कोई उद्धृत अंश नहीं है।',
     'This page has no extracted text; review the requirement in the source.':
       'इस पृष्ठ से कोई टेक्स्ट नहीं निकला; आवश्यकता की समीक्षा स्रोत में करें।',
     'Unsupported compression': 'असमर्थित कंप्रेशन',
@@ -8231,7 +8443,8 @@ export const hindi: Catalog = {
     Formulas: 'फ़ॉर्मूले',
     'Formulas without saved values': 'बिना सहेजे मान वाले फ़ॉर्मूले',
     'PDF version': 'PDF संस्करण',
-    'Some folders could not be checked. Try again.': 'कुछ फ़ोल्डर नहीं जाँचे जा सके। फिर कोशिश करें।',
+    'Some folders could not be checked. Try again.':
+      'कुछ फ़ोल्डर नहीं जाँचे जा सके। फिर कोशिश करें।',
     'Checking the folder was canceled.': 'फ़ोल्डर की जाँच रद्द की गई।',
     'Type an offset, such as 0x1F0 or 496.': 'ऑफ़सेट टाइप करें, जैसे 0x1F0 या 496।',
     'Can’t undo: this older record doesn’t say exactly which file it changed.':
@@ -8250,7 +8463,8 @@ export const hindi: Catalog = {
       'इसी नेटवर्क का कोई भी व्यक्ति बिना पासवर्ड के यह फ़ोल्डर खोल सकता है।',
     "Viewer could not check this folder's access list with this build.":
       'Viewer इस बिल्ड में इस फ़ोल्डर की ऐक्सेस सूची नहीं जाँच सका।',
-    "Viewer could not read this folder's access list.": 'Viewer इस फ़ोल्डर की ऐक्सेस सूची नहीं पढ़ सका।',
+    "Viewer could not read this folder's access list.":
+      'Viewer इस फ़ोल्डर की ऐक्सेस सूची नहीं पढ़ सका।',
     'Viewer could not fully determine guest permissions for this folder.':
       'Viewer इस फ़ोल्डर के लिए गेस्ट की अनुमतियाँ पूरी तरह पता नहीं कर सका।',
     'Windows can’t use this address because a folder or share name ends with a dot or space.':
@@ -8318,7 +8532,8 @@ export const hindi: Catalog = {
     'Every sheet needs at least one piece.': 'हर शीट पर कम से कम एक पीस चाहिए।',
     'This nesting is incomplete because not all requested pieces are placed.':
       'यह नेस्टिंग अधूरी है, क्योंकि माँगे गए सभी पीस नहीं रखे गए हैं।',
-    'A part is placed more often than requested.': 'एक पार्ट माँगी गई संख्या से ज़्यादा बार रखा गया है।',
+    'A part is placed more often than requested.':
+      'एक पार्ट माँगी गई संख्या से ज़्यादा बार रखा गया है।',
     'Fit the photos': 'फ़ोटो के हिसाब से',
     'Square 20 cm': 'वर्गाकार 20 cm',
     'A crop needs a width and a height.': 'क्रॉप के लिए चौड़ाई और ऊँचाई चाहिए।',
@@ -8359,7 +8574,8 @@ export const hindi: Catalog = {
     'Pictures are sent as JPEG or PNG.': 'तस्वीरें JPEG या PNG के रूप में भेजी जाती हैं।',
     'A picture is empty.': 'एक तस्वीर ख़ाली है।',
     'A picture is larger than {count} MB.': 'एक तस्वीर {count} MB से बड़ी है।',
-    'The pictures come to more than {count} MB together.': 'तस्वीरें मिलाकर {count} MB से ज़्यादा हैं।',
+    'The pictures come to more than {count} MB together.':
+      'तस्वीरें मिलाकर {count} MB से ज़्यादा हैं।',
     'Opens on every computer.': 'हर कंप्यूटर पर खुलता है।',
     'Usually the smallest. Windows 11 and most archive apps open it; Finder does not.':
       'आम तौर पर सबसे छोटा। Windows 11 और ज़्यादातर आर्काइव ऐप इसे खोलते हैं; Finder नहीं।',
@@ -8454,7 +8670,8 @@ export const hindi: Catalog = {
     'Missing date': 'तारीख़ नहीं है',
     'Possible duplicate': 'संभावित डुप्लिकेट',
     'The citation data is not valid JSON.': 'उद्धरण का डेटा मान्य JSON नहीं है।',
-    'The bibliography exceeds the string expansion limit.': 'ग्रंथसूची स्ट्रिंग विस्तार की सीमा से बड़ी है।',
+    'The bibliography exceeds the string expansion limit.':
+      'ग्रंथसूची स्ट्रिंग विस्तार की सीमा से बड़ी है।',
     'No references found. Showing the file as text.':
       'कोई संदर्भ नहीं मिला। फ़ाइल टेक्स्ट के रूप में दिखाई गई है।',
     'Reader available': 'रीडर उपलब्ध',
@@ -8511,7 +8728,8 @@ export const hindi: Catalog = {
       '24 मेगापिक्सेल तक की स्थिर इमेज। दिखाई गई कॉपी की लंबी भुजा 4,096 पिक्सेल तक सीमित है।',
     'Offline points, routes and polygons in longitude and latitude. External links stay unloaded.':
       'देशांतर और अक्षांश में ऑफ़लाइन पॉइंट, मार्ग और बहुभुज। बाहरी लिंक लोड नहीं होते।',
-    'The text preview may show only the beginning.': 'टेक्स्ट के प्रीव्यू में सिर्फ़ शुरुआत दिख सकती है।',
+    'The text preview may show only the beginning.':
+      'टेक्स्ट के प्रीव्यू में सिर्फ़ शुरुआत दिख सकती है।',
     'Searchable tree and source.': 'खोजने लायक़ ट्री और स्रोत।',
     'Filterable table.': 'फ़िल्टर की जा सकने वाली टेबल।',
     'Rendered Markdown and source.': 'रेंडर किया गया Markdown और स्रोत।',
@@ -8550,7 +8768,8 @@ export const hindi: Catalog = {
     'The bundled Office renderer is unavailable.': 'साथ आने वाला Office रेंडरर उपलब्ध नहीं है।',
     'This MIME file holds no saved web page.': 'इस MIME फ़ाइल में सहेजा गया कोई वेब पृष्ठ नहीं है।',
     'Fill in a field or add a mark.': 'कोई फ़ील्ड भरें या निशान जोड़ें।',
-    'These drawings are too detailed for one copy.': 'इन ड्रॉइंग में एक कॉपी के लिए बहुत ज़्यादा बारीकी है।',
+    'These drawings are too detailed for one copy.':
+      'इन ड्रॉइंग में एक कॉपी के लिए बहुत ज़्यादा बारीकी है।',
     'This PDF is signed. Changing a copy would break its signature.':
       'इस PDF पर हस्ताक्षर हैं। कॉपी बदलने से हस्ताक्षर अमान्य हो जाएगा।',
     'This PDF is protected. Make an unlocked copy to fill it in.':
@@ -8563,7 +8782,8 @@ export const hindi: Catalog = {
     'Negative film is shown within the plotted bounds.':
       'नेगेटिव फ़िल्म प्लॉट की सीमाओं के अंदर दिखाई गई है।',
     'Custom aperture macros are omitted.': 'कस्टम अपर्चर मैक्रो छोड़ दिए गए हैं।',
-    'Zero radius arcs appear as aperture marks.': 'शून्य त्रिज्या वाले चाप अपर्चर के निशान के रूप में दिखते हैं।',
+    'Zero radius arcs appear as aperture marks.':
+      'शून्य त्रिज्या वाले चाप अपर्चर के निशान के रूप में दिखते हैं।',
     'Some strokes use an approximate circular width.':
       'कुछ स्ट्रोक की चौड़ाई अनुमानित गोल आकार से दिखाई गई है।',
     'Custom and trapezoid pads use their base rectangles.':
@@ -8580,7 +8800,8 @@ export const hindi: Catalog = {
     'Block nesting exceeds 16 levels.': 'ब्लॉक 16 से ज़्यादा स्तर तक एक-दूसरे के अंदर हैं।',
     'Paper-space layouts are omitted; this preview shows model space.':
       'पेपर स्पेस के लेआउट छोड़ दिए गए हैं; इस प्रीव्यू में मॉडल स्पेस दिखता है।',
-    'Tilted 3D entities are omitted from this 2D view.': 'इस 2D दृश्य में तिरछी 3D एंटिटी छोड़ दी गई हैं।',
+    'Tilted 3D entities are omitted from this 2D view.':
+      'इस 2D दृश्य में तिरछी 3D एंटिटी छोड़ दी गई हैं।',
     'Missing block: {type}': 'ब्लॉक नहीं मिला: {type}',
     'Recursive block omitted: {name}': 'ख़ुद को दोहराने वाला ब्लॉक छोड़ा गया: {name}',
     'Text uses a substitute font; CAD font metrics and formatting may differ.':
@@ -8599,7 +8820,8 @@ export const hindi: Catalog = {
     'Further attachments inside this message are omitted.':
       'इस संदेश के अंदर के बाक़ी अटैचमेंट छोड़ दिए गए हैं।',
     'Only the first 500 attachments were read.': 'सिर्फ़ पहले 500 अटैचमेंट पढ़े गए।',
-    'Only the first eight attached messages were read.': 'अटैच किए गए सिर्फ़ पहले आठ संदेश पढ़े गए।',
+    'Only the first eight attached messages were read.':
+      'अटैच किए गए सिर्फ़ पहले आठ संदेश पढ़े गए।',
     'An attached message could not be read.': 'अटैच किया गया एक संदेश नहीं पढ़ा जा सका।',
     'Linked files and embedded objects are unavailable.':
       'लिंक की गई फ़ाइलें और एम्बेड किए गए ऑब्जेक्ट उपलब्ध नहीं हैं।',
@@ -8623,7 +8845,8 @@ export const hindi: Catalog = {
     'Reached the table limit. Open the source to check additional records or fields.':
       'टेबल की सीमा आ गई। बाक़ी रिकॉर्ड या फ़ील्ड जाँचने के लिए स्रोत खोलें।',
     'Viewer needs permission to read this file.': 'यह फ़ाइल पढ़ने के लिए Viewer को अनुमति चाहिए।',
-    'The file has moved or is no longer available.': 'फ़ाइल कहीं और चली गई है या अब उपलब्ध नहीं है।',
+    'The file has moved or is no longer available.':
+      'फ़ाइल कहीं और चली गई है या अब उपलब्ध नहीं है।',
     'The file is too large for this preview.': 'फ़ाइल इस प्रीव्यू के लिए बहुत बड़ी है।',
     'Too many preview requests. Close some previews and try again.':
       'प्रीव्यू के बहुत ज़्यादा अनुरोध हैं। कुछ प्रीव्यू बंद करें और फिर कोशिश करें।',
@@ -8638,12 +8861,14 @@ export const hindi: Catalog = {
     'That drag has ended. Drag the item again.': 'वह ड्रैग पूरा हो चुका है। आइटम फिर से खींचें।',
     'Viewer couldn’t read the dragged items. Drag them again.':
       'Viewer खींचे गए आइटम नहीं पढ़ सका। उन्हें फिर से खींचें।',
-    'Use a host name or bracketed IPv6 address.': 'होस्ट का नाम या कोष्ठक में IPv6 पता इस्तेमाल करें।',
+    'Use a host name or bracketed IPv6 address.':
+      'होस्ट का नाम या कोष्ठक में IPv6 पता इस्तेमाल करें।',
     'Choose the key file with its full path.': 'कुंजी की फ़ाइल उसके पूरे पाथ के साथ चुनें।',
     'It is neither a file, a link nor a folder.': 'यह न फ़ाइल है, न लिंक, न फ़ोल्डर।',
     'The name of the copy makes its path longer than the server allows.':
       'कॉपी के नाम से पाथ उतना लंबा हो जाता है जितने की सर्वर अनुमति नहीं देता।',
-    'This folder already holds too many copies of it.': 'इस फ़ोल्डर में इसकी पहले से बहुत ज़्यादा कॉपी हैं।',
+    'This folder already holds too many copies of it.':
+      'इस फ़ोल्डर में इसकी पहले से बहुत ज़्यादा कॉपी हैं।',
     'The server names the place this link points to in bytes that are not text.':
       'यह लिंक जहाँ ले जाता है, उस जगह का नाम सर्वर ऐसे बाइट में देता है जो टेक्स्ट नहीं हैं।',
     'This server does not say how it makes links, so Viewer makes none there.':
@@ -8698,7 +8923,8 @@ export const hindi: Catalog = {
     'The server address is too long.': 'सर्वर का पता बहुत लंबा है।',
     'Enter the server address without control or invisible characters.':
       'सर्वर का पता कंट्रोल या अदृश्य वर्णों के बिना डालें।',
-    'Enter the folder’s address without a “?” or a “#”.': 'फ़ोल्डर का पता “?” या “#” के बिना डालें।',
+    'Enter the folder’s address without a “?” or a “#”.':
+      'फ़ोल्डर का पता “?” या “#” के बिना डालें।',
     'Enter a port from 1 to 65535.': '1 से 65535 तक का पोर्ट डालें।',
     'Enter a server name without empty parts, of at most 253 characters.':
       'सर्वर का ऐसा नाम डालें जिसमें ख़ाली हिस्से न हों और जो 253 वर्णों से लंबा न हो।',
@@ -8728,7 +8954,8 @@ export const hindi: Catalog = {
     'Document text covers supported formats and the first part of long documents':
       'दस्तावेज़ों के टेक्स्ट में समर्थित फ़ॉर्मैट और लंबे दस्तावेज़ों का पहला हिस्सा आता है',
     'Compatible endpoint': 'अनुकूल एंडपॉइंट',
-    'Use ordinary text without control characters.': 'कंट्रोल वर्णों के बिना सामान्य टेक्स्ट इस्तेमाल करें।',
+    'Use ordinary text without control characters.':
+      'कंट्रोल वर्णों के बिना सामान्य टेक्स्ट इस्तेमाल करें।',
     'Use the supported provider endpoint, or choose Compatible endpoint.':
       'प्रोवाइडर का समर्थित एंडपॉइंट इस्तेमाल करें, या “अनुकूल एंडपॉइंट” चुनें।',
     German: 'जर्मन',
@@ -8764,7 +8991,8 @@ export const hindi: Catalog = {
     'Remove tabs from the command: a typed tab triggers shell completion.':
       'कमांड से टैब हटाएँ: टाइप किया गया टैब शेल का ऑटोकंप्लीट चला देता है।',
     'Remove control characters from the command.': 'कमांड से कंट्रोल वर्ण हटाएँ।',
-    'Remove invisible formatting characters from the command.': 'कमांड से फ़ॉर्मैटिंग के अदृश्य वर्ण हटाएँ।',
+    'Remove invisible formatting characters from the command.':
+      'कमांड से फ़ॉर्मैटिंग के अदृश्य वर्ण हटाएँ।',
     'Remove unpaired Unicode surrogates from the command.':
       'कमांड से बिना जोड़े वाले Unicode सरोगेट हटाएँ।',
     "Use a path inside the tour's folder, relative to the tour file.":
@@ -8893,7 +9121,8 @@ export const hindi: Catalog = {
     'Interactive 3D model. Drag to rotate, right-drag or two-finger scroll to pan, mouse wheel or pinch to zoom. Arrow keys pan, Shift+arrows rotate, plus and minus zoom, Home resets the view.':
       'इंटरैक्टिव 3D मॉडल। घुमाने के लिए खींचें, खिसकाने के लिए दायाँ बटन दबाकर खींचें या दो उँगलियों से स्क्रोल करें, ज़ूम करने के लिए माउस व्हील या पिंच इस्तेमाल करें। तीर कुंजियाँ खिसकाती हैं, Shift+तीर घुमाते हैं, प्लस और माइनस ज़ूम करते हैं, Home दृश्य रीसेट करता है।',
     'A view runs a query stored in the database.': 'व्यू डेटाबेस में सहेजी गई क्वेरी चलाता है।',
-    'A block without a readable time was left out.': 'पढ़ने लायक़ समय के बिना एक ब्लॉक छोड़ दिया गया।',
+    'A block without a readable time was left out.':
+      'पढ़ने लायक़ समय के बिना एक ब्लॉक छोड़ दिया गया।',
     'A folder changed. Refresh to check it again.':
       'एक फ़ोल्डर बदल गया। उसे फिर से जाँचने के लिए रीफ़्रेश करें।',
     'Selected text': 'चयनित टेक्स्ट',
@@ -9077,13 +9306,16 @@ export const hindi: Catalog = {
       'एजेंट के यह क्रिया चलाने से पहले सेटिंग्ज़ → मॉडल में एजेंट को यह डेटा प्रोवाइडर को भेजने की अनुमति दें।',
     'Allow this provider to receive the selected data before running the action. Review model data permissions in Settings → Models.':
       'क्रिया चलाने से पहले इस प्रोवाइडर को चयनित डेटा पाने की अनुमति दें। मॉडल के डेटा की अनुमतियाँ सेटिंग्ज़ → मॉडल में देखें।',
-    'An HTML preview doesn’t load this kind of file.': 'HTML प्रीव्यू इस तरह की फ़ाइल लोड नहीं करता।',
-    'Archive entry size does not match its index.': 'आर्काइव के आइटम का आकार उसके इंडेक्स से मेल नहीं खाता।',
+    'An HTML preview doesn’t load this kind of file.':
+      'HTML प्रीव्यू इस तरह की फ़ाइल लोड नहीं करता।',
+    'Archive entry size does not match its index.':
+      'आर्काइव के आइटम का आकार उसके इंडेक्स से मेल नहीं खाता।',
     'Archive entry size exceeds its index or reader limit.':
       'आर्काइव के आइटम का आकार उसके इंडेक्स या पढ़ने की सीमा से बड़ा है।',
     'Archive source must be a regular file.': 'आर्काइव का स्रोत सामान्य फ़ाइल होना चाहिए।',
     'Asset request timed out.': 'ऐसेट के अनुरोध का समय समाप्त हो गया।',
-    'Choose a preview size between 1 and 4096 pixels.': 'प्रीव्यू का आकार 1 से 4096 पिक्सेल के बीच चुनें।',
+    'Choose a preview size between 1 and 4096 pixels.':
+      'प्रीव्यू का आकार 1 से 4096 पिक्सेल के बीच चुनें।',
     'Choose a regular PostScript file.': 'कोई सामान्य PostScript फ़ाइल चुनें।',
     'Choose a regular folder.': 'कोई सामान्य फ़ोल्डर चुनें।',
     'Choose an Office layout preview.': 'Office लेआउट का कोई प्रीव्यू चुनें।',
@@ -9091,7 +9323,8 @@ export const hindi: Catalog = {
     'Choose an on-disk HTML file.': 'डिस्क पर मौजूद कोई HTML फ़ाइल चुनें।',
     'Choose an on-disk file.': 'डिस्क पर मौजूद कोई फ़ाइल चुनें।',
     'Close a preview before opening another.': 'दूसरा प्रीव्यू खोलने से पहले कोई एक बंद करें।',
-    'Close an HTML preview before opening another.': 'दूसरा HTML प्रीव्यू खोलने से पहले कोई एक बंद करें।',
+    'Close an HTML preview before opening another.':
+      'दूसरा HTML प्रीव्यू खोलने से पहले कोई एक बंद करें।',
     'Compressed TAR changed or is truncated.': 'कंप्रेस किया हुआ TAR बदल गया या अधूरा है।',
     'Document is not a regular file within the extraction limit.':
       'दस्तावेज़ निकालने की सीमा के अंदर की सामान्य फ़ाइल नहीं है।',
@@ -9124,14 +9357,17 @@ export const hindi: Catalog = {
     'Malformed TAR extended header.': 'TAR का विस्तारित हेडर ग़लत बना है।',
     'Malformed ZIP directory.': 'ZIP की डायरेक्टरी ग़लत बनी है।',
     'Malformed ZIP local header.': 'ZIP का लोकल हेडर ग़लत बना है।',
-    'Malformed or encrypted ZIP local header.': 'ZIP का लोकल हेडर ग़लत बना है या एन्क्रिप्ट किया हुआ है।',
+    'Malformed or encrypted ZIP local header.':
+      'ZIP का लोकल हेडर ग़लत बना है या एन्क्रिप्ट किया हुआ है।',
     'Method not allowed.': 'इस मेथड की अनुमति नहीं है।',
     'No geometry could be read.': 'कोई ज्यामिति नहीं पढ़ी जा सकी।',
     'Office XML declarations and external entities are not supported.':
       'Office की XML घोषणाएँ और बाहरी एंटिटी समर्थित नहीं हैं।',
     'Office package has duplicate part names.': 'Office पैकेज में हिस्सों के नाम दोहराए गए हैं।',
-    'Office package has no local main document.': 'Office पैकेज में कोई लोकल मुख्य दस्तावेज़ नहीं है।',
-    'Office package index exceeds the reader limit.': 'Office पैकेज का इंडेक्स पढ़ने की सीमा से बड़ा है।',
+    'Office package has no local main document.':
+      'Office पैकेज में कोई लोकल मुख्य दस्तावेज़ नहीं है।',
+    'Office package index exceeds the reader limit.':
+      'Office पैकेज का इंडेक्स पढ़ने की सीमा से बड़ा है।',
     'Office package type does not match this document.':
       'Office पैकेज का प्रकार इस दस्तावेज़ से मेल नहीं खाता।',
     'Only GET and HEAD are available.': 'सिर्फ़ GET और HEAD उपलब्ध हैं।',
@@ -9143,7 +9379,8 @@ export const hindi: Catalog = {
     'Reading this file took too long.': 'इस फ़ाइल को पढ़ने में बहुत समय लगा।',
     'TAR file name exceeds the preview limit.': 'TAR में फ़ाइल का नाम प्रीव्यू की सीमा से लंबा है।',
     'TAR header checksum is invalid.': 'TAR हेडर का चेकसम अमान्य है।',
-    'Table processing took too long. Try again.': 'टेबल की प्रोसेसिंग में बहुत समय लगा। फिर कोशिश करें।',
+    'Table processing took too long. Try again.':
+      'टेबल की प्रोसेसिंग में बहुत समय लगा। फिर कोशिश करें।',
     'The Ghostscript scratch folder changed and was kept.':
       'Ghostscript का अस्थायी फ़ोल्डर बदल गया और रखा गया।',
     'The Ghostscript scratch folder could not be safely checked and was kept.':
@@ -9158,13 +9395,15 @@ export const hindi: Catalog = {
     'The asset is too large.': 'ऐसेट बहुत बड़ा है।',
     'The database changed while Viewer read it. Try again.':
       'Viewer के पढ़ते समय डेटाबेस बदल गया। फिर कोशिश करें।',
-    'The embedded TIFF exceeds its preview limit.': 'एम्बेड की गई TIFF इमेज प्रीव्यू की सीमा से बड़ी है।',
+    'The embedded TIFF exceeds its preview limit.':
+      'एम्बेड की गई TIFF इमेज प्रीव्यू की सीमा से बड़ी है।',
     'The file ends before all of its data can be read.':
       'फ़ाइल अपना पूरा डेटा पढ़े जाने से पहले ही समाप्त हो जाती है।',
     'The file ends before all of its model data can be read.':
       'फ़ाइल मॉडल का पूरा डेटा पढ़े जाने से पहले ही समाप्त हो जाती है।',
     'The file is damaged or incomplete.': 'फ़ाइल ख़राब या अधूरी है।',
-    'The file is protected. Open it in its own app.': 'फ़ाइल सुरक्षित है। इसे इसके अपने ऐप में खोलें।',
+    'The file is protected. Open it in its own app.':
+      'फ़ाइल सुरक्षित है। इसे इसके अपने ऐप में खोलें।',
     'The file request was canceled.': 'फ़ाइल का अनुरोध रद्द किया गया।',
     'The font file is truncated.': 'फ़ॉन्ट की फ़ाइल अधूरी है।',
     'The message headers exceed the reader limit.': 'संदेश के हेडर पढ़ने की सीमा से बड़े हैं।',
@@ -9190,12 +9429,15 @@ export const hindi: Catalog = {
     'This USDZ archive exceeds the preview limit.': 'यह USDZ आर्काइव प्रीव्यू की सीमा से बड़ा है।',
     'This VRML file exceeds the 128 MB preview limit.':
       'यह VRML फ़ाइल प्रीव्यू की 128 MB सीमा से बड़ी है।',
-    'This X3D scene has an invalid coordIndex value.': 'इस X3D सीन में coordIndex का एक मान अमान्य है।',
+    'This X3D scene has an invalid coordIndex value.':
+      'इस X3D सीन में coordIndex का एक मान अमान्य है।',
     'This ZIP entry cannot be streamed.': 'इस ZIP आइटम को स्ट्रीम नहीं किया जा सकता।',
-    'This archive entry is damaged or encrypted.': 'आर्काइव का यह आइटम ख़राब है या एन्क्रिप्ट किया हुआ है।',
+    'This archive entry is damaged or encrypted.':
+      'आर्काइव का यह आइटम ख़राब है या एन्क्रिप्ट किया हुआ है।',
     'This build of Viewer can’t decode OpenEXR images.':
       'Viewer का यह बिल्ड OpenEXR इमेज डिकोड नहीं कर सकता।',
-    'This build of Viewer can’t decode SVG images.': 'Viewer का यह बिल्ड SVG इमेज डिकोड नहीं कर सकता।',
+    'This build of Viewer can’t decode SVG images.':
+      'Viewer का यह बिल्ड SVG इमेज डिकोड नहीं कर सकता।',
     'This build of Viewer can’t decode this TIFF image.':
       'Viewer का यह बिल्ड यह TIFF इमेज डिकोड नहीं कर सकता।',
     'This document request is already running.': 'दस्तावेज़ का यह अनुरोध पहले से चल रहा है।',
@@ -9230,7 +9472,8 @@ export const hindi: Catalog = {
     'Truncated ZIP entry.': 'ZIP का आइटम अधूरा है।',
     'Viewer is quitting.': 'Viewer बंद हो रहा है।',
     'Web previews are closed.': 'वेब प्रीव्यू बंद हैं।',
-    'Worksheet cell address exceeds Excel limits.': 'वर्कशीट के सेल का पता Excel की सीमा से बाहर है।',
+    'Worksheet cell address exceeds Excel limits.':
+      'वर्कशीट के सेल का पता Excel की सीमा से बाहर है।',
     'Worksheet pages are available for Excel workbooks only.':
       'वर्कशीट के पृष्ठ सिर्फ़ Excel वर्कबुक के लिए उपलब्ध हैं।',
     'Worksheet pages are available for supported Excel workbooks only.':
@@ -9289,10 +9532,12 @@ export const hindi: Catalog = {
       'कॉपी पूरी नहीं हुई। नया रन शुरू करने से पहले उसके ऑपरेशन की रिकवरी की समीक्षा करें।',
     'Workflow dependencies are incomplete. Review the failed task before starting another run.':
       'वर्कफ़्लो जिन चरणों पर निर्भर है वे अधूरे हैं। नया रन शुरू करने से पहले विफल टास्क की समीक्षा करें।',
-    'Inspect at most 100 files in a workflow step.': 'वर्कफ़्लो के एक चरण में ज़्यादा से ज़्यादा 100 फ़ाइलें देखें।',
+    'Inspect at most 100 files in a workflow step.':
+      'वर्कफ़्लो के एक चरण में ज़्यादा से ज़्यादा 100 फ़ाइलें देखें।',
     'A compare step needs exactly one location on each side.':
       'तुलना के चरण में दोनों तरफ़ ठीक एक-एक स्थान चाहिए।',
-    'Choose one destination folder for the copy step.': 'कॉपी के चरण के लिए एक गंतव्य फ़ोल्डर चुनें।',
+    'Choose one destination folder for the copy step.':
+      'कॉपी के चरण के लिए एक गंतव्य फ़ोल्डर चुनें।',
     'Viewer couldn’t record the task. Check task history before you try again.':
       'Viewer टास्क दर्ज नहीं कर सका। फिर कोशिश करने से पहले टास्क की हिस्ट्री देखें।',
     'This conversation’s file is too large or is not a regular file.':
@@ -9353,15 +9598,18 @@ export const hindi: Catalog = {
     'The model returned an invalid command response. Try again.':
       'मॉडल से कमांड का अमान्य जवाब मिला। फिर कोशिश करें।',
     'The model returned an invalid plan. Try again.': 'मॉडल से अमान्य योजना मिली। फिर कोशिश करें।',
-    'Turn on model suggestions in Settings → Browsing.': 'सेटिंग्ज़ → ब्राउज़िंग में मॉडल के सुझाव चालू करें।',
+    'Turn on model suggestions in Settings → Browsing.':
+      'सेटिंग्ज़ → ब्राउज़िंग में मॉडल के सुझाव चालू करें।',
     'The model returned invalid suggestions.': 'मॉडल से अमान्य सुझाव मिले।',
     'The compatibility check was canceled.': 'अनुकूलता की जाँच रद्द की गई।',
     'The compatibility check could not connect to the provider.':
       'अनुकूलता की जाँच प्रोवाइडर से कनेक्ट नहीं हो सकी।',
-    'The provider returned no readable error message.': 'प्रोवाइडर से एरर का पढ़ने लायक़ संदेश नहीं मिला।',
+    'The provider returned no readable error message.':
+      'प्रोवाइडर से एरर का पढ़ने लायक़ संदेश नहीं मिला।',
     'The provider error details were empty, unreadable, too large or timed out.':
       'प्रोवाइडर के एरर का विवरण ख़ाली, न पढ़ने लायक़ या बहुत बड़ा था, या उसका समय समाप्त हो गया।',
-    'The provider returned the expected synthetic response.': 'प्रोवाइडर से जाँच का अपेक्षित जवाब मिला।',
+    'The provider returned the expected synthetic response.':
+      'प्रोवाइडर से जाँच का अपेक्षित जवाब मिला।',
     'The provider responded, but its result did not match the fixed expected response.':
       'प्रोवाइडर ने जवाब दिया, पर परिणाम जाँच के तय जवाब से मेल नहीं खाया।',
     'The provider returned an unreadable, invalid or oversized response.':
@@ -9382,7 +9630,8 @@ export const hindi: Catalog = {
       'प्रोवाइडर ने ऐक्सेस नहीं दिया। कुंजी का प्रोजेक्ट, API के प्रतिबंध और मॉडल की अनुमतियाँ जाँचें।',
     'The provider’s quota or rate limit was reached. Check usage before retrying.':
       'प्रोवाइडर का कोटा या दर की सीमा पूरी हो गई। फिर कोशिश करने से पहले उपयोग जाँचें।',
-    'The provider is busy or down. Try again later.': 'प्रोवाइडर व्यस्त या बंद है। बाद में फिर कोशिश करें।',
+    'The provider is busy or down. Try again later.':
+      'प्रोवाइडर व्यस्त या बंद है। बाद में फिर कोशिश करें।',
     'The provider rejected the request parameters. Check the model and structured-output support.':
       'प्रोवाइडर ने अनुरोध के पैरामीटर अस्वीकार किए। मॉडल और स्ट्रक्चर्ड आउटपुट का समर्थन जाँचें।',
     'Check the provider configuration and account access in Settings → Models.':
@@ -9411,8 +9660,10 @@ export const hindi: Catalog = {
     'The symbolic link changed during the transfer.': 'ट्रांसफ़र के दौरान सिंबॉलिक लिंक बदल गया।',
     'Checkpoint tree or mode changed. No restore was started.':
       'चेकपॉइंट का ट्री या मोड बदल गया। बहाली शुरू नहीं की गई।',
-    'Checkpoint contents changed during verification.': 'पुष्टि के दौरान चेकपॉइंट का कॉन्टेंट बदल गया।',
-    '“{name}” is no longer in its folder on the server.': '“{name}” अब सर्वर पर अपने फ़ोल्डर में नहीं है।',
+    'Checkpoint contents changed during verification.':
+      'पुष्टि के दौरान चेकपॉइंट का कॉन्टेंट बदल गया।',
+    '“{name}” is no longer in its folder on the server.':
+      '“{name}” अब सर्वर पर अपने फ़ोल्डर में नहीं है।',
     '“{name}” changed on the server after Replace was chosen, so it was kept.':
       '“बदलें” चुनने के बाद “{name}” सर्वर पर बदल गया, इसलिए उसे रखा गया।',
     '“{name}” changed on the server after it was made, so it stays there.':
@@ -9431,7 +9682,8 @@ export const hindi: Catalog = {
     'A file could not be read, so no archive was made. The original files were left untouched.':
       'एक फ़ाइल नहीं पढ़ी जा सकी, इसलिए आर्काइव नहीं बनाया गया। मूल फ़ाइलों को छुआ नहीं गया।',
     'Trash has closed.': 'रद्दी बंद हो चुकी है।',
-    'The private Trash folder could not be verified.': 'रद्दी के निजी फ़ोल्डर की पुष्टि नहीं हो सकी।',
+    'The private Trash folder could not be verified.':
+      'रद्दी के निजी फ़ोल्डर की पुष्टि नहीं हो सकी।',
     'Viewer can’t find Windows PowerShell, so it can’t use the Recycle Bin.':
       'Viewer को Windows PowerShell नहीं मिला, इसलिए वह रीसाइकल बिन इस्तेमाल नहीं कर सकता।',
     'The Trash folder changed during reading.': 'पढ़ते समय रद्दी का फ़ोल्डर बदल गया।',
@@ -9509,12 +9761,14 @@ export const hindi: Catalog = {
       '{program} हर चयनित आइटम के लिए यह स्क्रिप्ट एक बार चलाता है:\n\n{script}',
     'Runs once per selected item.': 'हर चयनित आइटम के लिए एक बार चलता है।',
     'Move this command receipt to the Trash?': 'कमांड की यह रसीद रद्दी में मूव करें?',
-    'Move this unfinished speech download to the Trash?': 'स्पीच का यह अधूरा डाउनलोड रद्दी में मूव करें?',
+    'Move this unfinished speech download to the Trash?':
+      'स्पीच का यह अधूरा डाउनलोड रद्दी में मूव करें?',
     'Allow agents to use this folder?': 'एजेंट को यह फ़ोल्डर इस्तेमाल करने दें?',
     'Allow agents to use these {count} folders?': 'एजेंट को ये {count} फ़ोल्डर इस्तेमाल करने दें?',
     'config.jsonc asks for them. Clients with Viewer’s agent token can read and search them and propose changes for your review:':
       'config.jsonc में इनकी माँग है। Viewer के एजेंट टोकन वाले क्लाइंट इन्हें पढ़ सकते हैं, इनमें खोज सकते हैं और आपकी समीक्षा के लिए बदलाव सुझा सकते हैं:',
-    'Allow Viewer to send {data} to {provider}?': 'Viewer को यह डेटा {provider} को भेजने दें: {data}?',
+    'Allow Viewer to send {data} to {provider}?':
+      'Viewer को यह डेटा {provider} को भेजने दें: {data}?',
     'filenames and file metadata': 'फ़ाइलों के नाम और मेटाडेटा',
     'filenames, metadata and document excerpts': 'फ़ाइलों के नाम, मेटाडेटा और दस्तावेज़ों के अंश',
     'filenames, metadata and extracted document text':
@@ -9526,7 +9780,8 @@ export const hindi: Catalog = {
     'KiCad schematic': 'KiCad स्कीमैटिक',
     'Read existing reports and history. Nothing is sent.':
       'मौजूदा रिपोर्ट और हिस्ट्री पढ़ें। कुछ नहीं भेजा जाता।',
-    'Ask one provider for a suggested next step.': 'अगले क़दम के सुझाव के लिए एक प्रोवाइडर से पूछें।',
+    'Ask one provider for a suggested next step.':
+      'अगले क़दम के सुझाव के लिए एक प्रोवाइडर से पूछें।',
     'Run these assignments once, then stop.': 'ये असाइनमेंट एक बार चलाएँ, फिर रुक जाएँ।',
     'Revise after independent review within the approved limits.':
       'स्वतंत्र समीक्षा के बाद स्वीकृत सीमाओं के अंदर सुधार करें।',
@@ -9575,7 +9830,8 @@ export const hindi: Catalog = {
     'Observe only reads history. Choose a mode to send a request.':
       '“देखें” मोड सिर्फ़ हिस्ट्री पढ़ता है। अनुरोध भेजने के लिए कोई मोड चुनें।',
     'Assist asks one provider for advice.': '“सहायता” मोड एक प्रोवाइडर से सलाह लेता है।',
-    'Allow at least one request per assignment.': 'हर असाइनमेंट के लिए कम से कम एक अनुरोध की अनुमति दें।',
+    'Allow at least one request per assignment.':
+      'हर असाइनमेंट के लिए कम से कम एक अनुरोध की अनुमति दें।',
     'Allow at least 256 output tokens per request.':
       'हर अनुरोध के लिए कम से कम 256 आउटपुट टोकन की अनुमति दें।',
     'Allow at least one cent per request.': 'हर अनुरोध के लिए कम से कम एक सेंट की अनुमति दें।',
@@ -9587,7 +9843,8 @@ export const hindi: Catalog = {
     'Choose the work to review.': 'वह काम चुनें जिसकी समीक्षा करनी है।',
     'Use a different provider for the independent review.':
       'स्वतंत्र समीक्षा के लिए दूसरा प्रोवाइडर इस्तेमाल करें।',
-    'Add an independent review for autonomous work.': 'स्वायत्त काम के लिए स्वतंत्र समीक्षा जोड़ें।',
+    'Add an independent review for autonomous work.':
+      'स्वायत्त काम के लिए स्वतंत्र समीक्षा जोड़ें।',
     'KiCad geometry, Gerber layers or text drill data. Check drawing limitations and the source before use.':
       'KiCad ज्यामिति, Gerber लेयर या टेक्स्ट वाला ड्रिल डेटा। इस्तेमाल से पहले ड्रॉइंग की सीमाएँ और स्रोत जाँचें।',
     'Use a Z.ai Model API key. Enter a GLM model ID or choose a suggested model.':
@@ -9634,7 +9891,8 @@ export const hindi: Catalog = {
     Orange: 'नारंगी',
     Purple: 'बैंगनी',
     Array: 'ऐरे',
-    'Mixing formats does best: {formats}': 'फ़ॉर्मैट मिलाने से सबसे अच्छा परिणाम मिलता है: {formats}',
+    'Mixing formats does best: {formats}':
+      'फ़ॉर्मैट मिलाने से सबसे अच्छा परिणाम मिलता है: {formats}',
     '{count}+ matches': '{count}+ परिणाम',
     '{place} skipped. {reason}': 'छोड़ दिया गया: {place}। {reason}',
     'sends file names only': 'सिर्फ़ फ़ाइलों के नाम भेजता है',
@@ -9651,14 +9909,16 @@ export const hindi: Catalog = {
     '{count} disabled': '{count} बंद',
     '{count} remote': '{count} रिमोट',
     ', or press {save}': ', या {save} दबाएँ',
-    'A tour named “{name}” is already in “{folder}”. ': '“{folder}” में “{name}” नाम का टूर पहले से है। ',
+    'A tour named “{name}” is already in “{folder}”. ':
+      '“{folder}” में “{name}” नाम का टूर पहले से है। ',
     ' Did you mean {meant}?': ' क्या आपका मतलब {meant} था?',
     ':{name} takes at most {words}.': ':{name} के साथ ज़्यादा से ज़्यादा {words}।',
     ':{name} takes no words.': ':{name} के साथ शब्द नहीं लगते।',
     ':{name} needs {usage}.': ':{name} के साथ यह चाहिए: {usage}।',
     'a word': 'कोई शब्द',
     '{format}: {sheets}, {used} used': '{format}: {sheets}, {used} इस्तेमाल',
-    ' Its nearest open ends are {gap} mm apart.': ' इसके सबसे पास के खुले सिरों के बीच {gap} mm की दूरी है।',
+    ' Its nearest open ends are {gap} mm apart.':
+      ' इसके सबसे पास के खुले सिरों के बीच {gap} mm की दूरी है।',
     'no cropping': 'बिना क्रॉप',
     'crops {percent}': '{percent} क्रॉप होता है',
     '{percent} empty': '{percent} ख़ाली',
@@ -9719,7 +9979,8 @@ export const hindi: Catalog = {
     'audio replace': 'ऑडियो बदलें',
     'audio mix': 'ऑडियो मिलाएँ',
     'Save in {destination}': 'यहाँ सहेजें: {destination}',
-    'Creates a new file. Existing files are kept.': 'नई फ़ाइल बनाता है। मौजूदा फ़ाइलें बनी रहती हैं।',
+    'Creates a new file. Existing files are kept.':
+      'नई फ़ाइल बनाता है। मौजूदा फ़ाइलें बनी रहती हैं।',
     'The {source} asks for {amount} of {label}; its file name gives {amount2} (“{quote}”).':
       '{label}: स्रोत ({source}) में {amount} माँगा गया है; फ़ाइल के नाम में {amount2} है (“{quote}”)।',
     'The name {name} gives {amount} (“{text}”); the accepted {source} requirement is {amount2}.':
@@ -9755,7 +10016,8 @@ export const hindi: Catalog = {
     'Existing models and any interrupted files remain in place.':
       'मौजूदा मॉडल और बीच में रुकी फ़ाइलें अपनी जगह पर रहती हैं।',
     'Copying {name}': '“{name}” कॉपी हो रहा है',
-    '{contents}, the tour and the check record ready': '{contents}, टूर और जाँच का रिकॉर्ड तैयार हैं',
+    '{contents}, the tour and the check record ready':
+      '{contents}, टूर और जाँच का रिकॉर्ड तैयार हैं',
     '{pitches}, measured again': 'फिर से मापा गया: {pitches}',
     'Encoding {format}': '{format} में एन्कोड हो रहा है',
     '{sheets}, report and parts list ready': '{sheets}, रिपोर्ट और पार्ट की सूची तैयार हैं',
@@ -9809,7 +10071,8 @@ export const hindi: Catalog = {
     'Trash original locations couldn’t be read, so Viewer kept the file at {file}. Older trashed items may need Put Back To….':
       'रद्दी के आइटम के मूल स्थान नहीं पढ़े जा सके, इसलिए Viewer ने फ़ाइल यहाँ रखी है: {file}। पहले से रद्दी में पड़े आइटम के लिए “यहाँ वापस रखें…” की ज़रूरत पड़ सकती है।',
     'Fix {name} before saving: {reason}': 'सहेजने से पहले {name} ठीक करें: {reason}',
-    'Fix {name} before saving Settings: {reason}': 'सेटिंग्ज़ सहेजने से पहले {name} ठीक करें: {reason}',
+    'Fix {name} before saving Settings: {reason}':
+      'सेटिंग्ज़ सहेजने से पहले {name} ठीक करें: {reason}',
     '“{name}” was in a place Viewer does not put items back to.':
       '“{name}” ऐसी जगह था जहाँ Viewer आइटम वापस नहीं रखता।',
     '“{name}” is no longer in the server’s Trash.': '“{name}” अब सर्वर की रद्दी में नहीं है।',
@@ -9841,11 +10104,13 @@ export const hindi: Catalog = {
       'Viewer पतों में पासवर्ड नहीं रखता। पता उसके बिना डालें; कनेक्ट करते समय Viewer पासवर्ड माँगता है।',
     'Skipped {records}.': 'छोड़े गए: {records}।',
     'No setting “{name}”.': '“{name}” नाम की कोई सेटिंग नहीं।',
-    'Viewer cannot remember its planes: {problem}.': 'Viewer इसके पैनल याद नहीं रख सकता: {problem}।',
+    'Viewer cannot remember its planes: {problem}.':
+      'Viewer इसके पैनल याद नहीं रख सकता: {problem}।',
     'The nesting failed its final check: {problem} Nest again.':
       'नेस्टिंग अंतिम जाँच में सही नहीं निकली: {problem} फिर से नेस्टिंग करें।',
     'Choose values for each part only once.': 'हर पार्ट के मान सिर्फ़ एक बार चुनें।',
-    'Record between 0.1 and 60 seconds of mono audio.': '0.1 से 60 सेकंड का मोनो ऑडियो रिकॉर्ड करें।',
+    'Record between 0.1 and 60 seconds of mono audio.':
+      '0.1 से 60 सेकंड का मोनो ऑडियो रिकॉर्ड करें।',
     'Some symbol definitions are missing. Their positions use markers.':
       'कुछ चिह्नों की परिभाषाएँ नहीं मिलीं। उनकी जगह मार्कर से दिखाई गई है।',
     'Linked sheets appear by name. Open each sheet separately.':
@@ -9859,10 +10124,12 @@ export const hindi: Catalog = {
       'दस्तावेज़ों के टेक्स्ट में समर्थित फ़ॉर्मैट और लंबे दस्तावेज़ों का पहला हिस्सा आता है, स्कैन और फ़ोटो में दिखने वाला टेक्स्ट नहीं।',
     'Use a saved connection name of at most {count} characters without invisible characters.':
       'सहेजे गए कनेक्शन का नाम ज़्यादा से ज़्यादा {count} वर्णों का और अदृश्य वर्णों के बिना रखें।',
-    'Use [user@]host[:port] for each jump host.': 'हर जंप होस्ट के लिए [user@]host[:port] इस्तेमाल करें।',
+    'Use [user@]host[:port] for each jump host.':
+      'हर जंप होस्ट के लिए [user@]host[:port] इस्तेमाल करें।',
     'Dismissed workspace offers could not be saved: their file is not a file.':
       'ख़ारिज किए गए वर्कस्पेस के सुझाव नहीं सहेजे जा सके: जहाँ उनकी फ़ाइल होनी चाहिए वहाँ फ़ाइल नहीं है।',
-    'This project needs a name and a local rootPath.': 'इस प्रोजेक्ट में नाम और लोकल rootPath चाहिए।',
+    'This project needs a name and a local rootPath.':
+      'इस प्रोजेक्ट में नाम और लोकल rootPath चाहिए।',
     'A remote extra project path is left out.': 'प्रोजेक्ट का एक अतिरिक्त रिमोट पाथ छोड़ा गया है।',
     'An extra project path could not be resolved.': 'प्रोजेक्ट का एक अतिरिक्त पाथ पता नहीं हो सका।',
     'The derived project key is longer than 200 characters.':
@@ -9871,7 +10138,8 @@ export const hindi: Catalog = {
       'विंडो ने सहेजना पूरा नहीं किया। उसे खुला रखें और उसके जवाब देने पर फिर कोशिश करें।',
     'The candidate is invalid or exceeds 256 MB.': 'तैयार फ़ाइल अमान्य है या 256 MB से बड़ी है।',
     'The candidate was truncated during export.': 'एक्सपोर्ट के दौरान तैयार फ़ाइल अधूरी रह गई।',
-    'This PDF has no catalog that Viewer can read.': 'इस PDF में ऐसा कैटलॉग नहीं है जिसे Viewer पढ़ सके।',
+    'This PDF has no catalog that Viewer can read.':
+      'इस PDF में ऐसा कैटलॉग नहीं है जिसे Viewer पढ़ सके।',
     'Model download failed ({status}).': 'मॉडल का डाउनलोड विफल रहा ({status})।',
     'The index could not be compacted.': 'इंडेक्स कॉम्पैक्ट नहीं किया जा सका।',
     'OpenSSH asked to share this connection with another program. Viewer never shares one, so it stopped connecting. Connect again.':
@@ -9885,7 +10153,8 @@ export const hindi: Catalog = {
     'The SSH configuration has too many include entries.':
       'SSH कॉन्फ़िगरेशन में Include एंट्री बहुत ज़्यादा हैं।',
     'The SSH configuration changed while opening.': 'खुलते समय SSH कॉन्फ़िगरेशन बदल गया।',
-    'Wait a few seconds before asking {provider} again.': '{provider} से फिर पूछने से पहले कुछ सेकंड रुकें।',
+    'Wait a few seconds before asking {provider} again.':
+      '{provider} से फिर पूछने से पहले कुछ सेकंड रुकें।',
     'No matching record from {provider}. Check the identifier.':
       '{provider} पर मेल खाता कोई रिकॉर्ड नहीं मिला। पहचानकर्ता जाँचें।',
     'Could not reach {provider}. Check your connection and try again.':
@@ -9895,7 +10164,8 @@ export const hindi: Catalog = {
       'संख्या का फ़ॉर्मैट समर्थित नहीं है; सहेजा गया मान दिखाया गया है।',
     'This stored numeric value cannot be formatted.':
       'इस सहेजे गए संख्या मान को फ़ॉर्मैट नहीं किया जा सकता।',
-    'Some workbook formats exceed the preview limits.': 'वर्कबुक के कुछ फ़ॉर्मैट प्रीव्यू की सीमा से ज़्यादा हैं।',
+    'Some workbook formats exceed the preview limits.':
+      'वर्कबुक के कुछ फ़ॉर्मैट प्रीव्यू की सीमा से ज़्यादा हैं।',
     'Reading limit reached. Only the first {count} items are listed.':
       'पढ़ने की सीमा आ गई। सूची में सिर्फ़ पहले {count} आइटम हैं।',
     'This file does not start with a SQLite header.': 'इस फ़ाइल की शुरुआत में SQLite हेडर नहीं है।',
@@ -9927,29 +10197,37 @@ export const hindi: Catalog = {
     'Profile IDs must be unique.': 'प्रोफ़ाइल के ID अलग-अलग होने चाहिए।',
     'Layout IDs must be unique.': 'लेआउट के ID अलग-अलग होने चाहिए।',
     'IDs must be unique.': 'ID अलग-अलग होने चाहिए।',
-    'This provider does not take that reasoning effort.': 'यह प्रोवाइडर रीज़निंग का यह स्तर नहीं लेता।',
+    'This provider does not take that reasoning effort.':
+      'यह प्रोवाइडर रीज़निंग का यह स्तर नहीं लेता।',
     'Only a local provider names a SAM model; Meta outlines with SAM 3.1 itself, and other providers do not outline.':
       'SAM मॉडल का नाम सिर्फ़ लोकल प्रोवाइडर में दिया जाता है; Meta ख़ुद SAM 3.1 से आउटलाइन बनाता है, और दूसरे प्रोवाइडर आउटलाइन नहीं बनाते।',
-    'Choose the folder to open in an empty workspace.': 'ख़ाली वर्कस्पेस में खोलने का फ़ोल्डर चुनें।',
+    'Choose the folder to open in an empty workspace.':
+      'ख़ाली वर्कस्पेस में खोलने का फ़ोल्डर चुनें।',
     'Choose the folder to open in new planes.': 'नए पैनल में खोलने का फ़ोल्डर चुनें।',
     'Two sequences have the same command name.': 'दो क्रमों का कमांड नाम एक ही है।',
     'Choose an existing terminal profile.': 'कोई मौजूदा टर्मिनल प्रोफ़ाइल चुनें।',
     'Use Cmd or Ctrl plus a key, with optional Alt and Shift.':
       'Cmd या Ctrl के साथ एक कुंजी इस्तेमाल करें; Alt और Shift वैकल्पिक हैं।',
-    'The filename template contains an unknown field.': 'फ़ाइल नाम के टेम्पलेट में एक अज्ञात फ़ील्ड है।',
-    'A shortcut is assigned to more than one action.': 'एक शॉर्टकट एक से ज़्यादा क्रियाओं को दिया गया है।',
+    'The filename template contains an unknown field.':
+      'फ़ाइल नाम के टेम्पलेट में एक अज्ञात फ़ील्ड है।',
+    'A shortcut is assigned to more than one action.':
+      'एक शॉर्टकट एक से ज़्यादा क्रियाओं को दिया गया है।',
     'Checkpoint manifest contains duplicate paths. No restore was started.':
       'चेकपॉइंट की सूची में पाथ दोहराए गए हैं। बहाली शुरू नहीं की गई।',
     'Trash original locations were saved by a newer Viewer and were left unchanged. Older trashed items may need Put Back To….':
       'रद्दी के आइटम के मूल स्थान Viewer के नए संस्करण ने सहेजे थे, इसलिए उन्हें नहीं बदला गया। पहले से रद्दी में पड़े आइटम के लिए “यहाँ वापस रखें…” की ज़रूरत पड़ सकती है।',
-    'The shared Trash folder could not be verified.': 'रद्दी के साझा फ़ोल्डर की पुष्टि नहीं हो सकी।',
-    'Trash metadata folder could not be verified.': 'रद्दी के मेटाडेटा फ़ोल्डर की पुष्टि नहीं हो सकी।',
+    'The shared Trash folder could not be verified.':
+      'रद्दी के साझा फ़ोल्डर की पुष्टि नहीं हो सकी।',
+    'Trash metadata folder could not be verified.':
+      'रद्दी के मेटाडेटा फ़ोल्डर की पुष्टि नहीं हो सकी।',
     'Trash metadata could not be verified.': 'रद्दी के मेटाडेटा की पुष्टि नहीं हो सकी।',
     'Trash metadata is invalid.': 'रद्दी का मेटाडेटा अमान्य है।',
-    'Switch to that window to change its definition.': 'इसकी परिभाषा बदलने के लिए उस विंडो पर जाएँ।',
+    'Switch to that window to change its definition.':
+      'इसकी परिभाषा बदलने के लिए उस विंडो पर जाएँ।',
     'Viewer saves text up to 4 MiB.': 'Viewer 4 MiB तक का टेक्स्ट सहेजता है।',
     'Viewer keeps unsaved text up to 4 MiB.': 'Viewer 4 MiB तक का बिना सहेजा टेक्स्ट रखता है।',
-    'Create a command draft from a workspace window.': 'कमांड का ड्राफ़्ट वर्कस्पेस विंडो से बनाएँ।',
+    'Create a command draft from a workspace window.':
+      'कमांड का ड्राफ़्ट वर्कस्पेस विंडो से बनाएँ।',
     'Review command drafts in Settings.': 'कमांड के ड्राफ़्ट की समीक्षा सेटिंग्ज़ में करें।',
     'That branch is already checked out at {path}. Open its existing worktree.':
       'उस ब्रांच का चेकआउट पहले से यहाँ है: {path}। उसका मौजूदा वर्कट्री खोलें।',
@@ -10017,14 +10295,16 @@ export const hindi: Catalog = {
     '{outputTokens} output tokens total': 'कुल {outputTokens} आउटपुट टोकन',
     'Output usage may be unknown': 'हो सकता है आउटपुट का उपयोग पता न हो',
     'US${amount} limit': 'US${amount} की सीमा',
-    'Provider charges may apply without a spending cap': 'प्रोवाइडर बिना ख़र्च की सीमा के शुल्क ले सकता है',
+    'Provider charges may apply without a spending cap':
+      'प्रोवाइडर बिना ख़र्च की सीमा के शुल्क ले सकता है',
     'Skip Codex at or below {percent}% remaining or when quota is unknown.':
       '{percent}% या उससे कम बाक़ी होने पर, या कोटा पता न होने पर, Codex को छोड़ें।',
     'Viewer can return drafts and analysis. File changes and terminal access are unavailable.':
       'Viewer ड्राफ़्ट और विश्लेषण लौटा सकता है। फ़ाइलों में बदलाव और टर्मिनल का ऐक्सेस उपलब्ध नहीं हैं।',
     'Viewer saves this brief, text evidence and results locally. Pictures stay in memory.':
       'Viewer यह ब्रीफ़, टेक्स्ट के साक्ष्य और परिणाम इसी Mac पर सहेजता है। तस्वीरें मेमोरी में रहती हैं।',
-    'Viewer keeps this run in memory until you quit.': 'Viewer यह रन बंद होने तक मेमोरी में रखता है।',
+    'Viewer keeps this run in memory until you quit.':
+      'Viewer यह रन बंद होने तक मेमोरी में रखता है।',
     'Review fewer providers or shorter endpoints in one run.':
       'एक रन में कम प्रोवाइडर या छोटे एंडपॉइंट की समीक्षा करें।',
     'Window · {name}': 'विंडो · {name}',
@@ -10033,7 +10313,8 @@ export const hindi: Catalog = {
     'When text appears · {text}': 'यह टेक्स्ट दिखने पर · {text}',
     'At every interval': 'हर अंतराल पर',
     'When the region changes': 'हिस्सा बदलने पर',
-    'Every {seconds} · Up to {matches} · {minutes}': 'अंतराल {seconds} · सीमा {matches} · {minutes}',
+    'Every {seconds} · Up to {matches} · {minutes}':
+      'अंतराल {seconds} · सीमा {matches} · {minutes}',
     'Recognize text in this region on this Mac.': 'इस हिस्से का टेक्स्ट इसी Mac पर पहचानें।',
     'Read visible controls in this region.': 'इस हिस्से में दिख रहे कंट्रोल पढ़ें।',
     'Keep the latest match in Viewer.': 'सबसे नया मिलान Viewer में रखें।',
@@ -10095,7 +10376,8 @@ export const hindi: Catalog = {
     'Window access ended.': 'विंडो का ऐक्सेस समाप्त हो गया।',
     'Waiting for the approved provider.': 'स्वीकृत प्रोवाइडर का इंतज़ार है।',
     'Result ready in Agent Runs.': 'परिणाम “एजेंट रन” में तैयार है।',
-    'Review the matching snapshot before resuming.': 'फिर शुरू करने से पहले मेल खाते स्नैपशॉट की समीक्षा करें।',
+    'Review the matching snapshot before resuming.':
+      'फिर शुरू करने से पहले मेल खाते स्नैपशॉट की समीक्षा करें।',
     'A new snapshot is available on this Mac.': 'इस Mac पर एक नया स्नैपशॉट उपलब्ध है।',
     'Snapshot limit reached.': 'स्नैपशॉट की सीमा पूरी हो गई।',
     'Capture or sharing stopped. Check the original window and permissions.':
@@ -10107,7 +10389,8 @@ export const hindi: Catalog = {
     'Finish choosing a region first.': 'पहले हिस्सा चुनना पूरा करें।',
     'Select the source again. This snapshot has expired.':
       'स्रोत फिर से चुनें। यह स्नैपशॉट अब मान्य नहीं है।',
-    'Visible controls need an external window.': 'दिख रहे कंट्रोल के लिए Viewer से बाहर की विंडो चाहिए।',
+    'Visible controls need an external window.':
+      'दिख रहे कंट्रोल के लिए Viewer से बाहर की विंडो चाहिए।',
     'Review the selected window region before watching.':
       'नज़र रखना शुरू करने से पहले विंडो के चयनित हिस्से की समीक्षा करें।',
     'Visible controls are unavailable.': 'दिख रहे कंट्रोल उपलब्ध नहीं हैं।',
@@ -10116,11 +10399,13 @@ export const hindi: Catalog = {
     'The source size changed.': 'स्रोत का आकार बदल गया।',
     'Review a new brief to continue this run.': 'यह रन जारी रखने के लिए नए ब्रीफ़ की समीक्षा करें।',
     'Choose one provider per assignment.': 'हर असाइनमेंट के लिए एक प्रोवाइडर चुनें।',
-    'Only unfinished assignments can be reassigned.': 'सिर्फ़ अधूरे असाइनमेंट दोबारा सौंपे जा सकते हैं।',
+    'Only unfinished assignments can be reassigned.':
+      'सिर्फ़ अधूरे असाइनमेंट दोबारा सौंपे जा सकते हैं।',
     'Choose an ordinary project folder.': 'प्रोजेक्ट का कोई सामान्य फ़ोल्डर चुनें।',
     'Choose a project folder.': 'प्रोजेक्ट का फ़ोल्डर चुनें।',
     'The project folder changed.': 'प्रोजेक्ट का फ़ोल्डर बदल गया।',
-    'The project folder changed. Review a new run.': 'प्रोजेक्ट का फ़ोल्डर बदल गया। नए रन की समीक्षा करें।',
+    'The project folder changed. Review a new run.':
+      'प्रोजेक्ट का फ़ोल्डर बदल गया। नए रन की समीक्षा करें।',
     'This run has already ended.': 'यह रन पहले ही समाप्त हो चुका है।',
     'This run is no longer available.': 'यह रन अब उपलब्ध नहीं है।',
     'Review the watch settings.': 'निगरानी की सेटिंग्ज़ की समीक्षा करें।',
@@ -10133,7 +10418,8 @@ export const hindi: Catalog = {
       'एक बातचीत बदल गई या डिस्कनेक्ट हो गई। मौजूदा अंशों की फिर से समीक्षा करें।',
     'The previous run changed or is no longer available.': 'पिछला रन बदल गया या अब उपलब्ध नहीं है।',
     'Finish the open review first.': 'पहले खुली हुई समीक्षा पूरी करें।',
-    'The original run is no longer waiting for evidence.': 'मूल रन अब साक्ष्य का इंतज़ार नहीं कर रहा।',
+    'The original run is no longer waiting for evidence.':
+      'मूल रन अब साक्ष्य का इंतज़ार नहीं कर रहा।',
     'A provider changed. Review a new run.': 'एक प्रोवाइडर बदल गया। नए रन की समीक्षा करें।',
     'A provider changed. Review the run again.': 'एक प्रोवाइडर बदल गया। रन की फिर से समीक्षा करें।',
     'Wait for a running batch to finish or reduce parallel requests.':
@@ -10182,7 +10468,8 @@ export const hindi: Catalog = {
     'The provider did not identify this session.': 'प्रोवाइडर ने इस सत्र की पहचान नहीं बताई।',
     'The provider did not return a complete, structured answer.':
       'प्रोवाइडर से पूरा और सही ढाँचे वाला जवाब नहीं मिला।',
-    'Sign in to this provider and try a new run.': 'इस प्रोवाइडर में साइन इन करें और नया रन आज़माएँ।',
+    'Sign in to this provider and try a new run.':
+      'इस प्रोवाइडर में साइन इन करें और नया रन आज़माएँ।',
     'The installed agent could not finish this request. Check the version and sign-in.':
       'इंस्टॉल किया गया एजेंट यह अनुरोध पूरा नहीं कर सका। संस्करण और साइन इन जाँचें।',
     'Review the provider and limits for this assignment.':
@@ -10192,11 +10479,13 @@ export const hindi: Catalog = {
     'Choose a local conversation.': 'कोई लोकल बातचीत चुनें।',
     'Conversation changed. Refresh the history.': 'बातचीत बदल गई। हिस्ट्री रीफ़्रेश करें।',
     'The conversation changed. Refresh the history.': 'बातचीत बदल गई। हिस्ट्री रीफ़्रेश करें।',
-    'Choose a local history folder without links.': 'लोकल हिस्ट्री का ऐसा फ़ोल्डर चुनें जिसमें लिंक न हों।',
+    'Choose a local history folder without links.':
+      'लोकल हिस्ट्री का ऐसा फ़ोल्डर चुनें जिसमें लिंक न हों।',
     'No {value} history found on this Mac.': 'इस Mac पर {value} की कोई हिस्ट्री नहीं मिली।',
     'Saved conversations only. The Claude session list is unavailable.':
       'सिर्फ़ सहेजी गई बातचीत। Claude के सत्रों की सूची उपलब्ध नहीं है।',
-    'Unrecognized Claude session list format.': 'Claude के सत्रों की सूची का फ़ॉर्मैट पहचाना नहीं गया।',
+    'Unrecognized Claude session list format.':
+      'Claude के सत्रों की सूची का फ़ॉर्मैट पहचाना नहीं गया।',
     'Unrecognized Antigravity conversation list format.':
       'Antigravity की बातचीत की सूची का फ़ॉर्मैट पहचाना नहीं गया।',
     'Provider session lists need the direct Mac build.':
@@ -10244,7 +10533,8 @@ export const hindi: Catalog = {
       '“{job}” में तुलना करें: {compared} और {partsText}',
     'Compare {job}’s {compared} with its {partsText} in {folder}':
       '“{job}” में तुलना करें: {compared} और {partsText}, फ़ोल्डर {folder}',
-    'This copy of Viewer has no live transcripts': 'Viewer की इस कॉपी में लाइव ट्रांसक्रिप्ट नहीं हैं',
+    'This copy of Viewer has no live transcripts':
+      'Viewer की इस कॉपी में लाइव ट्रांसक्रिप्ट नहीं हैं',
     'They are in Viewer for macOS.': 'वे macOS के Viewer में हैं।',
     'Add to Archive': 'आर्काइव में जोड़ें',
     'Add to archive': 'आर्काइव में जोड़ें',
@@ -10278,7 +10568,8 @@ export const hindi: Catalog = {
       '“यहीं एक्सट्रैक्ट करें” सभी हिस्सों को जोड़ता है। वे सब एक ही फ़ोल्डर में होने चाहिए।',
     'This build of Viewer can’t add files to an archive.':
       'Viewer का यह बिल्ड आर्काइव में फ़ाइलें नहीं जोड़ सकता।',
-    'Files can be added to a ZIP or a 7-Zip archive.': 'फ़ाइलें ZIP या 7-Zip आर्काइव में जोड़ी जा सकती हैं।',
+    'Files can be added to a ZIP or a 7-Zip archive.':
+      'फ़ाइलें ZIP या 7-Zip आर्काइव में जोड़ी जा सकती हैं।',
     'Files can’t be added to a split archive. Nothing was changed.':
       'कई फ़ाइलों में बँटे आर्काइव में फ़ाइलें नहीं जोड़ी जा सकतीं। कुछ नहीं बदला गया।',
     'Files can’t be added to an archive protected by a password. Nothing was changed.':
@@ -10291,7 +10582,8 @@ export const hindi: Catalog = {
       'इस बीच आर्काइव बदल गया। उसमें कुछ नहीं जोड़ा गया। फिर कोशिश करें।',
     'This is not one compressed file. Nothing was extracted.':
       'यह कंप्रेस की हुई एक अकेली फ़ाइल नहीं है। कुछ एक्सट्रैक्ट नहीं हुआ।',
-    'The disk is almost full. Nothing was extracted.': 'डिस्क लगभग भर गई है। कुछ एक्सट्रैक्ट नहीं हुआ।',
+    'The disk is almost full. Nothing was extracted.':
+      'डिस्क लगभग भर गई है। कुछ एक्सट्रैक्ट नहीं हुआ।',
     'An archive can’t be added to itself.': 'आर्काइव को ख़ुद उसी में नहीं जोड़ा जा सकता।',
     'The archive is no longer there.': 'आर्काइव अब वहाँ नहीं है।',
     '“{missing}” is missing. A split archive opens when all its parts are in one folder. Nothing was extracted.':
@@ -10355,7 +10647,8 @@ export const hindi: Catalog = {
     'This build of Viewer can’t import from phones and cameras.':
       'Viewer का यह बिल्ड फ़ोन और कैमरे से इंपोर्ट नहीं कर सकता।',
     'Open Import from Phone or Camera again.': '“फ़ोन या कैमरे से इंपोर्ट करें” फिर से खोलें।',
-    'Wait for the import to finish, or cancel it.': 'इंपोर्ट पूरा होने का इंतज़ार करें, या उसे रद्द करें।',
+    'Wait for the import to finish, or cancel it.':
+      'इंपोर्ट पूरा होने का इंतज़ार करें, या उसे रद्द करें।',
     'The device sent only part of this item.': 'डिवाइस ने इस आइटम का सिर्फ़ एक हिस्सा भेजा।',
     'An unfinished item could not go to the Trash. It is kept at {path}.':
       'एक अधूरा आइटम रद्दी में नहीं मूव किया जा सका। वह यहाँ रखा है: {path}।',
@@ -10394,7 +10687,8 @@ export const hindi: Catalog = {
     'Open plane': 'पैनल खोलें',
     'Folders without a view of their own now open in this one.':
       'जिन फ़ोल्डर का अपना दृश्य नहीं है वे अब इसी दृश्य में खुलेंगे।',
-    'The action was not confirmed. Nothing was run.': 'क्रिया की पुष्टि नहीं हुई। कुछ नहीं चलाया गया।',
+    'The action was not confirmed. Nothing was run.':
+      'क्रिया की पुष्टि नहीं हुई। कुछ नहीं चलाया गया।',
     'Viewer couldn’t ask you to confirm, so nothing ran.':
       'Viewer आपसे पुष्टि नहीं माँग सका, इसलिए कुछ नहीं चला।',
     'Viewer couldn’t ask you to confirm the shell profile, so nothing ran.':
@@ -10443,7 +10737,8 @@ export const hindi: Catalog = {
     'Select files or a folder first.': 'पहले फ़ाइलें या फ़ोल्डर चुनें।',
     'The selected tree exceeds the action scan limit. Select a smaller folder.':
       'चयनित ट्री क्रिया की स्कैन सीमा से बड़ा है। छोटा फ़ोल्डर चुनें।',
-    'Choose at most 2,000 files per action.': 'एक क्रिया के लिए ज़्यादा से ज़्यादा 2,000 फ़ाइलें चुनें।',
+    'Choose at most 2,000 files per action.':
+      'एक क्रिया के लिए ज़्यादा से ज़्यादा 2,000 फ़ाइलें चुनें।',
     'No supported files were found in the selection.': 'चयन में कोई समर्थित फ़ाइल नहीं मिली।',
     'Choose a model provider for this recipe in Settings.':
       'सेटिंग्ज़ में इस रेसिपी के लिए मॉडल का प्रोवाइडर चुनें।',
@@ -10453,7 +10748,8 @@ export const hindi: Catalog = {
       'एक सिंबॉलिक लिंक की वजह से गंतव्य चयनित फ़ाइलों के दायरे से बाहर चला जाता है।',
     'A restoration can only return the file to its recorded original path.':
       'बहाली फ़ाइल को सिर्फ़ उसके दर्ज मूल पाथ पर लौटा सकती है।',
-    'This row has no original file to restore.': 'इस पंक्ति में बहाल करने के लिए मूल फ़ाइल नहीं है।',
+    'This row has no original file to restore.':
+      'इस पंक्ति में बहाल करने के लिए मूल फ़ाइल नहीं है।',
     'A recorded file changed since, so Viewer can’t restore it.':
       'दर्ज की गई एक फ़ाइल उसके बाद बदल गई, इसलिए Viewer उसे बहाल नहीं कर सकता।',
     'Viewer no longer knows which files to restore. Check the original paths yourself.':
@@ -10467,7 +10763,8 @@ export const hindi: Catalog = {
       'योजना बनने के बाद एक स्रोत बदल गया। क्रिया फिर से चलाएँ।',
     'This build of Viewer can’t keep checkpoints.': 'Viewer का यह बिल्ड चेकपॉइंट नहीं रख सकता।',
     'A source changed before its operation.': 'अपने ऑपरेशन से पहले एक स्रोत बदल गया।',
-    'A source changed immediately before its operation.': 'अपने ऑपरेशन से ठीक पहले एक स्रोत बदल गया।',
+    'A source changed immediately before its operation.':
+      'अपने ऑपरेशन से ठीक पहले एक स्रोत बदल गया।',
     'This task cannot be undone.': 'इस टास्क को पहले जैसा नहीं किया जा सकता।',
     'A file changed after the action, so it can’t be undone.':
       'क्रिया के बाद एक फ़ाइल बदल गई, इसलिए उसे पहले जैसा नहीं किया जा सकता।',
@@ -10480,7 +10777,8 @@ export const hindi: Catalog = {
     'This task does not need recovery.': 'इस टास्क को रिकवरी की ज़रूरत नहीं है।',
     'A recorded file changed. Inspect its path before recovery.':
       'दर्ज की गई एक फ़ाइल बदल गई। रिकवरी से पहले उसका पाथ देखें।',
-    'No movable files were recorded for recovery.': 'रिकवरी के लिए मूव करने लायक़ कोई फ़ाइल दर्ज नहीं हुई।',
+    'No movable files were recorded for recovery.':
+      'रिकवरी के लिए मूव करने लायक़ कोई फ़ाइल दर्ज नहीं हुई।',
     'This batch contains too much document evidence. Select fewer files.':
       'इस बैच में दस्तावेज़ों के साक्ष्य बहुत ज़्यादा हैं। कम फ़ाइलें चुनें।',
     'The model proposed the same file twice.': 'मॉडल ने एक ही फ़ाइल दो बार सुझाई।',
@@ -10576,7 +10874,8 @@ export const hindi: Catalog = {
     'The Settings window can’t do this. Use a workspace window.':
       'सेटिंग्ज़ विंडो यह नहीं कर सकती। वर्कस्पेस विंडो इस्तेमाल करें।',
     'Manage credentials in Settings.': 'लॉगिन जानकारी सेटिंग्ज़ में मैनेज करें।',
-    'The window closed before Viewer could finish.': 'Viewer के काम पूरा करने से पहले विंडो बंद हो गई।',
+    'The window closed before Viewer could finish.':
+      'Viewer के काम पूरा करने से पहले विंडो बंद हो गई।',
     'Review the file in its original window.': 'फ़ाइल की समीक्षा उसकी मूल विंडो में करें।',
     'The review window changed. The file was kept.': 'समीक्षा की विंडो बदल गई। फ़ाइल रखी गई।',
     'The target window closed.': 'लक्ष्य विंडो बंद हो गई।',
@@ -10607,14 +10906,16 @@ export const hindi: Catalog = {
     'Close a page window before opening another.': 'नई पृष्ठ विंडो खोलने से पहले कोई एक बंद करें।',
     'The page took too long to open. Retry from its browser plane.':
       'पृष्ठ खुलने में बहुत समय लगा। उसके ब्राउज़र पैनल से फिर कोशिश करें।',
-    'Close a browser plane before opening another.': 'नया ब्राउज़र पैनल खोलने से पहले कोई एक बंद करें।',
+    'Close a browser plane before opening another.':
+      'नया ब्राउज़र पैनल खोलने से पहले कोई एक बंद करें।',
     'This comparison is already running.': 'यह तुलना पहले से चल रही है।',
     'Wait for another comparison to finish.': 'दूसरी तुलना पूरी होने का इंतज़ार करें।',
     'Compare two folders or two files.': 'दो फ़ोल्डर या दो फ़ाइलों की तुलना करें।',
     'The comparison took too long and stopped. Compare fewer files.':
       'तुलना में बहुत समय लगा और वह रुक गई। कम फ़ाइलों की तुलना करें।',
     'This search is already running.': 'यह खोज पहले से चल रही है।',
-    'Wait for the other duplicate search to finish.': 'डुप्लिकेट की दूसरी खोज पूरी होने का इंतज़ार करें।',
+    'Wait for the other duplicate search to finish.':
+      'डुप्लिकेट की दूसरी खोज पूरी होने का इंतज़ार करें।',
     'The duplicate search took too long and stopped. Search a smaller folder.':
       'डुप्लिकेट की खोज में बहुत समय लगा और वह रुक गई। छोटे फ़ोल्डर में खोजें।',
     'Git HEAD changed while it was read.': 'पढ़ते समय Git HEAD बदल गया।',
@@ -10622,8 +10923,10 @@ export const hindi: Catalog = {
     'Git actions are available in the direct build only.':
       'Git क्रियाएँ सिर्फ़ सीधे डाउनलोड वाले बिल्ड में उपलब्ध हैं।',
     'This Git terminal belongs to another action.': 'यह Git टर्मिनल दूसरी क्रिया का है।',
-    'This Git terminal is preparing another action.': 'यह Git टर्मिनल दूसरी क्रिया तैयार कर रहा है।',
-    'Wait for another Git action to finish preparing.': 'दूसरी Git क्रिया के तैयार होने का इंतज़ार करें।',
+    'This Git terminal is preparing another action.':
+      'यह Git टर्मिनल दूसरी क्रिया तैयार कर रहा है।',
+    'Wait for another Git action to finish preparing.':
+      'दूसरी Git क्रिया के तैयार होने का इंतज़ार करें।',
     'Reopen this window before starting more Git actions.':
       'और Git क्रियाएँ शुरू करने से पहले यह विंडो फिर से खोलें।',
     'Choose a folder in a Git worktree.': 'Git वर्कट्री का कोई फ़ोल्डर चुनें।',
@@ -10662,30 +10965,40 @@ export const hindi: Catalog = {
       'जिस विंडो से यह शुरू हुआ था वह बंद हो गई। Git क्रिया फिर से चुनें।',
     'Git inspection has reached its concurrent request limit. Retry after another request finishes.':
       'Git की जाँच में एक साथ चलने वाले अनुरोधों की सीमा पूरी हो गई। किसी अनुरोध के पूरे होने पर फिर कोशिश करें।',
-    'Read-only Git requires Git 2.36 or newer.': 'सिर्फ़ पढ़ने वाले Git के लिए Git 2.36 या नया चाहिए।',
+    'Read-only Git requires Git 2.36 or newer.':
+      'सिर्फ़ पढ़ने वाले Git के लिए Git 2.36 या नया चाहिए।',
     'Choose a branch or commit as the diff base.': 'डिफ़ के बेस के लिए ब्रांच या कमिट चुनें।',
     'Worktree creation supports up to 512 local branches.':
       'वर्कट्री ज़्यादा से ज़्यादा 512 लोकल ब्रांच वाली रिपॉज़िटरी में बनाया जा सकता है।',
-    'Only exact regular Git blobs can be compared.': 'सिर्फ़ सामान्य Git ब्लॉब की तुलना की जा सकती है।',
+    'Only exact regular Git blobs can be compared.':
+      'सिर्फ़ सामान्य Git ब्लॉब की तुलना की जा सकती है।',
     'This file is absent from the selected commit.': 'यह फ़ाइल चयनित कमिट में नहीं है।',
-    'The hunk could not be applied. Refresh review.': 'हंक लागू नहीं हो सका। समीक्षा रीफ़्रेश करें।',
+    'The hunk could not be applied. Refresh review.':
+      'हंक लागू नहीं हो सका। समीक्षा रीफ़्रेश करें।',
     'This Git review expired. Refresh it.': 'यह Git समीक्षा पुरानी हो गई। इसे रीफ़्रेश करें।',
     'The checkout changed. Open a new review.': 'चेकआउट बदल गया। नई समीक्षा खोलें।',
-    'Git review is available in the direct build.': 'Git समीक्षा सीधे डाउनलोड वाले बिल्ड में उपलब्ध है।',
+    'Git review is available in the direct build.':
+      'Git समीक्षा सीधे डाउनलोड वाले बिल्ड में उपलब्ध है।',
     'The review window closed.': 'समीक्षा की विंडो बंद हो गई।',
-    'Git review is busy. Try again shortly.': 'Git समीक्षा व्यस्त है। थोड़ी देर में फिर कोशिश करें।',
-    'This Git review is out of date. Refresh it.': 'यह Git समीक्षा पुरानी हो चुकी है। इसे रीफ़्रेश करें।',
+    'Git review is busy. Try again shortly.':
+      'Git समीक्षा व्यस्त है। थोड़ी देर में फिर कोशिश करें।',
+    'This Git review is out of date. Refresh it.':
+      'यह Git समीक्षा पुरानी हो चुकी है। इसे रीफ़्रेश करें।',
     'Choose an ordinary checkout folder.': 'कोई सामान्य चेकआउट फ़ोल्डर चुनें।',
-    'Close another Git review before opening this one.': 'इसे खोलने से पहले कोई दूसरी Git समीक्षा बंद करें।',
+    'Close another Git review before opening this one.':
+      'इसे खोलने से पहले कोई दूसरी Git समीक्षा बंद करें।',
     'Choose a local base branch.': 'कोई लोकल बेस ब्रांच चुनें।',
-    'Commit this checkout before comparing branches.': 'ब्रांच की तुलना से पहले इस चेकआउट को कमिट करें।',
+    'Commit this checkout before comparing branches.':
+      'ब्रांच की तुलना से पहले इस चेकआउट को कमिट करें।',
     'The branches have no readable common base.': 'ब्रांच का कोई पढ़ने लायक़ साझा बेस नहीं है।',
     'The review exceeds 5,000 changed files. Narrow the repository changes.':
       'समीक्षा में बदली हुई फ़ाइलें 5,000 से ज़्यादा हैं। रिपॉज़िटरी के बदलाव कम करें।',
-    'The index changed during review. Refresh it.': 'समीक्षा के दौरान इंडेक्स बदल गया। उसे रीफ़्रेश करें।',
+    'The index changed during review. Refresh it.':
+      'समीक्षा के दौरान इंडेक्स बदल गया। उसे रीफ़्रेश करें।',
     'Untracked hunk review requires a regular text file up to 4 MiB.':
       'ट्रैक न की गई फ़ाइल की हंक समीक्षा के लिए 4 MiB तक की सामान्य टेक्स्ट फ़ाइल चाहिए।',
-    'The changed-file list changed. Refresh it.': 'बदली हुई फ़ाइलों की सूची बदल गई। उसे रीफ़्रेश करें।',
+    'The changed-file list changed. Refresh it.':
+      'बदली हुई फ़ाइलों की सूची बदल गई। उसे रीफ़्रेश करें।',
     'The index changed. Refresh review.': 'इंडेक्स बदल गया। समीक्षा रीफ़्रेश करें।',
     'The index changed while reading the file.': 'फ़ाइल पढ़ते समय इंडेक्स बदल गया।',
     'Read a current stageable file before applying hunks.':
@@ -10700,18 +11013,23 @@ export const hindi: Catalog = {
     'Git worktree browsing is available in the direct build only.':
       'Git वर्कट्री सिर्फ़ सीधे डाउनलोड वाले बिल्ड में देखे जा सकते हैं।',
     'The worktree window has closed.': 'वर्कट्री की विंडो बंद हो गई है।',
-    'The registered worktree must be an ordinary folder.': 'पंजीकृत वर्कट्री सामान्य फ़ोल्डर होना चाहिए।',
+    'The registered worktree must be an ordinary folder.':
+      'पंजीकृत वर्कट्री सामान्य फ़ोल्डर होना चाहिए।',
     'The worktree Git pointer is invalid.': 'वर्कट्री का Git पॉइंटर अमान्य है।',
     'The worktree Git pointer is empty.': 'वर्कट्री का Git पॉइंटर ख़ाली है।',
-    'Git’s folder for this worktree is missing.': 'इस वर्कट्री के लिए Git का फ़ोल्डर मौजूद नहीं है।',
+    'Git’s folder for this worktree is missing.':
+      'इस वर्कट्री के लिए Git का फ़ोल्डर मौजूद नहीं है।',
     'The worktree folder changed while reading it.': 'पढ़ते समय वर्कट्री का फ़ोल्डर बदल गया।',
     'Worktree browsing is busy. Try again shortly.':
       'वर्कट्री की सूची व्यस्त है। थोड़ी देर में फिर कोशिश करें।',
     'The worktree window changed.': 'वर्कट्री की विंडो बदल गई।',
-    'The worktree folder changed. Refresh the list.': 'वर्कट्री का फ़ोल्डर बदल गया। सूची रीफ़्रेश करें।',
-    'The checkout changed. Refresh the worktree list.': 'चेकआउट बदल गया। वर्कट्री की सूची रीफ़्रेश करें।',
+    'The worktree folder changed. Refresh the list.':
+      'वर्कट्री का फ़ोल्डर बदल गया। सूची रीफ़्रेश करें।',
+    'The checkout changed. Refresh the worktree list.':
+      'चेकआउट बदल गया। वर्कट्री की सूची रीफ़्रेश करें।',
     'This repository’s Git folder is missing.': 'इस रिपॉज़िटरी का Git फ़ोल्डर मौजूद नहीं है।',
-    'Create an initial commit before adding a worktree.': 'वर्कट्री जोड़ने से पहले पहला कमिट बनाएँ।',
+    'Create an initial commit before adding a worktree.':
+      'वर्कट्री जोड़ने से पहले पहला कमिट बनाएँ।',
     'The worktree list expired or belongs to another window. Refresh it.':
       'वर्कट्री की सूची पुरानी हो गई या दूसरी विंडो की है। उसे रीफ़्रेश करें।',
     'This build of Viewer can’t create worktrees.': 'Viewer का यह बिल्ड वर्कट्री नहीं बना सकता।',
@@ -10727,12 +11045,14 @@ export const hindi: Catalog = {
     'That branch already exists. Choose Existing branch or another name.':
       'वह ब्रांच पहले से मौजूद है। “मौजूदा ब्रांच” या दूसरा नाम चुनें।',
     'Use an absolute local destination.': 'लोकल गंतव्य का पूरा पाथ इस्तेमाल करें।',
-    'Choose an ordinary existing parent folder.': 'कोई सामान्य मौजूदा फ़ोल्डर चुनें, जिसके अंदर वर्कट्री बने।',
+    'Choose an ordinary existing parent folder.':
+      'कोई सामान्य मौजूदा फ़ोल्डर चुनें, जिसके अंदर वर्कट्री बने।',
     'A worktree cannot be created inside Git administration.':
       'Git के प्रशासन फ़ोल्डर के अंदर वर्कट्री नहीं बनाया जा सकता।',
     'The destination already exists. Choose a new folder name.':
       'गंतव्य पहले से मौजूद है। फ़ोल्डर का नया नाम चुनें।',
-    'The destination parent changed. Choose it again.': 'गंतव्य का मूल फ़ोल्डर बदल गया। उसे फिर से चुनें।',
+    'The destination parent changed. Choose it again.':
+      'गंतव्य का मूल फ़ोल्डर बदल गया। उसे फिर से चुनें।',
     'The created checkout does not match the selected branch and revision.':
       'बनाया गया चेकआउट चयनित ब्रांच और संशोधन से मेल नहीं खाता।',
     'The created checkout could not be verified.': 'बनाए गए चेकआउट की पुष्टि नहीं हो सकी।',
@@ -10745,7 +11065,8 @@ export const hindi: Catalog = {
       'रिपॉज़िटरी बदल गई। वर्कट्री की सूची रीफ़्रेश करें।',
     'The checkout registration, branch or revision changed. Refresh the list.':
       'चेकआउट का पंजीकरण, ब्रांच या संशोधन बदल गया। सूची रीफ़्रेश करें।',
-    'The worktree was replaced. Refresh the list.': 'वर्कट्री की जगह दूसरा आ गया। सूची रीफ़्रेश करें।',
+    'The worktree was replaced. Refresh the list.':
+      'वर्कट्री की जगह दूसरा आ गया। सूची रीफ़्रेश करें।',
     'The checkout now belongs to another repository. Refresh the list.':
       'चेकआउट अब दूसरी रिपॉज़िटरी का है। सूची रीफ़्रेश करें।',
     'Viewer is closing.': 'Viewer बंद हो रहा है।',
@@ -10836,7 +11157,8 @@ export const hindi: Catalog = {
     'This check is already running.': 'यह जाँच पहले से चल रही है।',
     'That model is no longer in Settings → Models. Choose another.':
       'वह मॉडल अब सेटिंग्ज़ → मॉडल में नहीं है। दूसरा चुनें।',
-    'Choose a model ID for {name} in Settings → Models.': 'सेटिंग्ज़ → मॉडल में {name} के लिए मॉडल ID चुनें।',
+    'Choose a model ID for {name} in Settings → Models.':
+      'सेटिंग्ज़ → मॉडल में {name} के लिए मॉडल ID चुनें।',
     'Viewer does not send pictures to {name} yet. Choose Meta, Gemini, OpenRouter or another Chat Completions provider.':
       'Viewer अभी {name} को तस्वीरें नहीं भेजता। Meta, Gemini, OpenRouter या कोई और Chat Completions प्रोवाइडर चुनें।',
     '{name}’s answer does not fit the check’s form at {where}, so nothing was graded. Run the check again.':
@@ -10865,7 +11187,8 @@ export const hindi: Catalog = {
       'फ़ाइल प्रोवाइडर ने यह आइटम समय पर उपलब्ध नहीं कराया। उसका कनेक्शन जाँचें, फिर कोशिश करें।',
     'The item moved while waiting for its file provider. Refresh the folder and retry.':
       'फ़ाइल प्रोवाइडर के इंतज़ार के दौरान आइटम अपनी जगह से हट गया। फ़ोल्डर रीफ़्रेश करके फिर कोशिश करें।',
-    'Open the original item to edit its information.': 'इसकी जानकारी संपादित करने के लिए मूल आइटम खोलें।',
+    'Open the original item to edit its information.':
+      'इसकी जानकारी संपादित करने के लिए मूल आइटम खोलें।',
     'File information is available for files and folders.':
       'फ़ाइल की जानकारी फ़ाइलों और फ़ोल्डर के लिए उपलब्ध है।',
     'These metadata changes are too large. Save fewer tags or a shorter comment.':
@@ -10876,14 +11199,19 @@ export const hindi: Catalog = {
       'इंडेक्स होने के बाद मेल खाती एक फ़ाइल बदल गई। इंडेक्स रीफ़्रेश करें और नया स्नैपशॉट लें।',
     'Search permissions changed. Take another selection snapshot.':
       'खोज की अनुमतियाँ बदल गईं। चयन का नया स्नैपशॉट लें।',
-    'File access changed. Read the document again.': 'फ़ाइल का ऐक्सेस बदल गया। दस्तावेज़ फिर से पढ़ें।',
-    'File access changed. Open the preview again.': 'फ़ाइल का ऐक्सेस बदल गया। प्रीव्यू फिर से खोलें।',
-    'File access changed. Read the database again.': 'फ़ाइल का ऐक्सेस बदल गया। डेटाबेस फिर से पढ़ें।',
-    'File access changed. Read the archive again.': 'फ़ाइल का ऐक्सेस बदल गया। आर्काइव फिर से पढ़ें।',
+    'File access changed. Read the document again.':
+      'फ़ाइल का ऐक्सेस बदल गया। दस्तावेज़ फिर से पढ़ें।',
+    'File access changed. Open the preview again.':
+      'फ़ाइल का ऐक्सेस बदल गया। प्रीव्यू फिर से खोलें।',
+    'File access changed. Read the database again.':
+      'फ़ाइल का ऐक्सेस बदल गया। डेटाबेस फिर से पढ़ें।',
+    'File access changed. Read the archive again.':
+      'फ़ाइल का ऐक्सेस बदल गया। आर्काइव फिर से पढ़ें।',
     'File access changed. Read the archive entry again.':
       'फ़ाइल का ऐक्सेस बदल गया। आर्काइव का आइटम फिर से पढ़ें।',
     'File access changed. Inspect again.': 'फ़ाइल का ऐक्सेस बदल गया। फिर से जाँचें।',
-    'File access changed. Read the geometry again.': 'फ़ाइल का ऐक्सेस बदल गया। ज्यामिति फिर से पढ़ें।',
+    'File access changed. Read the geometry again.':
+      'फ़ाइल का ऐक्सेस बदल गया। ज्यामिति फिर से पढ़ें।',
     'An absolute local path is required.': 'पूरा लोकल पाथ चाहिए।',
     'Finish or cancel an existing size calculation first.':
       'पहले आकार की कोई मौजूदा गणना पूरी या रद्द करें।',
@@ -10920,7 +11248,8 @@ export const hindi: Catalog = {
     'The layout could not be verified.': 'लेआउट की पुष्टि नहीं हो सकी।',
     'Viewer no longer finds this folder. Save it as another definition.':
       'Viewer को यह फ़ोल्डर अब नहीं मिलता। इसे दूसरी परिभाषा के रूप में सहेजें।',
-    'This definition is being changed in another window.': 'यह परिभाषा दूसरी विंडो में बदली जा रही है।',
+    'This definition is being changed in another window.':
+      'यह परिभाषा दूसरी विंडो में बदली जा रही है।',
     'Viewer can’t find this workspace’s definition. It may have been removed from its file.':
       'Viewer को इस वर्कस्पेस की परिभाषा नहीं मिली। हो सकता है उसे उसकी फ़ाइल से हटा दिया गया हो।',
     'The root folder for this workspace is missing.': 'इस वर्कस्पेस का रूट फ़ोल्डर मौजूद नहीं है।',
@@ -10931,9 +11260,11 @@ export const hindi: Catalog = {
     'This window has closed.': 'यह विंडो बंद हो गई है।',
     'Calculate the size on this Mac and on a server one at a time.':
       'इस Mac पर और सर्वर पर आकार की गणना एक-एक करके करें।',
-    'Manage your license key in Settings → License.': 'अपनी लाइसेंस कुंजी सेटिंग्ज़ → लाइसेंस में मैनेज करें।',
+    'Manage your license key in Settings → License.':
+      'अपनी लाइसेंस कुंजी सेटिंग्ज़ → लाइसेंस में मैनेज करें।',
     'The image changed while being read. Try again.': 'पढ़ते समय इमेज बदल गई। फिर कोशिश करें।',
-    'The PDF changed while being read. Inspect it again.': 'पढ़ते समय PDF बदल गया। उसे फिर से जाँचें।',
+    'The PDF changed while being read. Inspect it again.':
+      'पढ़ते समय PDF बदल गया। उसे फिर से जाँचें।',
     'The PDF tools window closed.': 'PDF टूल की विंडो बंद हो गई।',
     'This provider was removed. Add it again in Settings → Models.':
       'यह प्रोवाइडर हटा दिया गया। इसे सेटिंग्ज़ → मॉडल में फिर से जोड़ें।',
@@ -10942,7 +11273,8 @@ export const hindi: Catalog = {
     'The provider endpoint changed. Review its new address before allowing data access.':
       'प्रोवाइडर का एंडपॉइंट बदल गया। डेटा के ऐक्सेस की अनुमति देने से पहले उसके नए पते की समीक्षा करें।',
     'Model data access was not allowed.': 'मॉडल को डेटा के ऐक्सेस की अनुमति नहीं दी गई।',
-    'Agent access to model data was not allowed.': 'एजेंट को मॉडल के डेटा के ऐक्सेस की अनुमति नहीं दी गई।',
+    'Agent access to model data was not allowed.':
+      'एजेंट को मॉडल के डेटा के ऐक्सेस की अनुमति नहीं दी गई।',
     'The file view has closed.': 'फ़ाइल का दृश्य बंद हो गया है।',
     'Printing PDFs requires macOS.': 'PDF प्रिंट करने के लिए macOS चाहिए।',
     'Embedded document images require a supported Word document.':
@@ -10976,7 +11308,8 @@ export const hindi: Catalog = {
       'ख़रीदारी में मिली Viewer की पूरी लाइसेंस कुंजी पेस्ट करें।',
     'This license key was changed in transit or was not issued by Viewer. Copy it again from your purchase.':
       'यह लाइसेंस कुंजी रास्ते में बदल गई या Viewer ने जारी नहीं की है। इसे अपनी ख़रीदारी से फिर कॉपी करें।',
-    'This is not a readable license key for Viewer.': 'यह Viewer की पढ़ने लायक़ लाइसेंस कुंजी नहीं है।',
+    'This is not a readable license key for Viewer.':
+      'यह Viewer की पढ़ने लायक़ लाइसेंस कुंजी नहीं है।',
     'This is not a valid license key for Viewer.': 'यह Viewer की मान्य लाइसेंस कुंजी नहीं है।',
     'Choose a regular file to identify.': 'पहचानने के लिए कोई सामान्य फ़ाइल चुनें।',
     'Add a model in Settings → Models.': 'सेटिंग्ज़ → मॉडल में मॉडल जोड़ें।',
@@ -10993,7 +11326,8 @@ export const hindi: Catalog = {
       'एंडपॉइंट की पुष्टि के दौरान इस प्रोवाइडर की API कुंजी बदल गई। फिर कोशिश करें।',
     '{name} requires its supported API endpoint. Check the provider endpoint in Settings.':
       '{name} के लिए उसका समर्थित API एंडपॉइंट चाहिए। सेटिंग्ज़ में प्रोवाइडर का एंडपॉइंट जाँचें।',
-    'Compatibility checks currently support Gemini.': 'अनुकूलता की जाँच अभी सिर्फ़ Gemini के लिए है।',
+    'Compatibility checks currently support Gemini.':
+      'अनुकूलता की जाँच अभी सिर्फ़ Gemini के लिए है।',
     'Select a model in Settings.': 'सेटिंग्ज़ में कोई मॉडल चुनें।',
     'A compatibility check is already running for this provider. Wait for any pending permission or stored-key access to finish.':
       'इस प्रोवाइडर की अनुकूलता की जाँच पहले से चल रही है। बाक़ी अनुमति या सहेजी गई कुंजी का ऐक्सेस पूरा होने का इंतज़ार करें।',
@@ -11028,7 +11362,8 @@ export const hindi: Catalog = {
       'Viewer इस सिस्टम पर डिफ़ॉल्ट ऐप नहीं चुन सकता।',
     'The file changed after confirmation. It was preserved.':
       'पुष्टि के बाद फ़ाइल बदल गई। उसे सुरक्षित रखा गया।',
-    '{basename} is not an image this Mac can read.': '“{basename}” ऐसी इमेज नहीं है जिसे यह Mac पढ़ सके।',
+    '{basename} is not an image this Mac can read.':
+      '“{basename}” ऐसी इमेज नहीं है जिसे यह Mac पढ़ सके।',
     '{basename} is larger than 100 megapixels.': '“{basename}” 100 मेगापिक्सेल से बड़ी है।',
     'Choose an image.': 'कोई इमेज चुनें।',
     'The clipboard changed; paste again.': 'क्लिपबोर्ड बदल गया; फिर से पेस्ट करें।',
@@ -11038,11 +11373,13 @@ export const hindi: Catalog = {
       'यह इमेज लोकल प्रीव्यू की सीमाओं के अंदर डिकोड नहीं हो सकी। इसे इसके मूल ऐप में खोलें।',
     'The reviewed file is too large or is not a regular file. It was kept.':
       'समीक्षा की गई फ़ाइल बहुत बड़ी है या सामान्य फ़ाइल नहीं है। उसे रखा गया।',
-    'The reviewed file changed while it was inspected.': 'जाँच के दौरान समीक्षा की गई फ़ाइल बदल गई।',
+    'The reviewed file changed while it was inspected.':
+      'जाँच के दौरान समीक्षा की गई फ़ाइल बदल गई।',
     'The private folder changed. The file was kept.': 'निजी फ़ोल्डर बदल गया। फ़ाइल रखी गई।',
     'This is not an ordinary private file. The file was kept.':
       'यह सामान्य निजी फ़ाइल नहीं है। फ़ाइल रखी गई।',
-    'Finish the open dialogs before opening another.': 'नया डायलॉग खोलने से पहले खुले हुए डायलॉग पूरे करें।',
+    'Finish the open dialogs before opening another.':
+      'नया डायलॉग खोलने से पहले खुले हुए डायलॉग पूरे करें।',
     'This dialog is no longer open.': 'यह डायलॉग अब खुला नहीं है।',
     'Choose an available answer.': 'उपलब्ध जवाबों में से चुनें।',
     'Choose one item.': 'एक आइटम चुनें।',
@@ -11052,7 +11389,8 @@ export const hindi: Catalog = {
     'An item with this name already exists. Choose a different name.':
       'इस नाम का आइटम पहले से मौजूद है। दूसरा नाम चुनें।',
     'Choose a supported file.': 'कोई समर्थित फ़ाइल चुनें।',
-    'This build of Viewer cannot capture a window.': 'Viewer का यह बिल्ड विंडो कैप्चर नहीं कर सकता।',
+    'This build of Viewer cannot capture a window.':
+      'Viewer का यह बिल्ड विंडो कैप्चर नहीं कर सकता।',
     'Could not read the windows list.': 'विंडो की सूची नहीं पढ़ी जा सकी।',
     'Could not read the selected text.': 'चयनित टेक्स्ट नहीं पढ़ा जा सका।',
     'Bring the preview fully into view and choose a region again.':
@@ -11087,7 +11425,8 @@ export const hindi: Catalog = {
       'आर्काइव की एक फ़ाइल किसी फ़ोल्डर से टकराती है। कुछ एक्सट्रैक्ट नहीं हुआ।',
     'The archive changed during extraction. Retry with the current file.':
       'एक्सट्रैक्ट करते समय आर्काइव बदल गया। मौजूदा फ़ाइल के साथ फिर कोशिश करें।',
-    'This archive is empty. Nothing was extracted.': 'यह आर्काइव ख़ाली है। कुछ एक्सट्रैक्ट नहीं हुआ।',
+    'This archive is empty. Nothing was extracted.':
+      'यह आर्काइव ख़ाली है। कुछ एक्सट्रैक्ट नहीं हुआ।',
     'Extraction is limited to 500,000 archive entries. Nothing was extracted.':
       'आर्काइव के ज़्यादा से ज़्यादा 5,00,000 आइटम एक्सट्रैक्ट किए जा सकते हैं। कुछ एक्सट्रैक्ट नहीं हुआ।',
     'The archive’s files need {formatBytes} and the disk has {formatBytes2} free. Nothing was extracted.':
@@ -11097,7 +11436,8 @@ export const hindi: Catalog = {
     'Checkpoint exceeds the 10,000 item or depth limit.':
       'चेकपॉइंट 10,000 आइटम या गहराई की सीमा से बड़ा है।',
     'Checkpoint exceeds the 10,000 item limit.': 'चेकपॉइंट 10,000 आइटम की सीमा से बड़ा है।',
-    'Checkpoint exceeds the total 10,000 item limit.': 'चेकपॉइंट कुल 10,000 आइटम की सीमा से बड़ा है।',
+    'Checkpoint exceeds the total 10,000 item limit.':
+      'चेकपॉइंट कुल 10,000 आइटम की सीमा से बड़ा है।',
     'Select at least one source for a checkpoint.': 'चेकपॉइंट के लिए कम से कम एक स्रोत चुनें।',
     'This checkpoint grew past the space checkpoints may use. Delete an older checkpoint, then try again.':
       'यह चेकपॉइंट उस जगह से बड़ा हो गया जो चेकपॉइंट इस्तेमाल कर सकते हैं। कोई पुराना चेकपॉइंट डिलीट करें, फिर कोशिश करें।',
@@ -11146,14 +11486,16 @@ export const hindi: Catalog = {
     'Source became shorter while copying; it has been left untouched.':
       'कॉपी के दौरान स्रोत छोटा हो गया; उसे छुआ नहीं गया।',
     'The destination stopped accepting data.': 'गंतव्य ने डेटा लेना बंद कर दिया।',
-    'This build of Viewer can’t convert images.': 'Viewer का यह बिल्ड इमेज का फ़ॉर्मैट नहीं बदल सकता।',
+    'This build of Viewer can’t convert images.':
+      'Viewer का यह बिल्ड इमेज का फ़ॉर्मैट नहीं बदल सकता।',
     'Choose at least one image.': 'कम से कम एक इमेज चुनें।',
     'These renames swap or chain names between planned files. Use a batch rename recipe, which stages them safely.':
       'इन बदलावों में फ़ाइलों के नाम आपस में बदले या आगे खिसकाए जाते हैं। एक साथ नाम बदलने वाली रेसिपी इस्तेमाल करें, जो यह सुरक्षित रूप से करती है।',
     'Choose an export folder and filename.': 'एक्सपोर्ट का फ़ोल्डर और फ़ाइल का नाम चुनें।',
     'Enter a name.': 'नाम डालें।',
     'Select a source.': 'स्रोत चुनें।',
-    'A plan may contain at most 10,000 rows.': 'योजना में ज़्यादा से ज़्यादा 10,000 पंक्तियाँ हो सकती हैं।',
+    'A plan may contain at most 10,000 rows.':
+      'योजना में ज़्यादा से ज़्यादा 10,000 पंक्तियाँ हो सकती हैं।',
     'Comparison source changed. Compare it again.': 'तुलना का स्रोत बदल गया। फिर से तुलना करें।',
     'Choose regular source files.': 'सामान्य स्रोत फ़ाइलें चुनें।',
     'A source changed. Prepare a new transformation plan.':
@@ -11176,18 +11518,23 @@ export const hindi: Catalog = {
     'Finder aliases require macOS.': 'Finder एलियस के लिए macOS चाहिए।',
     'The reviewed output folder no longer matches this operation.':
       'समीक्षा किया गया आउटपुट फ़ोल्डर अब इस ऑपरेशन से मेल नहीं खाता।',
-    'A destination name requires a single source.': 'गंतव्य का नाम देने के लिए एक ही स्रोत होना चाहिए।',
+    'A destination name requires a single source.':
+      'गंतव्य का नाम देने के लिए एक ही स्रोत होना चाहिए।',
     'Only a person can make a disk image.': 'डिस्क इमेज सिर्फ़ कोई व्यक्ति बना सकता है।',
     'Make a disk image from one folder at a time.': 'एक बार में एक ही फ़ोल्डर से डिस्क इमेज बनाएँ।',
-    'Enter a disk image name that ends in .dmg.': 'डिस्क इमेज का ऐसा नाम डालें जिसके अंत में .dmg हो।',
+    'Enter a disk image name that ends in .dmg.':
+      'डिस्क इमेज का ऐसा नाम डालें जिसके अंत में .dmg हो।',
     'Choose a disk image format.': 'डिस्क इमेज का फ़ॉर्मैट चुनें।',
     'Select at least one file.': 'कम से कम एक फ़ाइल चुनें।',
     'Rename one file at a time.': 'एक बार में एक ही फ़ाइल का नाम बदलें।',
     'Enter a folder name.': 'फ़ोल्डर का नाम डालें।',
-    'Enter an archive name that ends in {ending}.': 'आर्काइव का ऐसा नाम डालें जिसके अंत में {ending} हो।',
-    'Only a person can give an archive’s password.': 'आर्काइव का पासवर्ड सिर्फ़ कोई व्यक्ति दे सकता है।',
+    'Enter an archive name that ends in {ending}.':
+      'आर्काइव का ऐसा नाम डालें जिसके अंत में {ending} हो।',
+    'Only a person can give an archive’s password.':
+      'आर्काइव का पासवर्ड सिर्फ़ कोई व्यक्ति दे सकता है।',
     'A password is for one archive at a time.': 'पासवर्ड एक बार में एक ही आर्काइव के लिए होता है।',
-    'This build of Viewer can’t convert files.': 'Viewer का यह बिल्ड फ़ाइलों का फ़ॉर्मैट नहीं बदल सकता।',
+    'This build of Viewer can’t convert files.':
+      'Viewer का यह बिल्ड फ़ाइलों का फ़ॉर्मैट नहीं बदल सकता।',
     'Choose a destination folder and output name.': 'गंतव्य फ़ोल्डर और आउटपुट का नाम चुनें।',
     'PDF copies are made from Word, Excel, PowerPoint and OpenDocument files.':
       'PDF कॉपी Word, Excel, PowerPoint और OpenDocument फ़ाइलों से बनती हैं।',
@@ -11197,7 +11544,8 @@ export const hindi: Catalog = {
     'This is a symbolic link: save to the file it points to.':
       'यह सिंबॉलिक लिंक है: उस फ़ाइल में सहेजें जिस पर यह ले जाता है।',
     'Only a regular file can be saved over.': 'सिर्फ़ सामान्य फ़ाइल की जगह सहेजा जा सकता है।',
-    '{basename} already exists. Choose another name.': '“{basename}” पहले से मौजूद है। दूसरा नाम चुनें।',
+    '{basename} already exists. Choose another name.':
+      '“{basename}” पहले से मौजूद है। दूसरा नाम चुनें।',
     'This conflict has already been resolved.': 'यह टकराव पहले ही सुलझ चुका है।',
     'Cannot undo: {from} changed since the operation.':
       'पहले जैसा नहीं किया जा सकता: ऑपरेशन के बाद “{from}” बदल गया।',
@@ -11274,20 +11622,24 @@ export const hindi: Catalog = {
       'गंतव्य बदल गया। बाक़ी आइटम रद्दी में रखे गए।',
     'This item is still in Trash. The destination may already exist; nothing was overwritten.':
       'यह आइटम अब भी रद्दी में है। हो सकता है गंतव्य पहले से मौजूद हो; किसी चीज़ को बदला नहीं गया।',
-    'This item is no longer available. Refresh Trash.': 'यह आइटम अब उपलब्ध नहीं है। रद्दी रीफ़्रेश करें।',
+    'This item is no longer available. Refresh Trash.':
+      'यह आइटम अब उपलब्ध नहीं है। रद्दी रीफ़्रेश करें।',
     'The Trash location changed. Refresh Trash.': 'रद्दी का स्थान बदल गया। रद्दी रीफ़्रेश करें।',
     'This item changed. Refresh Trash before using it.':
       'यह आइटम बदल गया। इसे इस्तेमाल करने से पहले रद्दी रीफ़्रेश करें।',
     'A folder in Trash became a symbolic link. Refresh Trash.':
       'रद्दी का एक फ़ोल्डर सिंबॉलिक लिंक बन गया। रद्दी रीफ़्रेश करें।',
-    'This folder is too deep to browse in Viewer.': 'यह फ़ोल्डर Viewer में देखने के लिए बहुत गहराई में है।',
+    'This folder is too deep to browse in Viewer.':
+      'यह फ़ोल्डर Viewer में देखने के लिए बहुत गहराई में है।',
     'Viewer can’t reach this Trash folder now. Click Refresh, then try again.':
       'Viewer अभी रद्दी के इस फ़ोल्डर तक नहीं पहुँच सकता। “रीफ़्रेश करें” पर क्लिक करें, फिर कोशिश करें।',
     'Choose the Trash folder shown in the picker. No other folder was granted.':
       'चयन विंडो में दिखाया गया रद्दी का फ़ोल्डर चुनें। किसी दूसरे फ़ोल्डर का ऐक्सेस नहीं दिया गया।',
     'Refresh Trash before emptying it.': 'ख़ाली करने से पहले रद्दी रीफ़्रेश करें।',
-    'Trash changed. Refresh it before emptying it.': 'रद्दी बदल गई। ख़ाली करने से पहले उसे रीफ़्रेश करें।',
-    'Trash changed. Refresh it before emptying.': 'रद्दी बदल गई। ख़ाली करने से पहले उसे रीफ़्रेश करें।',
+    'Trash changed. Refresh it before emptying it.':
+      'रद्दी बदल गई। ख़ाली करने से पहले उसे रीफ़्रेश करें।',
+    'Trash changed. Refresh it before emptying.':
+      'रद्दी बदल गई। ख़ाली करने से पहले उसे रीफ़्रेश करें।',
     'Trash changed after confirmation. Nothing was erased.':
       'पुष्टि के बाद रद्दी बदल गई। कुछ नहीं मिटाया गया।',
     'The private document folder is missing or is a link.':
@@ -11314,7 +11666,8 @@ export const hindi: Catalog = {
     'Save a workspace before making a backup.': 'बैकअप बनाने से पहले कोई वर्कस्पेस सहेजें।',
     'The backup exceeds 64 MiB. Existing work was preserved.':
       'बैकअप 64 MiB से बड़ा है। मौजूदा काम सुरक्षित रखा गया।',
-    'This backup review expired. Open it again.': 'बैकअप की यह समीक्षा पुरानी हो गई। इसे फिर से खोलें।',
+    'This backup review expired. Open it again.':
+      'बैकअप की यह समीक्षा पुरानी हो गई। इसे फिर से खोलें।',
     'This folder is not part of the reviewed backup.':
       'यह फ़ोल्डर समीक्षा किए गए बैकअप का हिस्सा नहीं है।',
     'Some restored documents have already been saved. Finish this restore with the reviewed folders.':
@@ -11368,7 +11721,8 @@ export const hindi: Catalog = {
     'Extraction is limited to 256 MB of expanded data. Nothing was extracted.':
       'खुलने पर 256 MB तक का डेटा एक्सट्रैक्ट किया जा सकता है। कुछ एक्सट्रैक्ट नहीं हुआ।',
     'Viewer can’t open ZIP64 archives.': 'Viewer ZIP64 आर्काइव नहीं खोल सकता।',
-    'Compressed TAR preview is limited to 64 MB.': 'कंप्रेस किए हुए TAR का प्रीव्यू 64 MB तक सीमित है।',
+    'Compressed TAR preview is limited to 64 MB.':
+      'कंप्रेस किए हुए TAR का प्रीव्यू 64 MB तक सीमित है।',
     'This is not a supported ZIP or TAR archive.': 'यह समर्थित ZIP या TAR आर्काइव नहीं है।',
     'The preview was canceled.': 'प्रीव्यू रद्द किया गया।',
     'PostScript rendering was canceled.': 'PostScript रेंडर करना रद्द किया गया।',
@@ -11418,7 +11772,8 @@ export const hindi: Catalog = {
       'पढ़ते समय मेलबॉक्स बदल गया। उसे फिर से खोलें।',
     'Choose a message of this mailbox.': 'इस मेलबॉक्स का कोई संदेश चुनें।',
     'This file holds one message, not a mailbox.': 'इस फ़ाइल में एक संदेश है, मेलबॉक्स नहीं।',
-    'The message changed while it was read. Open it again.': 'पढ़ते समय संदेश बदल गया। उसे फिर से खोलें।',
+    'The message changed while it was read. Open it again.':
+      'पढ़ते समय संदेश बदल गया। उसे फिर से खोलें।',
     'The Outlook mailbox changed. Open it again.': 'Outlook मेलबॉक्स बदल गया। उसे फिर से खोलें।',
     'Check the identifier and try again.': 'पहचानकर्ता जाँचें और फिर कोशिश करें।',
     'Lookup canceled.': 'खोज रद्द की गई।',
@@ -11431,14 +11786,17 @@ export const hindi: Catalog = {
     'Office renderer could not start.': 'Office रेंडरर शुरू नहीं हो सका।',
     'The Office renderer stopped. Retry the layout preview.':
       'Office रेंडरर रुक गया। लेआउट का प्रीव्यू फिर से आज़माएँ।',
-    'The bundled Office renderer could not be opened.': 'साथ आने वाला Office रेंडरर नहीं खोला जा सका।',
+    'The bundled Office renderer could not be opened.':
+      'साथ आने वाला Office रेंडरर नहीं खोला जा सका।',
     'The Office layout preview was canceled.': 'Office लेआउट का प्रीव्यू रद्द किया गया।',
     'Choose a supported Office document for layout preview.':
       'लेआउट के प्रीव्यू के लिए कोई समर्थित Office दस्तावेज़ चुनें।',
     'The bundled Office renderer is missing or damaged.':
       'साथ आने वाला Office रेंडरर मौजूद नहीं है या ख़राब है।',
-    'This DOCX has no readable document body.': 'इस DOCX में दस्तावेज़ का पढ़ने लायक़ मुख्य भाग नहीं है।',
-    'This Office format has no readable package.': 'इस Office फ़ॉर्मैट में पढ़ने लायक़ पैकेज नहीं है।',
+    'This DOCX has no readable document body.':
+      'इस DOCX में दस्तावेज़ का पढ़ने लायक़ मुख्य भाग नहीं है।',
+    'This Office format has no readable package.':
+      'इस Office फ़ॉर्मैट में पढ़ने लायक़ पैकेज नहीं है।',
     'Office expanded content exceeds the reader limit.':
       'Office का खुला हुआ कॉन्टेंट पढ़ने की सीमा से बड़ा है।',
     'This XLSX has no readable workbook.': 'इस XLSX में पढ़ने लायक़ वर्कबुक नहीं है।',
@@ -11452,11 +11810,13 @@ export const hindi: Catalog = {
     'This Outlook mailbox is encrypted or protected.':
       'यह Outlook मेलबॉक्स एन्क्रिप्ट किया हुआ या सुरक्षित है।',
     'This message changed. Reopen the mailbox.': 'यह संदेश बदल गया। मेलबॉक्स फिर से खोलें।',
-    'This message is not listed in the Outlook mailbox.': 'यह संदेश Outlook मेलबॉक्स की सूची में नहीं है।',
+    'This message is not listed in the Outlook mailbox.':
+      'यह संदेश Outlook मेलबॉक्स की सूची में नहीं है।',
     'This archive needs the macOS reader.': 'इस आर्काइव के लिए macOS का रीडर चाहिए।',
     'The archive could not be decoded within the preview limits.':
       'आर्काइव प्रीव्यू की सीमाओं के अंदर डिकोड नहीं हो सका।',
-    'This compressed file exceeds the preview limit.': 'कंप्रेस की हुई यह फ़ाइल प्रीव्यू की सीमा से बड़ी है।',
+    'This compressed file exceeds the preview limit.':
+      'कंप्रेस की हुई यह फ़ाइल प्रीव्यू की सीमा से बड़ी है।',
     'Ghostscript could not be checked.': 'Ghostscript की जाँच नहीं हो सकी।',
     'The App Store edition can’t render PostScript.':
       'App Store वाला संस्करण PostScript रेंडर नहीं कर सकता।',
@@ -11478,7 +11838,8 @@ export const hindi: Catalog = {
       'इस EPS का PostScript हिस्सा ग़लत बना है; उसके बाइट नीचे दिखाए गए हैं।',
     'This preview request has expired.': 'प्रीव्यू का यह अनुरोध अब मान्य नहीं है।',
     'This preview request is already running.': 'प्रीव्यू का यह अनुरोध पहले से चल रहा है।',
-    'Close some previews before opening more files.': 'और फ़ाइलें खोलने से पहले कुछ प्रीव्यू बंद करें।',
+    'Close some previews before opening more files.':
+      'और फ़ाइलें खोलने से पहले कुछ प्रीव्यू बंद करें।',
     'Too many comparisons are open. Close one before opening another.':
       'बहुत ज़्यादा तुलनाएँ खुली हैं। नई खोलने से पहले कोई एक बंद करें।',
     'This file is too large to preview from a server.':
@@ -11489,8 +11850,10 @@ export const hindi: Catalog = {
     'Choose a regular file to preview.': 'प्रीव्यू के लिए कोई सामान्य फ़ाइल चुनें।',
     'Special devices and sockets cannot be previewed.':
       'विशेष डिवाइस और सॉकेट का प्रीव्यू नहीं देखा जा सकता।',
-    'Only PDF files on disk can be printed.': 'सिर्फ़ डिस्क पर मौजूद PDF फ़ाइलें प्रिंट की जा सकती हैं।',
-    'A PDF on a server is not printed from Viewer.': 'सर्वर पर मौजूद PDF Viewer से प्रिंट नहीं होता।',
+    'Only PDF files on disk can be printed.':
+      'सिर्फ़ डिस्क पर मौजूद PDF फ़ाइलें प्रिंट की जा सकती हैं।',
+    'A PDF on a server is not printed from Viewer.':
+      'सर्वर पर मौजूद PDF Viewer से प्रिंट नहीं होता।',
     'This preview shows an entry inside an archive, which is not edited in place.':
       'यह प्रीव्यू आर्काइव के अंदर का आइटम दिखाता है, जिसे वहीं संपादित नहीं किया जाता।',
     'A document package is edited in its own app.':
@@ -11510,12 +11873,14 @@ export const hindi: Catalog = {
       'Viewer के फ़ॉर्मैट पढ़ने के बाद यह फ़ाइल बदल गई। इसका प्रीव्यू फिर से खोलें।',
     'Only a file on disk can be shown as another format.':
       'सिर्फ़ डिस्क पर मौजूद फ़ाइल को दूसरे फ़ॉर्मैट के रूप में दिखाया जा सकता है।',
-    'This preview file is no longer a regular file.': 'प्रीव्यू की यह फ़ाइल अब सामान्य फ़ाइल नहीं है।',
+    'This preview file is no longer a regular file.':
+      'प्रीव्यू की यह फ़ाइल अब सामान्य फ़ाइल नहीं है।',
     'Reading the page was canceled.': 'पृष्ठ पढ़ना रद्द किया गया।',
     'Nested archives are not supported yet.': 'आर्काइव के अंदर के आर्काइव अभी समर्थित नहीं हैं।',
     'Databases inside archives and comparisons are not previewed.':
       'आर्काइव और तुलनाओं के अंदर के डेटाबेस का प्रीव्यू नहीं दिखता।',
-    'This book illustration exceeds its preview limit.': 'किताब का यह चित्र प्रीव्यू की सीमा से बड़ा है।',
+    'This book illustration exceeds its preview limit.':
+      'किताब का यह चित्र प्रीव्यू की सीमा से बड़ा है।',
     'This gzip file holds only {member}.': 'इस gzip फ़ाइल में सिर्फ़ {member} है।',
     'This book illustration has unsupported or oversized dimensions.':
       'किताब के इस चित्र के आयाम समर्थित नहीं हैं या बहुत बड़े हैं।',
@@ -11526,8 +11891,10 @@ export const hindi: Catalog = {
     'Choose a Word, Excel or PowerPoint file for Office layout preview.':
       'Office लेआउट के प्रीव्यू के लिए Word, Excel या PowerPoint फ़ाइल चुनें।',
     'Choose a PostScript, EPS or Illustrator file.': 'PostScript, EPS या Illustrator फ़ाइल चुनें।',
-    'This build of Viewer can’t decode this file.': 'Viewer का यह बिल्ड यह फ़ाइल डिकोड नहीं कर सकता।',
-    'Rendered previews need a file on disk.': 'रेंडर किए गए प्रीव्यू के लिए फ़ाइल डिस्क पर होनी चाहिए।',
+    'This build of Viewer can’t decode this file.':
+      'Viewer का यह बिल्ड यह फ़ाइल डिकोड नहीं कर सकता।',
+    'Rendered previews need a file on disk.':
+      'रेंडर किए गए प्रीव्यू के लिए फ़ाइल डिस्क पर होनी चाहिए।',
     'This build of Viewer can’t render this preview.':
       'Viewer का यह बिल्ड यह प्रीव्यू रेंडर नहीं कर सकता।',
     'The macOS image preview timed out. Retry the preview or open the file in its original app.':
@@ -11563,7 +11930,8 @@ export const hindi: Catalog = {
       'फ़ॉर्मैट बदलने से पहले रिकॉर्डिंग बदल गई। उसका प्रीव्यू फिर से खोलें।',
     'A complete compatibility copy could not be verified. Open this recording in its original app.':
       'पूरी अनुकूल कॉपी की पुष्टि नहीं हो सकी। यह रिकॉर्डिंग इसके मूल ऐप में खोलें।',
-    'Wait for the current Zotero request to finish.': 'Zotero का मौजूदा अनुरोध पूरा होने का इंतज़ार करें।',
+    'Wait for the current Zotero request to finish.':
+      'Zotero का मौजूदा अनुरोध पूरा होने का इंतज़ार करें।',
     'Zotero took too long to respond. Choose a smaller collection or try again.':
       'Zotero ने जवाब देने में बहुत समय लगाया। छोटा संग्रह चुनें या फिर कोशिश करें।',
     'Could not reach Zotero. Open the Zotero desktop app on this computer and try again.':
@@ -11585,8 +11953,10 @@ export const hindi: Catalog = {
     'Only regular server files can be read.': 'सर्वर की सिर्फ़ सामान्य फ़ाइलें पढ़ी जा सकती हैं।',
     'The server file changed before reading.': 'पढ़ने से पहले सर्वर की फ़ाइल बदल गई।',
     'The server file changed while it was read.': 'पढ़ते समय सर्वर की फ़ाइल बदल गई।',
-    'The server file became shorter while it was copied.': 'कॉपी होते समय सर्वर की फ़ाइल छोटी हो गई।',
-    'Only regular server files can be copied.': 'सर्वर की सिर्फ़ सामान्य फ़ाइलें कॉपी की जा सकती हैं।',
+    'The server file became shorter while it was copied.':
+      'कॉपी होते समय सर्वर की फ़ाइल छोटी हो गई।',
+    'Only regular server files can be copied.':
+      'सर्वर की सिर्फ़ सामान्य फ़ाइलें कॉपी की जा सकती हैं।',
     'The server kept fewer bytes than were copied.': 'जितने बाइट कॉपी हुए, सर्वर ने उससे कम रखे।',
     'No temporary folder has a path short enough for a server connection socket.':
       'किसी अस्थायी फ़ोल्डर का पाथ सर्वर कनेक्शन के सॉकेट के लिए पर्याप्त छोटा नहीं है।',
@@ -11613,11 +11983,13 @@ export const hindi: Catalog = {
     'Finding files by tag needs Spotlight, which this build cannot use.':
       'टैग से फ़ाइलें ढूँढने के लिए Spotlight चाहिए, जिसे यह बिल्ड इस्तेमाल नहीं कर सकता।',
     'Choose a model from speech models.': 'स्पीच मॉडल में से कोई मॉडल चुनें।',
-    'Install and verify this speech model first.': 'पहले यह स्पीच मॉडल इंस्टॉल करें और उसकी पुष्टि करें।',
+    'Install and verify this speech model first.':
+      'पहले यह स्पीच मॉडल इंस्टॉल करें और उसकी पुष्टि करें।',
     'This speech setup is already pending.': 'स्पीच का यह सेटअप पहले से बाक़ी है।',
     'All eight downloads are in use. Choose Move to Trash… beside an unfinished download to make room.':
       'सभी आठ डाउनलोड इस्तेमाल में हैं। जगह बनाने के लिए किसी अधूरे डाउनलोड के आगे “रद्दी में मूव करें…” चुनें।',
-    'There is not enough free storage for this model.': 'इस मॉडल के लिए पर्याप्त ख़ाली जगह नहीं है।',
+    'There is not enough free storage for this model.':
+      'इस मॉडल के लिए पर्याप्त ख़ाली जगह नहीं है।',
     'The download exceeded the pinned model size.': 'डाउनलोड मॉडल के तय आकार से बड़ा हो गया।',
     'The model file stopped accepting data.': 'मॉडल की फ़ाइल ने डेटा लेना बंद कर दिया।',
     'This file does not match the selected model size.':
@@ -11644,13 +12016,15 @@ export const hindi: Catalog = {
     'Save this speech provider’s API key first.': 'पहले इस स्पीच प्रोवाइडर की API कुंजी सहेजें।',
     'Choose a saved speech provider in Settings → Speech.':
       'सेटिंग्ज़ → स्पीच में सहेजा गया कोई स्पीच प्रोवाइडर चुनें।',
-    'Speech supports up to eight providers.': 'स्पीच में ज़्यादा से ज़्यादा आठ प्रोवाइडर हो सकते हैं।',
+    'Speech supports up to eight providers.':
+      'स्पीच में ज़्यादा से ज़्यादा आठ प्रोवाइडर हो सकते हैं।',
     'Save this provider’s API key before allowing recordings.':
       'रिकॉर्डिंग की अनुमति देने से पहले इस प्रोवाइडर की API कुंजी सहेजें।',
     'The speech provider changed while permission was being reviewed. Review it again.':
       'अनुमति की समीक्षा के दौरान स्पीच प्रोवाइडर बदल गया। फिर से समीक्षा करें।',
     'The speech provider changed.': 'स्पीच प्रोवाइडर बदल गया।',
-    'The speech provider changed. Retry the action.': 'स्पीच प्रोवाइडर बदल गया। क्रिया फिर से आज़माएँ।',
+    'The speech provider changed. Retry the action.':
+      'स्पीच प्रोवाइडर बदल गया। क्रिया फिर से आज़माएँ।',
     'The stored speech key could not be read. Save the key again in Settings → Speech.':
       'स्पीच की सहेजी गई कुंजी नहीं पढ़ी जा सकी। कुंजी सेटिंग्ज़ → स्पीच में फिर से सहेजें।',
     'Save this speech provider’s API key in Settings → Speech.':
@@ -11678,7 +12052,8 @@ export const hindi: Catalog = {
     'A speech provider check is already running.': 'स्पीच प्रोवाइडर की जाँच पहले से चल रही है।',
     'The Settings window closed.': 'सेटिंग्ज़ विंडो बंद हो गई।',
     'Review the download in Settings.': 'डाउनलोड की समीक्षा सेटिंग्ज़ में करें।',
-    'Finish or cancel a pending speech setup first.': 'पहले स्पीच का बाक़ी सेटअप पूरा या रद्द करें।',
+    'Finish or cancel a pending speech setup first.':
+      'पहले स्पीच का बाक़ी सेटअप पूरा या रद्द करें।',
     'This setup belongs to another window.': 'यह सेटअप दूसरी विंडो का है।',
     'This recording belongs to another window.': 'यह रिकॉर्डिंग दूसरी विंडो की है।',
     'This live transcript has ended or belongs to another window.':
@@ -11714,10 +12089,13 @@ export const hindi: Catalog = {
     'The terminal changed during approval. Review it again.':
       'स्वीकृति के दौरान टर्मिनल बदल गया। उसकी फिर से समीक्षा करें।',
     'Choose a command the folder declares.': 'फ़ोल्डर में घोषित कोई कमांड चुनें।',
-    'This terminal is no longer available in this window.': 'यह टर्मिनल इस विंडो में अब उपलब्ध नहीं है।',
-    'The terminal profile does not match this plane.': 'टर्मिनल प्रोफ़ाइल इस पैनल से मेल नहीं खाती।',
+    'This terminal is no longer available in this window.':
+      'यह टर्मिनल इस विंडो में अब उपलब्ध नहीं है।',
+    'The terminal profile does not match this plane.':
+      'टर्मिनल प्रोफ़ाइल इस पैनल से मेल नहीं खाती।',
     'The terminal profile is no longer available.': 'टर्मिनल प्रोफ़ाइल अब उपलब्ध नहीं है।',
-    'The terminal folder does not match this plane.': 'टर्मिनल का फ़ोल्डर इस पैनल से मेल नहीं खाता।',
+    'The terminal folder does not match this plane.':
+      'टर्मिनल का फ़ोल्डर इस पैनल से मेल नहीं खाता।',
     'This command is no longer declared in the folder.': 'यह कमांड अब फ़ोल्डर में घोषित नहीं है।',
     'The declared command must be one line of at most 1,000 characters.':
       'घोषित कमांड ज़्यादा से ज़्यादा 1,000 वर्णों की एक लाइन होना चाहिए।',
@@ -11747,7 +12125,8 @@ export const hindi: Catalog = {
       'यह Git टर्मिनल पहले ही शुरू हो चुका है या अभी रुक रहा है।',
     'Another Git action is still changing this repository.':
       'एक दूसरी Git क्रिया अब भी इस रिपॉज़िटरी को बदल रही है।',
-    'Close a terminal before starting another command.': 'नया कमांड शुरू करने से पहले कोई टर्मिनल बंद करें।',
+    'Close a terminal before starting another command.':
+      'नया कमांड शुरू करने से पहले कोई टर्मिनल बंद करें।',
     'Close a terminal before opening another.': 'नया टर्मिनल खोलने से पहले कोई एक बंद करें।',
     'The repository’s folder no longer exists.': 'रिपॉज़िटरी का फ़ोल्डर अब मौजूद नहीं है।',
     'The Git repository moved before launch.': 'चलने से पहले Git रिपॉज़िटरी अपनी जगह से हट गई।',
@@ -11764,8 +12143,10 @@ export const hindi: Catalog = {
       'सिर्फ़ पढ़ने वाला Git आउटपुट टर्मिनल का इनपुट नहीं लेता।',
     'The terminal did not stop. Close it before revoking folder access.':
       'टर्मिनल नहीं रुका। फ़ोल्डर का ऐक्सेस वापस लेने से पहले उसे बंद करें।',
-    'A terminal on a server starts in a server folder.': 'सर्वर का टर्मिनल सर्वर के फ़ोल्डर में शुरू होता है।',
-    'The corrected copy was not saved as written.': 'सुधारी गई कॉपी जैसी लिखी गई थी वैसी नहीं सहेजी गई।',
+    'A terminal on a server starts in a server folder.':
+      'सर्वर का टर्मिनल सर्वर के फ़ोल्डर में शुरू होता है।',
+    'The corrected copy was not saved as written.':
+      'सुधारी गई कॉपी जैसी लिखी गई थी वैसी नहीं सहेजी गई।',
     'The saved copy measures {millimetreText}, not {millimetreText2}.':
       'सहेजी गई कॉपी की माप {millimetreText} है, {millimetreText2} नहीं।',
     'Image conversion was canceled.': 'इमेज का फ़ॉर्मैट बदलना रद्द किया गया।',
@@ -11803,14 +12184,16 @@ export const hindi: Catalog = {
       'पढ़ते समय “{name}” बदल गया। फिर से एक्सपोर्ट करें।',
     'An item refers to a file that is not in this layout.':
       'एक आइटम ऐसी फ़ाइल से जुड़ा है जो इस लेआउट में नहीं है।',
-    '{name} is not an image a layout can place.': '“{name}” ऐसी इमेज नहीं है जिसे लेआउट में रखा जा सके।',
+    '{name} is not an image a layout can place.':
+      '“{name}” ऐसी इमेज नहीं है जिसे लेआउट में रखा जा सके।',
     '{name} is a camera RAW file. Convert it to JPEG first.':
       '“{name}” कैमरे की RAW फ़ाइल है। पहले इसे JPEG में बदलें।',
     '{name} is a {toUpperCase} image. Convert it to JPEG first.':
       '“{name}” {toUpperCase} इमेज है। पहले इसे JPEG में बदलें।',
     '{name} is larger than 256 MB.': '“{name}” 256 MB से बड़ी है।',
     '{name} is not a PDF.': '“{name}” PDF नहीं है।',
-    'PDF sources may total at most 512 MB.': 'स्रोत PDF मिलाकर ज़्यादा से ज़्यादा 512 MB के हो सकते हैं।',
+    'PDF sources may total at most 512 MB.':
+      'स्रोत PDF मिलाकर ज़्यादा से ज़्यादा 512 MB के हो सकते हैं।',
     'Page {page} is outside {name}, which has {pages}.':
       'पृष्ठ {page} “{name}” में नहीं है, जिसमें {pages} हैं।',
     'This attachment could not be marked as downloaded, so it was not saved.':
@@ -11823,7 +12206,8 @@ export const hindi: Catalog = {
       'यह ड्राफ़्ट खुलने के बाद एक स्रोत बदल गया। नवीनतम फ़ाइल इस्तेमाल करने के लिए मीडिया का नया ड्राफ़्ट खोलें।',
     'Viewer can’t find this media draft. It may have been deleted.':
       'Viewer को मीडिया का यह ड्राफ़्ट नहीं मिला। हो सकता है इसे डिलीट कर दिया गया हो।',
-    'Wait for the current media inspection to finish.': 'मीडिया की मौजूदा जाँच पूरी होने का इंतज़ार करें।',
+    'Wait for the current media inspection to finish.':
+      'मीडिया की मौजूदा जाँच पूरी होने का इंतज़ार करें।',
     'This media source is no longer available.': 'मीडिया का यह स्रोत अब उपलब्ध नहीं है।',
     'Choose a frame before the end of this source.': 'इस स्रोत के अंत से पहले का फ़्रेम चुनें।',
     'A selected source has no audio track. Choose sources with audio.':
@@ -11833,7 +12217,8 @@ export const hindi: Catalog = {
       'एक मौजूदा फ़ाइल सहेजे गए संपादन से छोटी है। मूल ड्राफ़्ट सुरक्षित रखा गया।',
     'This draft changed in another plane. Reload it before editing.':
       'यह ड्राफ़्ट दूसरे पैनल में बदल गया। संपादन से पहले इसे रीलोड करें।',
-    'A media draft supports 16 source files.': 'मीडिया के एक ड्राफ़्ट में 16 स्रोत फ़ाइलें हो सकती हैं।',
+    'A media draft supports 16 source files.':
+      'मीडिया के एक ड्राफ़्ट में 16 स्रोत फ़ाइलें हो सकती हैं।',
     'The selected source has no audio.': 'चयनित स्रोत में ऑडियो नहीं है।',
     'Choose a frame within a video source.': 'वीडियो स्रोत के अंदर का कोई फ़्रेम चुनें।',
     'Choose a .{extension} output name.': 'आउटपुट का ऐसा नाम चुनें जिसके अंत में .{extension} हो।',
@@ -11841,14 +12226,16 @@ export const hindi: Catalog = {
     'This media has no supported duration, or is longer than 24 hours.':
       'इस मीडिया की अवधि समर्थित नहीं है, या 24 घंटे से ज़्यादा है।',
     'A segment is outside its source duration.': 'एक हिस्सा अपने स्रोत की अवधि के बाहर है।',
-    'Every video segment must have a video stream.': 'वीडियो के हर हिस्से में वीडियो स्ट्रीम होनी चाहिए।',
+    'Every video segment must have a video stream.':
+      'वीडियो के हर हिस्से में वीडियो स्ट्रीम होनी चाहिए।',
     'Choose a segment with an audio stream or add audio.':
       'ऑडियो स्ट्रीम वाला हिस्सा चुनें या ऑडियो जोड़ें।',
     'Fast cuts require H.264 video with AAC audio in MP4 or MOV. Choose Exact for this file.':
       'तेज़ कट के लिए MP4 या MOV में AAC ऑडियो वाला H.264 वीडियो चाहिए। इस फ़ाइल के लिए “सटीक” चुनें।',
     'Video export is limited to 8192 pixels per edge.':
       'वीडियो एक्सपोर्ट की हर भुजा 8192 पिक्सेल तक सीमित है।',
-    'The chosen audio source has no audio stream.': 'चुने गए ऑडियो स्रोत में ऑडियो स्ट्रीम नहीं है।',
+    'The chosen audio source has no audio stream.':
+      'चुने गए ऑडियो स्रोत में ऑडियो स्ट्रीम नहीं है।',
     '{basename} is larger than 32 MB.': '“{basename}” 32 MB से बड़ी है।',
     '{basename} changed while it was read.': 'पढ़ते समय “{basename}” बदल गया।',
     'Choose a source folder below the volume root to preserve folders.':
@@ -11863,7 +12250,8 @@ export const hindi: Catalog = {
       'स्रोत बदल गया। मौजूदा संस्करण तैयार करके उसकी समीक्षा के लिए यह फ़ाइल फिर से आज़माएँ।',
     'This candidate is no longer available. Prepare this file again.':
       'तैयार की गई यह फ़ाइल अब उपलब्ध नहीं है। इसे फिर से तैयार करें।',
-    'An export is already starting in this window.': 'इस विंडो में एक एक्सपोर्ट पहले से शुरू हो रहा है।',
+    'An export is already starting in this window.':
+      'इस विंडो में एक एक्सपोर्ट पहले से शुरू हो रहा है।',
     'Optimization was canceled.': 'ऑप्टिमाइज़ करना रद्द किया गया।',
     'Wait for the current preparation to finish, or close an optimization batch.':
       'मौजूदा तैयारी पूरी होने का इंतज़ार करें, या ऑप्टिमाइज़ करने का कोई बैच बंद करें।',
@@ -11879,7 +12267,8 @@ export const hindi: Catalog = {
       'तैयार की गई यह फ़ाइल पहले ही एक्सपोर्ट हो चुकी है। नई कॉपी के लिए फिर से आज़माएँ।',
     'This file is already compact. Its original is kept.':
       'यह फ़ाइल पहले से कॉम्पैक्ट है। इसकी मूल फ़ाइल रखी गई है।',
-    'The prepared copy is gone. Prepare it again.': 'तैयार की गई कॉपी अब नहीं है। उसे फिर से तैयार करें।',
+    'The prepared copy is gone. Prepare it again.':
+      'तैयार की गई कॉपी अब नहीं है। उसे फिर से तैयार करें।',
     'The reviewed candidate changed. Prepare it again.':
       'समीक्षा की गई फ़ाइल बदल गई। उसे फिर से तैयार करें।',
     'Source access changed. The candidate was not published.':
@@ -11942,11 +12331,14 @@ export const hindi: Catalog = {
     'The update server redirected to an address that is not https.':
       'अपडेट सर्वर ने ऐसे पते पर भेजा जो https नहीं है।',
     'The update server answered {status}.': 'अपडेट सर्वर से जवाब मिला: {status}।',
-    'The update download stopped before it finished.': 'अपडेट का डाउनलोड पूरा होने से पहले रुक गया।',
-    'The update server redirected too many times.': 'अपडेट सर्वर ने बहुत ज़्यादा बार दूसरे पते पर भेजा।',
+    'The update download stopped before it finished.':
+      'अपडेट का डाउनलोड पूरा होने से पहले रुक गया।',
+    'The update server redirected too many times.':
+      'अपडेट सर्वर ने बहुत ज़्यादा बार दूसरे पते पर भेजा।',
     'The update server returned an older release than Viewer already verified.':
       'अपडेट सर्वर से उससे पुराना रिलीज़ मिला जिसकी Viewer पुष्टि कर चुका है।',
-    'Some folders couldn’t be checked. Try again.': 'कुछ फ़ोल्डर नहीं जाँचे जा सके। फिर कोशिश करें।',
+    'Some folders couldn’t be checked. Try again.':
+      'कुछ फ़ोल्डर नहीं जाँचे जा सके। फिर कोशिश करें।',
     'Wait for the fullscreen transition before opening Viewer again.':
       'Viewer फिर से खोलने से पहले फ़ुल स्क्रीन बदलने का इंतज़ार करें।',
     'The report window could not open.': 'रिपोर्ट की विंडो नहीं खुल सकी।',
@@ -11973,7 +12365,8 @@ export const hindi: Catalog = {
       'सिर्फ़ परिभाषा वाला वर्कस्पेस अपने पैनल याद रख सकता है।',
     'Remembered planes remain protected because their file could not be read.':
       'याद रखे गए पैनल सुरक्षित रहेंगे, क्योंकि उनकी फ़ाइल नहीं पढ़ी जा सकी।',
-    'This workspace exceeds the 16 MB memory limit.': 'यह वर्कस्पेस 16 MB की मेमोरी सीमा से बड़ा है।',
+    'This workspace exceeds the 16 MB memory limit.':
+      'यह वर्कस्पेस 16 MB की मेमोरी सीमा से बड़ा है।',
     'This project already remembers a layout.': 'इस प्रोजेक्ट का एक लेआउट पहले से याद रखा गया है।',
     'There is no room for another remembered layout. Review remembered planes in Manage Workspaces.':
       'एक और लेआउट याद रखने की जगह नहीं है। याद रखे गए पैनल की समीक्षा “वर्कस्पेस मैनेज करें” में करें।',
@@ -11981,9 +12374,11 @@ export const hindi: Catalog = {
       'याद रखा गया लेआउट बदल गया। उसकी समीक्षा “वर्कस्पेस मैनेज करें” में करें।',
     'These remembered planes already have another key. Nothing was replaced.':
       'याद रखे गए इन पैनल की पहले से दूसरी कुंजी है। कुछ नहीं बदला गया।',
-    'The definition changed. Review the command again.': 'परिभाषा बदल गई। कमांड की फिर से समीक्षा करें।',
+    'The definition changed. Review the command again.':
+      'परिभाषा बदल गई। कमांड की फिर से समीक्षा करें।',
     'Choose distinct commands in one workspace.': 'एक ही वर्कस्पेस के अलग-अलग कमांड चुनें।',
-    'The workspace is no longer available in this window.': 'वर्कस्पेस इस विंडो में अब उपलब्ध नहीं है।',
+    'The workspace is no longer available in this window.':
+      'वर्कस्पेस इस विंडो में अब उपलब्ध नहीं है।',
     'The workspace command must be one line of at most 1,000 characters.':
       'वर्कस्पेस का कमांड ज़्यादा से ज़्यादा 1,000 वर्णों की एक लाइन होना चाहिए।',
     'The terminal profile does not match the workspace command.':
@@ -11997,7 +12392,8 @@ export const hindi: Catalog = {
       'प्रोजेक्ट का स्रोत बदल गया। सहेजने से पहले वर्कस्पेस की परिभाषाएँ जाँचें।',
     'This key already exists. Use Save to Definition.':
       'यह कुंजी पहले से मौजूद है। “परिभाषा में सहेजें” इस्तेमाल करें।',
-    'That key is already written. Choose a new key.': 'वह कुंजी पहले से लिखी हुई है। नई कुंजी चुनें।',
+    'That key is already written. Choose a new key.':
+      'वह कुंजी पहले से लिखी हुई है। नई कुंजी चुनें।',
     'The saved definition could not be resolved.': 'सहेजी गई परिभाषा नहीं खोजी जा सकी।',
     'This lens was removed. Reload the folder to continue.':
       'यह लेंस हटा दिया गया। जारी रखने के लिए फ़ोल्डर रीलोड करें।',
@@ -12020,7 +12416,8 @@ export const hindi: Catalog = {
       'projects.json ज़्यादा से ज़्यादा 8 MiB की फ़ाइल होनी चाहिए।',
     'This note changed. Reopen Research and try again.':
       'यह नोट बदल गया। “रिसर्च” फिर से खोलें और दोबारा कोशिश करें।',
-    'Remove old relationship notes before adding another.': 'नया जोड़ने से पहले संबंधों के पुराने नोट हटाएँ।',
+    'Remove old relationship notes before adding another.':
+      'नया जोड़ने से पहले संबंधों के पुराने नोट हटाएँ।',
     'The PDF changed. Reopen it and select the passage again.':
       'PDF बदल गया। उसे फिर से खोलें और अंश दोबारा चुनें।',
     'The source changed during reference scanning. Scan again.':
@@ -12033,7 +12430,8 @@ export const hindi: Catalog = {
       'वर्कफ़्लो के चरणों में मौजूद एक्ज़ीक्यूटेबल या शेल कमांड के नाम होने चाहिए।',
     'The workflow has conflicting definitions for parameter {name}.':
       'वर्कफ़्लो में पैरामीटर {name} की परिभाषाएँ आपस में टकराती हैं।',
-    'Commands support up to 20 parameters.': 'कमांड में ज़्यादा से ज़्यादा 20 पैरामीटर हो सकते हैं।',
+    'Commands support up to 20 parameters.':
+      'कमांड में ज़्यादा से ज़्यादा 20 पैरामीटर हो सकते हैं।',
     'The command received an unknown parameter.': 'कमांड को एक अज्ञात पैरामीटर मिला।',
     '{label} must be text of at most 4,000 characters.':
       '“{label}” में ज़्यादा से ज़्यादा 4,000 वर्णों का टेक्स्ट होना चाहिए।',
@@ -12046,7 +12444,8 @@ export const hindi: Catalog = {
     'The picture would be {side} pixels on a side. Choose fewer pixels a module.':
       'तस्वीर की हर भुजा {side} पिक्सेल की होगी। हर मॉड्यूल के लिए कम पिक्सेल चुनें।',
     'A quote is not closed.': 'एक उद्धरण चिह्न बंद नहीं है।',
-    'A line is at most {count} characters.': 'एक लाइन में ज़्यादा से ज़्यादा {count} वर्ण होते हैं।',
+    'A line is at most {count} characters.':
+      'एक लाइन में ज़्यादा से ज़्यादा {count} वर्ण होते हैं।',
     'A count is from 1 to {count}.': 'गिनती 1 से {count} तक होती है।',
     'A command name is expected here.': 'यहाँ कमांड का नाम होना चाहिए।',
     'A count needs a command.': 'गिनती के साथ कमांड चाहिए।',
@@ -12070,7 +12469,8 @@ export const hindi: Catalog = {
     'Use a valid value for --{key}.': '--{key} के लिए मान्य मान इस्तेमाल करें।',
     'Put the task name before its --options; quote names and paths containing spaces.':
       'टास्क का नाम उसके --options से पहले रखें; स्पेस वाले नाम और पाथ उद्धरण चिह्नों में लिखें।',
-    'Use a task name of 1–100 ordinary characters.': 'टास्क का नाम 1 से 100 सामान्य वर्णों का रखें।',
+    'Use a task name of 1–100 ordinary characters.':
+      'टास्क का नाम 1 से 100 सामान्य वर्णों का रखें।',
     'Choose --existing or --base, not both.': '--existing या --base में से एक चुनें, दोनों नहीं।',
     ':{name} does not take !.': ':{name} के साथ ! नहीं लगता।',
     ':{name} has no -{letter}.': ':{name} में -{letter} नहीं है।',
@@ -12091,7 +12491,8 @@ export const hindi: Catalog = {
       'जाँच के बाद “{name}” बदल गया: पिच अब {millimetreText} है, {millimetreText2} नहीं। इसे फिर से जाँचें।',
     'Moving hole {number} by {value} would cut into the part. Choose other holes to move.':
       'छेद {number} को {value} खिसकाने से वह पार्ट को काट देगा। खिसकाने के लिए दूसरे छेद चुनें।',
-    'Viewer could not find entity {id} to move it.': 'Viewer को खिसकाने के लिए एंटिटी {id} नहीं मिली।',
+    'Viewer could not find entity {id} to move it.':
+      'Viewer को खिसकाने के लिए एंटिटी {id} नहीं मिली।',
     'The corrected copy measures {millimetreText}, not {millimetreText2}. Nothing was saved.':
       'सुधारी गई कॉपी की माप {millimetreText} है, {millimetreText2} नहीं। कुछ नहीं सहेजा गया।',
     'The move does not set the pitch between holes {number} and {number2}.':
@@ -12108,13 +12509,15 @@ export const hindi: Catalog = {
     '{name} already has a known quantity.': '“{name}” की मात्रा पहले से पता है।',
     'Choose between 1 and {floor} sets of {name}.': '“{name}” के 1 से {floor} तक सेट चुनें।',
     '{name} already has a known thickness.': '“{name}” की मोटाई पहले से पता है।',
-    'Choose values only for DXF parts in this check.': 'मान सिर्फ़ इस जाँच के DXF पार्ट के लिए चुनें।',
+    'Choose values only for DXF parts in this check.':
+      'मान सिर्फ़ इस जाँच के DXF पार्ट के लिए चुनें।',
     'Pasted pictures must be 64 MiB or smaller as PNG.':
       'पेस्ट की गई तस्वीरें PNG के रूप में 64 MiB या उससे छोटी होनी चाहिए।',
     'Viewer can’t confirm this is the same file. Select it again.':
       'Viewer पुष्टि नहीं कर सकता कि यह वही फ़ाइल है। इसे फिर से चुनें।',
     'Select between 1 and 1,000 items at a time.': 'एक बार में 1 से 1,000 आइटम चुनें।',
-    'Enter a server address such as smb://server/share.': 'smb://server/share जैसा सर्वर पता डालें।',
+    'Enter a server address such as smb://server/share.':
+      'smb://server/share जैसा सर्वर पता डालें।',
     'Use an smb, afp, nfs, ftp or cifs server address.':
       'smb, afp, nfs, ftp या cifs सर्वर का पता इस्तेमाल करें।',
     'Binary DXF is not supported. Export an ASCII DXF from your CAD app.':
@@ -12124,10 +12527,13 @@ export const hindi: Catalog = {
     'This drawing has more than 50,000 entities.': 'इस ड्रॉइंग में 50,000 से ज़्यादा एंटिटी हैं।',
     'Block references expand beyond 200,000 entities.':
       'ब्लॉक के संदर्भ खुलने पर 2,00,000 एंटिटी से ज़्यादा हो जाते हैं।',
-    'A block reference has an invalid scale or rotation.': 'ब्लॉक के एक संदर्भ का स्केल या घुमाव अमान्य है।',
+    'A block reference has an invalid scale or rotation.':
+      'ब्लॉक के एक संदर्भ का स्केल या घुमाव अमान्य है।',
     'A block array has more than 10,000 copies.': 'ब्लॉक के एक ऐरे में 10,000 से ज़्यादा कॉपी हैं।',
-    'This drawing has more than 1,000,000 vertices.': 'इस ड्रॉइंग में 10,00,000 से ज़्यादा शीर्ष बिंदु हैं।',
-    '{file} changed since it was nested. Nest again.': 'नेस्टिंग के बाद {file} बदल गई। फिर से नेस्टिंग करें।',
+    'This drawing has more than 1,000,000 vertices.':
+      'इस ड्रॉइंग में 10,00,000 से ज़्यादा शीर्ष बिंदु हैं।',
+    '{file} changed since it was nested. Nest again.':
+      'नेस्टिंग के बाद {file} बदल गई। फिर से नेस्टिंग करें।',
     'A part has no extent.': 'एक पार्ट का कोई आकार नहीं है।',
     'A part is too large for this resolution. Use a coarser one.':
       'एक पार्ट इस रेज़ॉल्यूशन के लिए बहुत बड़ा है। मोटा रेज़ॉल्यूशन इस्तेमाल करें।',
@@ -12136,9 +12542,11 @@ export const hindi: Catalog = {
     'Optimize supports PDFs, JPEGs, PNGs, WebP and AVIF images.':
       'ऑप्टिमाइज़ेशन PDF, JPEG, PNG, WebP और AVIF इमेज के लिए है।',
     'Enter page numbers, such as 1-3, 8, 5.': 'पृष्ठ संख्याएँ डालें, जैसे 1-3, 8, 5।',
-    'Use page numbers and ranges, such as 1-3, 8, 5.': 'पृष्ठ संख्याएँ और रेंज इस्तेमाल करें, जैसे 1-3, 8, 5।',
+    'Use page numbers and ranges, such as 1-3, 8, 5.':
+      'पृष्ठ संख्याएँ और रेंज इस्तेमाल करें, जैसे 1-3, 8, 5।',
     'Choose pages between 1 and {total}.': '1 से {total} के बीच के पृष्ठ चुनें।',
-    'Include at most 1,000 pages per output.': 'हर आउटपुट में ज़्यादा से ज़्यादा 1,000 पृष्ठ शामिल करें।',
+    'Include at most 1,000 pages per output.':
+      'हर आउटपुट में ज़्यादा से ज़्यादा 1,000 पृष्ठ शामिल करें।',
     'Choose between 1 and {most} source files.': '1 से {most} स्रोत फ़ाइलें चुनें।',
     'Choose between 1 and 1000 files.': '1 से 1000 फ़ाइलें चुनें।',
     'A page refers to a PDF that is no longer in this draft.':
@@ -12203,7 +12611,8 @@ export const hindi: Catalog = {
     'This shortcut keeps its address in a resource fork, which Viewer does not read.':
       'यह शॉर्टकट अपना पता रिसोर्स फ़ोर्क में रखता है, जिसे Viewer नहीं पढ़ता।',
     'This shortcut names no address.': 'इस शॉर्टकट में कोई पता नहीं है।',
-    'Files over 1 MB show as text only.': '1 MB से बड़ी फ़ाइलें सिर्फ़ टेक्स्ट के रूप में दिखती हैं।',
+    'Files over 1 MB show as text only.':
+      '1 MB से बड़ी फ़ाइलें सिर्फ़ टेक्स्ट के रूप में दिखती हैं।',
     'Files with over 100 YAML documents show as text only.':
       '100 से ज़्यादा YAML दस्तावेज़ वाली फ़ाइलें सिर्फ़ टेक्स्ट के रूप में दिखती हैं।',
     'XML this large shows as text only.': 'इतना बड़ा XML सिर्फ़ टेक्स्ट के रूप में दिखता है।',
@@ -12218,25 +12627,31 @@ export const hindi: Catalog = {
       'इस XML में उससे ज़्यादा एलिमेंट हैं जितने Viewer पढ़ता है।',
     'This XML has a part larger than Viewer reads.':
       'इस XML का एक हिस्सा उससे बड़ा है जितना Viewer पढ़ता है।',
-    'This XML nests deeper than Viewer reads.': 'इस XML में उससे ज़्यादा स्तर हैं जितने Viewer पढ़ता है।',
+    'This XML nests deeper than Viewer reads.':
+      'इस XML में उससे ज़्यादा स्तर हैं जितने Viewer पढ़ता है।',
     'The saved bookmarks are full. Remove a bookmark or use a shorter name.':
       'सहेजे गए बुकमार्क की जगह भर गई है। कोई बुकमार्क हटाएँ या छोटा नाम इस्तेमाल करें।',
     'This file holds no FictionBook.': 'इस फ़ाइल में FictionBook नहीं है।',
     'This book exceeds 32 MB.': 'यह किताब 32 MB से बड़ी है।',
     'This XML is not a FictionBook.': 'यह XML FictionBook नहीं है।',
-    'The saved web page is missing its start part.': 'सहेजे गए वेब पृष्ठ का शुरुआती हिस्सा नहीं है।',
+    'The saved web page is missing its start part.':
+      'सहेजे गए वेब पृष्ठ का शुरुआती हिस्सा नहीं है।',
     'This saved web page contains too many parts or nested groups.':
       'सहेजे गए इस वेब पृष्ठ में बहुत ज़्यादा हिस्से या एक-दूसरे के अंदर के समूह हैं।',
-    'This book uses an unsupported text encoding.': 'इस किताब के टेक्स्ट की एन्कोडिंग समर्थित नहीं है।',
+    'This book uses an unsupported text encoding.':
+      'इस किताब के टेक्स्ट की एन्कोडिंग समर्थित नहीं है।',
     'This book contains no readable chapters.': 'इस किताब में पढ़ने लायक़ कोई अध्याय नहीं है।',
-    'This book contains an incomplete or invalid record.': 'इस किताब में एक अधूरा या अमान्य रिकॉर्ड है।',
+    'This book contains an incomplete or invalid record.':
+      'इस किताब में एक अधूरा या अमान्य रिकॉर्ड है।',
     'This book exceeds the 64 MB file limit.': 'यह किताब फ़ाइल की 64 MB सीमा से बड़ी है।',
     'This file does not contain a Mobipocket or Kindle book.':
       'इस फ़ाइल में Mobipocket या Kindle किताब नहीं है।',
     'This book is protected. Open it in its authorized reader.':
       'यह किताब सुरक्षित है। इसे इसके अधिकृत रीडर में खोलें।',
-    'This book uses an unsupported compression method.': 'इस किताब के कंप्रेशन का तरीक़ा समर्थित नहीं है।',
-    'Book text exceeds the 24 MB reading limit.': 'किताब का टेक्स्ट पढ़ने की 24 MB सीमा से बड़ा है।',
+    'This book uses an unsupported compression method.':
+      'इस किताब के कंप्रेशन का तरीक़ा समर्थित नहीं है।',
+    'Book text exceeds the 24 MB reading limit.':
+      'किताब का टेक्स्ट पढ़ने की 24 MB सीमा से बड़ा है।',
     'This PostScript file is malformed; its bytes are shown below.':
       'यह PostScript फ़ाइल ग़लत बनी है; इसके बाइट नीचे दिखाए गए हैं।',
     'The embedded EPSI picture exceeds the preview limits.':
@@ -12246,13 +12661,15 @@ export const hindi: Catalog = {
     'This selection exceeds the 1 MiB copy limit. Select fewer cells.':
       'यह चयन कॉपी की 1 MiB सीमा से बड़ा है। कम सेल चुनें।',
     'This web archive exceeds 64 MB.': 'यह वेब आर्काइव 64 MB से बड़ा है।',
-    'This property list holds no saved web page.': 'इस प्रॉपर्टी लिस्ट में सहेजा गया वेब पृष्ठ नहीं है।',
+    'This property list holds no saved web page.':
+      'इस प्रॉपर्टी लिस्ट में सहेजा गया वेब पृष्ठ नहीं है।',
     'The saved page exceeds 4 MB of HTML.': 'सहेजे गए पृष्ठ का HTML 4 MB से बड़ा है।',
     'The plot uses an unsupported coordinate format. Export a metric plot with explicit coordinates.':
       'प्लॉट के निर्देशांकों का फ़ॉर्मैट समर्थित नहीं है। स्पष्ट निर्देशांकों वाला मीट्रिक प्लॉट एक्सपोर्ट करें।',
     'The plot file ends before the drawing is complete.':
       'प्लॉट की फ़ाइल ड्रॉइंग पूरी होने से पहले ही समाप्त हो जाती है।',
-    'This circuit drawing is too complex to preview.': 'यह सर्किट ड्रॉइंग प्रीव्यू के लिए बहुत जटिल है।',
+    'This circuit drawing is too complex to preview.':
+      'यह सर्किट ड्रॉइंग प्रीव्यू के लिए बहुत जटिल है।',
     'The circuit drawing contains invalid coordinates or geometry.':
       'सर्किट ड्रॉइंग में अमान्य निर्देशांक या ज्यामिति है।',
     'Viewer could not find a supported circuit drawing in this file.':
@@ -12273,18 +12690,22 @@ export const hindi: Catalog = {
     'A curve has an invalid center.': 'एक वक्र का केंद्र अमान्य है।',
     'A curve has invalid dimensions.': 'एक वक्र के आयाम अमान्य हैं।',
     'A curve has invalid angles.': 'एक वक्र के कोण अमान्य हैं।',
-    'An object has too many points to show.': 'एक ऑब्जेक्ट में दिखाने के लिए बहुत ज़्यादा पॉइंट हैं।',
+    'An object has too many points to show.':
+      'एक ऑब्जेक्ट में दिखाने के लिए बहुत ज़्यादा पॉइंट हैं।',
     'A polyline has invalid vertices.': 'एक पॉलीलाइन के शीर्ष बिंदु अमान्य हैं।',
-    'A polyline has too many points to show.': 'एक पॉलीलाइन में दिखाने के लिए बहुत ज़्यादा पॉइंट हैं।',
+    'A polyline has too many points to show.':
+      'एक पॉलीलाइन में दिखाने के लिए बहुत ज़्यादा पॉइंट हैं।',
     'Viewer shows drawings up to 50,000 objects or 1,000,000 points.':
       'Viewer 50,000 ऑब्जेक्ट या 10,00,000 पॉइंट तक की ड्रॉइंग दिखाता है।',
-    'No supported model-space geometry was found.': 'मॉडल स्पेस में कोई समर्थित ज्यामिति नहीं मिली।',
+    'No supported model-space geometry was found.':
+      'मॉडल स्पेस में कोई समर्थित ज्यामिति नहीं मिली।',
     'This file is not a TrueType, OpenType or WOFF font.':
       'यह फ़ाइल TrueType, OpenType या WOFF फ़ॉन्ट नहीं है।',
     'The font collection has no faces.': 'फ़ॉन्ट संग्रह में कोई फ़ॉन्ट नहीं है।',
     'A compressed font table is larger than its original.':
       'कंप्रेस की हुई एक फ़ॉन्ट टेबल अपने मूल से बड़ी है।',
-    'A compressed font table is too large to read.': 'कंप्रेस की हुई एक फ़ॉन्ट टेबल पढ़ने के लिए बहुत बड़ी है।',
+    'A compressed font table is too large to read.':
+      'कंप्रेस की हुई एक फ़ॉन्ट टेबल पढ़ने के लिए बहुत बड़ी है।',
     'A compressed font table is longer than its directory states.':
       'कंप्रेस की हुई एक फ़ॉन्ट टेबल उससे लंबी है जितनी उसकी डायरेक्टरी बताती है।',
     'A compressed font table is damaged.': 'कंप्रेस की हुई एक फ़ॉन्ट टेबल ख़राब है।',
@@ -12292,7 +12713,8 @@ export const hindi: Catalog = {
       'कंप्रेस की हुई एक फ़ॉन्ट टेबल उससे छोटी है जितनी उसकी डायरेक्टरी बताती है।',
     'This JPEG XL image exceeds the preview limit.': 'यह JPEG XL इमेज प्रीव्यू की सीमा से बड़ी है।',
     'This JPEG XL image is damaged or unsupported.': 'यह JPEG XL इमेज ख़राब है या समर्थित नहीं है।',
-    'This Photoshop layer exceeds the preview limit.': 'यह Photoshop लेयर प्रीव्यू की सीमा से बड़ी है।',
+    'This Photoshop layer exceeds the preview limit.':
+      'यह Photoshop लेयर प्रीव्यू की सीमा से बड़ी है।',
     'This Photoshop layer is incomplete or damaged.': 'यह Photoshop लेयर अधूरी या ख़राब है।',
     'Layer previews require an 8-bit RGB or grayscale PSD.':
       'लेयर के प्रीव्यू के लिए 8-बिट RGB या ग्रेस्केल PSD चाहिए।',
@@ -12320,11 +12742,14 @@ export const hindi: Catalog = {
     'Enter a valid user and host, and a port from 1 to 65535.':
       'मान्य यूज़र और होस्ट, और 1 से 65535 तक का पोर्ट डालें।',
     'Enter a complete server address.': 'सर्वर का पूरा पता डालें।',
-    'Enter a server host without empty labels.': 'सर्वर का ऐसा होस्ट डालें जिसमें ख़ाली हिस्से न हों।',
-    'Enter a server host and a port from 1 to 65535.': 'सर्वर का होस्ट और 1 से 65535 तक का पोर्ट डालें।',
+    'Enter a server host without empty labels.':
+      'सर्वर का ऐसा होस्ट डालें जिसमें ख़ाली हिस्से न हों।',
+    'Enter a server host and a port from 1 to 65535.':
+      'सर्वर का होस्ट और 1 से 65535 तक का पोर्ट डालें।',
     'Use a server user and host without invisible characters.':
       'सर्वर का यूज़र और होस्ट अदृश्य वर्णों के बिना डालें।',
-    'Enter a server address or a saved connection name.': 'सर्वर का पता या सहेजे गए कनेक्शन का नाम डालें।',
+    'Enter a server address or a saved connection name.':
+      'सर्वर का पता या सहेजे गए कनेक्शन का नाम डालें।',
     'Viewer server locations are internal. Enter an SSH or SFTP server address.':
       'Viewer के सर्वर स्थान आंतरिक हैं। SSH या SFTP सर्वर का पता डालें।',
     'Use ssh://[user@]host[:port][/path].': 'ssh://[user@]host[:port][/path] इस्तेमाल करें।',
@@ -12343,7 +12768,8 @@ export const hindi: Catalog = {
     'Use a valid RE2 name pattern. Lookaround and backreferences aren’t supported.':
       'नाम का मान्य RE2 पैटर्न इस्तेमाल करें। Lookaround और backreference समर्थित नहीं हैं।',
     'ext: names extensions: ext:md,txt.': 'ext: में एक्सटेंशन लिखें: ext:md,txt।',
-    'Use kind:file or kind:folder, or {join}.': 'kind:file या kind:folder इस्तेमाल करें, या {join}।',
+    'Use kind:file or kind:folder, or {join}.':
+      'kind:file या kind:folder इस्तेमाल करें, या {join}।',
     'tag: names a Finder tag: tag:red.': 'tag: में Finder का टैग लिखें: tag:red।',
     'Use is:hidden, is:link, is:file or is:folder.':
       'is:hidden, is:link, is:file या is:folder इस्तेमाल करें।',
@@ -12471,7 +12897,8 @@ export const hindi: Catalog = {
       'इस Mac पर नहीं है। इसे डाउनलोड करें, फिर दोबारा पढ़ें।',
     'No code was found.': 'कोई कोड नहीं मिला।',
     'Listing the files…': 'फ़ाइलों की सूची बन रही है…',
-    '{finished} of {total} files read · {codes}': '{total} में से {finished} फ़ाइलें पढ़ी गईं · {codes}',
+    '{finished} of {total} files read · {codes}':
+      '{total} में से {finished} फ़ाइलें पढ़ी गईं · {codes}',
     'Stopped after {finished} of {total} files · {codes}':
       '{total} में से {finished} फ़ाइलों के बाद रुका · {codes}',
     '{files} read · {codes}': 'पढ़ना पूरा हुआ: {files} · {codes}',
@@ -12483,7 +12910,8 @@ export const hindi: Catalog = {
     'No codes yet': 'अभी कोई कोड नहीं',
     'The reading stopped before it found one.': 'कोई कोड मिलने से पहले ही पढ़ना रुक गया।',
     'No codes found': 'कोई कोड नहीं मिला',
-    'No QR code or barcode was found in these files.': 'इन फ़ाइलों में कोई QR कोड या बारकोड नहीं मिला।',
+    'No QR code or barcode was found in these files.':
+      'इन फ़ाइलों में कोई QR कोड या बारकोड नहीं मिला।',
     'Nothing to read': 'पढ़ने के लिए कुछ नहीं',
     'There is no image or PDF here.': 'यहाँ कोई तस्वीर या PDF नहीं है।',
     'Saving the table in {folder}': 'तालिका {folder} में सहेजी जा रही है',
@@ -12749,7 +13177,8 @@ export const hindi: Catalog = {
     '{count} place': { one: '{count} स्थान', other: '{count} स्थान' },
     'Viewer reads {limit} files at a time. {count} more was not read: read it separately.': {
       one: 'Viewer एक बार में {limit} फ़ाइलें पढ़ता है। {count} और फ़ाइल नहीं पढ़ी गई: उसे अलग से पढ़ें।',
-      other: 'Viewer एक बार में {limit} फ़ाइलें पढ़ता है। {count} और फ़ाइलें नहीं पढ़ी गईं: उन्हें अलग से पढ़ें।',
+      other:
+        'Viewer एक बार में {limit} फ़ाइलें पढ़ता है। {count} और फ़ाइलें नहीं पढ़ी गईं: उन्हें अलग से पढ़ें।',
     },
     '{count} new since {time}': {
       one: '{time} के बाद {count} नई',

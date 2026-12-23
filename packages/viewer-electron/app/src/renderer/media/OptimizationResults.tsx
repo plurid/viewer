@@ -124,7 +124,7 @@ export function OptimizationResults({
               <th scope="col">
                 <span className="visually-hidden">{tr('Save')}</span>
               </th>
-              <th scope="col">{tr('File')}</th>
+              <th scope="col">{tr('File name')}</th>
               <th scope="col" className="optimize-size">
                 {tr('Now')}
               </th>

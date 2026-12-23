@@ -55,5 +55,8 @@ const texts: Readonly<Record<GalleryToolID, () => Omit<GalleryTool, 'id'>>> = {
   }),
 };
 
+/** The name a tool is added under: the one the gallery shows. */
+export const galleryTitle = (id: GalleryToolID): string => texts[id]().title;
+
 export const galleryTools = (): GalleryTool[] =>
   galleryToolIDs.map((id) => ({ id, ...texts[id]() }));

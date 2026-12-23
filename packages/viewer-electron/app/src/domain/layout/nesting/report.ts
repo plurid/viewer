@@ -262,7 +262,7 @@ function summaryPages(report: NestingReport): LayoutPage[] {
   const partColumns: Column[] = [
     { title: tr('No.'), width: 34 },
     { title: tr('Part'), width: 170 },
-    { title: tr('File'), width: 150 },
+    { title: tr('File name'), width: 150 },
     { title: tr('Size'), width: 120 },
     { title: tr('Requested'), width: 62, align: 'end' },
     { title: tr('Placed'), width: 50, align: 'end' },

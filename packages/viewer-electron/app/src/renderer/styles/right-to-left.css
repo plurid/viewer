@@ -23,6 +23,7 @@
   :is(
     .cm-editor,
     .code-scroll,
+    .data-scroll,
     .help-page,
     .key-capture,
     .media-playback-controls,
@@ -41,6 +42,10 @@
     video
   ) {
   direction: ltr;
+}
+/* a table keeps its columns in the order its file has them; each cell reads its own way */
+:root[data-reading='rtl'] .data-scroll :is([role='columnheader'], [role='cell'], .workbook-cell) {
+  unicode-bidi: plaintext;
 }
 /* a path or a name reads from its own first letter, "2026-11-27.zip", on the side of its row */
 :root[data-reading='rtl'] .path-label {

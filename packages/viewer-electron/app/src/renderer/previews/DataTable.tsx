@@ -66,12 +66,22 @@ export function rememberTableView(
   return next;
 }
 
+const leastColumnWidth = 140;
+/** Every column has the least width; the room beyond that is shared by weight, or equally. */
+function columnWidths(columns: number, room: number, weights?: readonly number[]): number[] {
+  const shares = Array.from({ length: columns }, (_, index) => weights?.[index] ?? 1);
+  const total = shares.reduce((sum, share) => sum + share, 0);
+  const spare = Math.max(0, room - columns * leastColumnWidth);
+  return shares.map((share) => leastColumnWidth + (spare * share) / total);
+}
+
 /** CSV and worksheets share virtual rows while retaining original source addresses. */
 export function DataTable({
   rows,
   headers,
   label,
   anchor,
+  weights,
   numbered = false,
   paged = false,
   sourceLastRow,
@@ -89,6 +99,8 @@ export function DataTable({
   headers: readonly string[];
   label: string;
   anchor?: CellAnchor;
+  /** Each column's share of the room, for a table whose columns are known. Without it, equal. */
+  weights?: readonly number[];
   numbered?: boolean;
   paged?: boolean;
   sourceLastRow?: number;
@@ -198,12 +210,14 @@ export function DataTable({
     [merges, body],
   );
   const columns = headers.length;
-  const columnWidth = Math.max(140, (viewportWidth - (numbered ? 48 : 0)) / Math.max(1, columns));
+  const room = viewportWidth - (numbered ? 48 : 0);
+  const widths = useMemo(() => columnWidths(columns, room, weights), [columns, room, weights]);
+  const tableWidth = widths.reduce((sum, width) => sum + width, 0);
   const horizontal = useVirtualizer({
     horizontal: true,
     count: columns,
     getScrollElement: () => ref.current,
-    estimateSize: () => columnWidth,
+    estimateSize: (index) => widths[index] ?? leastColumnWidth,
     paddingStart: numbered ? 48 : 0,
     overscan: 2,
     initialRect: { width: 840, height: 400 },
@@ -234,7 +248,7 @@ export function DataTable({
     section: `${label}:${rows[0]?.row ?? 0}:${query}`,
     restore: !anchor,
   });
-  const width = columns * columnWidth + (numbered ? 48 : 0);
+  const width = tableWidth + (numbered ? 48 : 0);
   const template = { display: 'block', position: 'relative', width, minWidth: width } as const;
   useEffect(() => {
     const element = ref.current;
@@ -243,7 +257,7 @@ export function DataTable({
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  useEffect(() => horizontal.measure(), [horizontal, columnWidth]);
+  useEffect(() => horizontal.measure(), [horizontal, widths]);
   useEffect(() => {
     if (anchor) setQuery('');
   }, [anchor, setQuery]);
@@ -251,12 +265,12 @@ export function DataTable({
     if (!anchor || query) return;
     const index = body.findIndex((row) => row.row === anchor.row);
     if (index >= 0) virtual.scrollToIndex(index, { align: 'center' });
-    if (ref.current)
-      ref.current.scrollLeft = Math.max(
-        0,
-        (anchor.column - 1) * columnWidth - ref.current.clientWidth / 2 + columnWidth / 2,
-      );
-  }, [anchor, query, body, virtual, columnWidth]);
+    if (ref.current) {
+      const before = widths.slice(0, anchor.column - 1).reduce((sum, width) => sum + width, 0);
+      const middle = before + (widths[anchor.column - 1] ?? leastColumnWidth) / 2;
+      ref.current.scrollLeft = Math.max(0, middle - ref.current.clientWidth / 2);
+    }
+  }, [anchor, query, body, virtual, widths]);
   const addressToInspect =
     remembered?.row && remembered.column
       ? { row: remembered.row, column: remembered.column }

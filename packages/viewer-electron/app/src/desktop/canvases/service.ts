@@ -621,13 +621,14 @@ export class Canvases<D extends CanvasDocument = CanvasDocument> {
   }
   /**
    * A new canvas from a tool's folder (`tool-format.ts`). `project` is the folder the canvas belongs
-   * to, when that is not the tool's own.
+   * to, when that is not the tool's own; `name` is the title to give it, when the person chose the
+   * tool by a name other than the manifest's, as in the gallery in another language.
    */
   async importTool(
     owner: number,
     folder: string,
     conversationID: string,
-    project = folder,
+    { project = folder, name }: { project?: string; name?: string } = {},
   ): Promise<D> {
     const manifest = toolManifestSchema.safeParse(
       JSON.parse(
@@ -660,7 +661,7 @@ export class Canvases<D extends CanvasDocument = CanvasDocument> {
     const created = await this.create(owner, conversationID, project);
     for (const { name, bytes } of assets) await this.attach(owner, created.id, name, bytes);
     const current = await this.read(owner, created.id);
-    const tool = await this.write(owner, created.id, current.revision, title, html, state);
+    const tool = await this.write(owner, created.id, current.revision, name ?? title, html, state);
     // the steps that built it are not versions of the tool to go back to
     return this.serial(() => this.save(owner, { ...tool, history: [] }));
   }

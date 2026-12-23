@@ -65,11 +65,14 @@ Codes plane, one row a code, while the files are read. **Stop** ends the reading
 
 | Column           | Holds                                                                 |
 | ---------------- | --------------------------------------------------------------------- |
-| **File**         | The file's name                                                       |
+| **File name**    | The file's name                                                       |
 | **Page**         | The page, for a PDF                                                   |
 | **Kind of code** | QR code, EAN-13, Code 128 and so on                                   |
 | **Content**      | The text it holds; a password or shared secret is said to be left out |
 | **Repeated**     | How many rows hold the same content, when more than one does          |
+
+**Page** and **Repeated** show only when a row has something in them; the CSV always has every
+column.
 
 - **Open File**, **Return** or a double-click opens the row's file at its page, with the code
   outlined. A file changed since it was read has to be read again first.

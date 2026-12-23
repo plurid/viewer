@@ -154,7 +154,15 @@ describe('workspace palette sections', () => {
   });
 
   it('folds accents and marks alike on both sides, so exact names in any script match', () => {
-    for (const name of ['Crème Brûlée', 'がっこう', 'デザイン', 'हिन्दी', 'שָׁלוֹם', 'สวัสดี', '한국어'])
+    for (const name of [
+      'Crème Brûlée',
+      'がっこう',
+      'デザイン',
+      'हिन्दी',
+      'שָׁלוֹם',
+      'สวัสดี',
+      '한국어',
+    ])
       expect(anchoredDefinitionMatch(named(name), name)).toBe(true);
     expect(anchoredDefinitionMatch(named('Crème Brûlée'), 'creme brulee')).toBe(true);
     expect(anchoredDefinitionMatch(named('Creme Brulee'), 'crème brûlée')).toBe(true);

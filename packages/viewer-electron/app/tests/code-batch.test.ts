@@ -6,8 +6,8 @@ import {
   codeContentText,
   codeEvidence,
   codeFileKind,
+  codeTable,
   codeTableCSV,
-  codeTableRows,
   countContents,
   harmlessCell,
   harmlessRows,
@@ -49,10 +49,22 @@ describe('the table', () => {
       codeRow('b.png', 'Bin 13'),
     ];
     expect(countContents(rows).get('text:Bin 12')).toBe(2);
-    expect(codeTableRows(rows).map((row) => row.cells.map((cell) => cell.value))).toEqual([
+    const table = codeTable(rows);
+    expect(table.headers).toEqual(['File name', 'Page', 'Kind of code', 'Content', 'Repeated']);
+    expect(table.rows.map((row) => row.cells.map((cell) => cell.value))).toEqual([
       ['a.pdf', '3', 'QR code', 'Bin 12', '2 times'],
       ['b.png', '', 'QR code', 'Bin 12', '2 times'],
       ['b.png', '', 'QR code', 'Bin 13', ''],
+    ]);
+  });
+  it('leaves out a column with nothing in any row', () => {
+    const table = codeTable([codeRow('b.png', 'Bin 12'), codeRow('b.png', 'Bin 13')]);
+    expect(table.headers).toEqual(['File name', 'Kind of code', 'Content']);
+    expect(table.weights).toHaveLength(3);
+    expect(table.rows[1]!.cells).toEqual([
+      { column: 1, value: 'b.png' },
+      { column: 2, value: 'QR code' },
+      { column: 3, value: 'Bin 13' },
     ]);
   });
   it('leaves secrets out, and still tells two passwords apart', () => {
@@ -89,16 +101,16 @@ describe('CSV a spreadsheet can open', () => {
   );
   it('keeps quotes, commas and lines inside their cells, for names too', () => {
     const csv = codeTableCSV([codeRow('=cmd.png', '=HYPERLINK("https://x.example","a,b")\nnext')]);
-    expect(csv.startsWith('\ufeff"File"')).toBe(true);
+    expect(csv.startsWith('\ufeff"File name"')).toBe(true);
     const [, cells] = parseDelimited(csv.slice(1), ',').rows;
     expect(cells![0]).toBe("'=cmd.png");
     expect(cells![4]).toBe('\'=HYPERLINK("https://x.example","a,b")\nnext');
     expect(cells![5]).toBe('1');
   });
   it('makes copied rows harmless too', () => {
-    const table = codeTableRows([codeRow('a.png', 'safe'), codeRow('b.png', '=1')]);
-    const range = { fromRow: 2, toRow: 2, fromColumn: 1, toColumn: 5 };
-    expect(harmlessRows(table, range)[0]!.cells[3]!.value).toBe("'=1");
+    const table = codeTable([codeRow('a.png', 'safe'), codeRow('b.png', '=1')]);
+    const range = { fromRow: 2, toRow: 2, fromColumn: 1, toColumn: 3 };
+    expect(harmlessRows(table.rows, range)[0]!.cells[2]!.value).toBe("'=1");
   });
 });
 

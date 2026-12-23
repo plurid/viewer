@@ -3,6 +3,7 @@ import { assetPath } from '@/desktop/native/assets';
 import { modelCommandLabel } from '@/domain/files/network-sharing';
 import { canvasInstructions } from '@/desktop/canvases/runtime';
 import { canvasInvocationSchema } from '@/domain/canvases/actions';
+import { galleryTitle } from '@/domain/canvases/gallery';
 import { canvasHostContract } from '@/domain/canvases/scaffold';
 import { portableCanvasSources } from '@/domain/canvases/sources';
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -329,7 +330,7 @@ export class Chats {
             owner,
             assetPath('gallery', request.tool),
             id,
-            project,
+            { project, name: galleryTitle(request.tool) },
           );
           const document: ChatDocument = {
             version: 4,
